@@ -102,3 +102,9 @@ grupoB (provisional a prueba de abuso) · prueba_gratis_14_dias · prueba_gratis
 - Se muestran **solo en pantalla** (`esDemo:true`); `mypecar-sync.js` las descarta al escribir (`quitarDemo`, incluye objetos sueltos como existencias por periodo) y al publicar. Aparecen en empresas recién creadas en ese equipo, o con el botón **«Cargar datos de ejemplo» en Ajustes** de cada módulo vacío (también por el Asistente); «Quitar datos de ejemplo» está en el aviso amarillo y en Ajustes.
 - En el mes en curso, los días del ejemplo se comprimen hasta hoy (mínimo día 4) para no mostrar movimientos «del futuro».
 - **Corrección (1-dic-2026):** «módulo vacío» para cargar datos de ejemplo = **sin movimientos** (ventas, compras, asientos, stock…). Tener ya un cliente, proveedor o producto guardado ya no bloquea la opción (antes, en 01/02/09, la tarjeta de Ajustes decía «este módulo ya tiene tus datos» aunque no hubiera ventas).
+
+## 2026-12-01 · Correcciones de datos de ejemplo (auditoría móvil)
+- Fechas de ejemplo del mes en curso ya no pasan de hoy (antes se forzaba mínimo día 4).
+- Las ventas de ejemplo usan las categorías de venta que tenga la empresa (ej. Salón/Delivery) para que los totales por categoría no salgan en cero.
+- La guía «Primeros pasos» (01 y 02) cuenta los datos de ejemplo: ya no pide «registra tu primera venta» si hay ventas de ejemplo.
+- Pendiente: correlativo de comprobantes de ejemplo en orden (B001-187/189).
