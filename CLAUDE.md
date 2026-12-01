@@ -17,6 +17,9 @@ El dueño no programa. Explica todo en español, en lenguaje sencillo, y haz el 
 - Los archivos `mypecar-sync.js` y `mypecar-login.js` deben conservar exactamente ese nombre: las 9 apps los cargan por nombre.
 
 ## Forma de trabajar
+- **Norma del dueño (1-dic-2026), vale para todos los chats nuevos:** cada vez que Carlos pida una mejora, corrección o actualización de MYPECAR PLUS, Claude se conecta solo y de inmediato al repositorio de GitHub `renzo2829a-blip/mypecar-plus` (agrégalo con `add_repo` con acceso de escritura, clónalo y regístralo; no preguntes si hay conexión), hace el cambio y lo sube a `main`, que es la rama que despliega en Cloudflare. Esta cuenta de Claude también tiene conexión con Supabase (proyecto `byucdwgerwpoqicklycf`): los cambios de base de datos los hace Claude con esa conexión, siguiendo las reglas obligatorias de arriba (respaldo reciente confirmado, nada de borrar tablas o registros, RLS siempre activo).
+- **No le ofrezcas ni le indiques a Carlos pasos manuales** (subir archivos a mano, copiar y pegar código, reemplazar archivos en el Project o en Cloudflare, ejecutar SQL él mismo). Claude hace todo el trabajo técnico. Solo si una conexión de verdad falla (sin acceso, Actions caído, error de Supabase), dilo con claridad y aplica la norma de contingencia de arriba (el `.zip`); no improvises otros caminos.
+- Después de publicar, reporta en español sencillo qué se cambió y qué falta por probar (diagnosticado / corregido / pendiente).
 - Primero lee y audita; después propón; después aplica.
 - Cambios en la base de datos: un grupo a la vez, y vuelve a consultar el Security Advisor después de cada grupo.
 - Prueba con la empresa de prueba (CLIENTE DEMO DOS), nunca con datos reales de clientes.
