@@ -1178,6 +1178,7 @@
     const empresaIdActiva = global.MypecarSync.empresas.activaId();
     const nombre = lsGet(claveNombreEmpresa(empresaIdActiva), null) || 'Empresa activa';
 
+    setTimeout(function () { try { invitarANombre(); } catch (e) {} }, 14000);
     // Dónde poner "← Módulos": en la barra de pestañas del encabezado, junto a "Ajustes".
     const ajustes = document.getElementById('btn-tab-settings');
     const navEl = ajustes ? ajustes.parentElement : document.querySelector('header nav');
@@ -1303,8 +1304,9 @@
     document.body.appendChild(menu);
 
     const empresaId = global.MypecarSync.empresas.activaId();
-    let esOwner = false, lista = [];
+    let esOwner = false, lista = [], miNombre = '';
     try { esOwner = await global.MypecarSync.empresas.esOwner(empresaId); } catch (e) {}
+    try { miNombre = await global.MypecarSync.empresas.miNombre(empresaId); } catch (e) {}
     try { lista = (await global.MypecarSync.empresas.listarMias()) || []; } catch (e) {}
     if (!menu.parentNode) return; // se cerró mientras cargaba
 
@@ -1316,6 +1318,7 @@
       </div>`).join('');
     menu.innerHTML = `
       ${lista.length ? '<div class="mps-menu-titulo">Cambiar de empresa</div>' + filas + '<hr class="mps-menu-sep">' : ''}
+      <div id="mps-menu-nombre" class="mps-menu-item">✏️ Tu nombre: <b>${escapeHtml(miNombre || 'sin poner')}</b></div>
       ${esOwner ? '<div id="mps-menu-accesos" class="mps-menu-item">Gestionar accesos</div>' : ''}
       ${esOwner ? '<div id="mps-menu-respaldo" class="mps-menu-item">Descargar respaldo de la empresa</div>' : ''}
       ${esOwner ? '<div id="mps-menu-restaurar" class="mps-menu-item">Restaurar respaldo…</div>' : ''}
@@ -1334,6 +1337,8 @@
         location.reload();
       });
     });
+    const nom = menu.querySelector('#mps-menu-nombre');
+    if (nom) nom.addEventListener('click', () => { menu.parentNode.removeChild(menu); pedirMiNombre(empresaId, miNombre, false); });
     const acc = menu.querySelector('#mps-menu-accesos');
     if (acc) acc.addEventListener('click', () => {
       menu.parentNode.removeChild(menu);
@@ -1370,6 +1375,46 @@
       document.addEventListener('click', cerrar);
       document.addEventListener('keydown', cerrar);
     }, 0);
+  }
+
+  // ---------------------------------------------------------------------
+  // "Tu nombre" (2026-12-01): para que los avisos de trabajo en equipo digan "María guardó cambios…" y no "Otra persona".
+  // ---------------------------------------------------------------------
+  function pedirMiNombre(empresaId, actual, invitacion) {
+    if (document.getElementById('mps-tu-nombre')) return;
+    const ov = document.createElement('div');
+    ov.id = 'mps-tu-nombre'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Tu nombre');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147482500;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+    ov.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:400px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)">' +
+      '<div style="font-size:18px;font-weight:800;color:#0f172a">¿Cómo te llamas?</div>' +
+      '<p style="font-size:14px;line-height:1.5;color:#475569;margin:8px 0 12px">' + (invitacion ? 'Varias personas usan esta empresa. ' : '') + 'Tu nombre aparecerá en los avisos de tus compañeros, por ejemplo: <i>«María guardó cambios en las ventas»</i>.</p>' +
+      '<input id="mps-tu-nombre-input" type="text" maxlength="60" autocomplete="name" placeholder="Ej: María Pérez" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:12px;padding:12px;font-size:16px">' +
+      '<div id="mps-tu-nombre-msg" style="font-size:12.5px;color:#b91c1c;min-height:16px;margin-top:6px"></div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><button id="mps-tu-nombre-ok" type="button" style="flex:1;background:#16a34a;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px;cursor:pointer">Guardar</button>' +
+      '<button id="mps-tu-nombre-no" type="button" style="background:#f1f5f9;color:#334155;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer">' + (invitacion ? 'Ahora no' : 'Cancelar') + '</button></div></div>';
+    document.body.appendChild(ov);
+    const inp = ov.querySelector('#mps-tu-nombre-input'); inp.value = actual || ''; inp.focus();
+    function cerrar(posponer) { if (posponer) { try { document.cookie = 'mpnom_' + empresaId + '=1; max-age=' + (30 * 86400) + '; path=/; SameSite=Lax; Secure'; } catch (e) {} } ov.remove(); }
+    ov.querySelector('#mps-tu-nombre-no').onclick = function () { cerrar(invitacion); };
+    async function guardar() {
+      const msg = ov.querySelector('#mps-tu-nombre-msg'); msg.textContent = '';
+      try { await global.MypecarSync.empresas.guardarMiNombre(empresaId, inp.value); cerrar(false); try { document.cookie = 'mpnom_' + empresaId + '=1; max-age=' + (365 * 86400) + '; path=/; SameSite=Lax; Secure'; } catch (e) {} }
+      catch (e) { msg.textContent = 'No se pudo guardar. Revisa tu conexión e inténtalo otra vez.'; }
+    }
+    ov.querySelector('#mps-tu-nombre-ok').onclick = guardar;
+    inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') guardar(); if (ev.key === 'Escape') cerrar(invitacion); });
+  }
+  // Si en la empresa hay 2 o más personas y esta todavía no puso su nombre, se lo pide UNA vez (se pospone 30 días con "Ahora no").
+  async function invitarANombre() {
+    try {
+      const S = global.MypecarSync; if (!S || !S.empresas) return;
+      const empresaId = S.empresas.activaId(); if (!empresaId) return;
+      if (document.cookie.indexOf('mpnom_' + empresaId + '=') >= 0) return;
+      if (document.getElementById('mps-login') || document.querySelector('.mps-overlay') || document.getElementById('mpn-aviso') || document.getElementById('mpi-aviso')) { setTimeout(invitarANombre, 6000); return; }
+      const nombre = await S.empresas.miNombre(empresaId); if (nombre) return;
+      if ((await S.empresas.cantidadMiembros(empresaId)) < 2) return;
+      pedirMiNombre(empresaId, '', true);
+    } catch (e) { /* no crítico */ }
   }
 
   // ---------------------------------------------------------------------
@@ -1761,5 +1806,5 @@
     }
   }
 
-  global.MypecarLogin = { asegurarAcceso };
+  global.MypecarLogin = { asegurarAcceso, pedirMiNombre, invitarANombre }; // (pedirMiNombre e invitarANombre se exponen también para pruebas)
 })(window);
