@@ -84,6 +84,18 @@
         body.imprimiendo-er #er-encabezado, body.imprimiendo-er #er-pie { display: block !important; }
         #er-hoja { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
+    /* Situación Financiera (2026-12-01): imprimir solo la hoja con su encabezado */
+    @media print {
+        body.imprimiendo-esf * { visibility: hidden; }
+        body.imprimiendo-esf #esf-hoja, body.imprimiendo-esf #esf-hoja * { visibility: visible; }
+        body.imprimiendo-esf #esf-hoja { position: absolute; left: 0; top: 0; width: 100%; max-width: 100%; margin: 0; }
+        body.imprimiendo-esf #esf-hoja .esf-controles { display: none !important; }
+        body.imprimiendo-esf #esf-encabezado, body.imprimiendo-esf #esf-pie { display: block !important; }
+        #esf-hoja { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    #esf-hoja.esf-capturando { background: #ffffff; padding: 8px 12px 14px; }
+    #esf-hoja.esf-capturando .esf-controles { display: none !important; }
+    #esf-hoja.esf-capturando #esf-encabezado, #esf-hoja.esf-capturando #esf-pie { display: block !important; }
     /* Informe Gerencial (2026-11-25): impresión limpia, solo la hoja y sin cortes feos */
     @media print {
         #informe-gerencial-hoja { font-size: 10px; border-radius: 0 !important; }
@@ -1251,30 +1263,47 @@ const MypecarPEVista = (function () {
 
         <!-- ================= PESTAÑA: SITUACIÓN FINANCIERA ================= -->
         <section id="tab-situacion" class="tab-content hidden space-y-6">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 max-w-5xl mx-auto">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-                    <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2"><i class="fa-solid fa-building-columns text-indigo-500"></i> Situación Financiera <span class="text-xs font-semibold text-slate-400">(acumulado al mes)</span></h3>
-                    <select id="esf-periodo" onchange="renderSituacionFinanciera()" class="bg-slate-50 border border-slate-200 text-xs font-semibold rounded-lg p-2 min-w-[150px]"></select>
+            <div id="esf-hoja" class="max-w-5xl mx-auto space-y-6">
+                <div class="no-print esf-controles bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2"><i class="fa-solid fa-building-columns text-indigo-500"></i> Situación Financiera <span class="text-xs font-semibold text-slate-400">(acumulado al mes)</span></h3>
+                        <select id="esf-periodo" onchange="renderSituacionFinanciera()" class="bg-slate-50 border border-slate-200 text-xs font-semibold rounded-lg p-2 min-w-[150px]"></select>
+                    </div>
+                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                        <button onclick="exportarSituacionFinancieraExcel()" title="Exportar a Excel" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+                            <i class="fa-solid fa-file-excel"></i> Exportar
+                        </button>
+                        <button onclick="exportarSituacionFinancieraMensualExcel()" title="Excel mensual de enero a diciembre" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+                            <i class="fa-solid fa-table-columns"></i> Excel Ene-Dic
+                        </button>
+                        <span class="hidden sm:block w-px h-6 bg-slate-200 mx-1"></span>
+                        <button onclick="esfImprimir()" title="Imprimir / Guardar como PDF" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+                            <i class="fa-solid fa-print"></i> Imprimir
+                        </button>
+                        <button onclick="esfDescargarPdf()" title="Descargar PDF" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+                            <i class="fa-solid fa-file-pdf"></i> PDF
+                        </button>
+                        <button onclick="esfEnviar('correo')" title="Enviar por correo" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+                            <i class="fa-solid fa-envelope"></i> Correo
+                        </button>
+                        <button onclick="esfEnviar('whatsapp')" title="Enviar por WhatsApp" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                        </button>
+                        <span id="esf-estado" class="col-span-2 sm:col-span-1 sm:ml-auto text-center bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-2 rounded-lg font-bold text-xs">ACTIVO = PASIVO + PATRIMONIO</span>
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-                    <button onclick="exportarSituacionFinancieraExcel()" title="Exportar a Excel" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
-                        <i class="fa-solid fa-file-excel"></i> Exportar
-                    </button>
-                    <button onclick="exportarSituacionFinancieraMensualExcel()" title="Excel mensual de enero a diciembre" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition-all whitespace-nowrap">
-                        <i class="fa-solid fa-table-columns"></i> Excel Ene-Dic
-                    </button>
-                    <span id="esf-estado" class="col-span-2 sm:col-span-1 sm:ml-auto text-center bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-2 rounded-lg font-bold text-xs">ACTIVO = PASIVO + PATRIMONIO</span>
+                <div id="esf-encabezado" class="hidden text-center pb-3 border-b-2 border-slate-300"></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-3 border-b pb-2">ACTIVO</h4>
+                        <table class="w-full text-sm"><tbody id="esf-activo-body" class="divide-y divide-slate-100"></tbody></table>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-3 border-b pb-2">PASIVO Y PATRIMONIO</h4>
+                        <table class="w-full text-sm"><tbody id="esf-pasivo-body" class="divide-y divide-slate-100"></tbody></table>
+                    </div>
                 </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h4 class="font-bold text-slate-800 mb-3 border-b pb-2">ACTIVO</h4>
-                    <table class="w-full text-sm"><tbody id="esf-activo-body" class="divide-y divide-slate-100"></tbody></table>
-                </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h4 class="font-bold text-slate-800 mb-3 border-b pb-2">PASIVO Y PATRIMONIO</h4>
-                    <table class="w-full text-sm"><tbody id="esf-pasivo-body" class="divide-y divide-slate-100"></tbody></table>
-                </div>
+                <p id="esf-pie" class="hidden text-[10px] text-slate-500 pt-2 border-t"></p>
             </div>
         </section>
 
@@ -7890,11 +7919,159 @@ function renderAnalisisCuenta() {
             } finally { igOcupado = false; }
         }
 
+
+        // ------------------------------------------------------------------
+        // SITUACIÓN FINANCIERA — imprimir, PDF, correo y WhatsApp (2026-12-01)
+        // Mismo funcionamiento que el Estado de Resultados. El PDF sale en una sola hoja A4.
+        // ------------------------------------------------------------------
+        function esfActualizarEncabezado() {
+            const enc = document.getElementById('esf-encabezado'), pie = document.getElementById('esf-pie');
+            if (!enc || !pie) return;
+            const sel = document.getElementById('esf-periodo');
+            if (!diarioImport || !sel || !sel.value) { enc.classList.add('hidden'); pie.classList.add('hidden'); return; }
+            const cfg = diarioImport.config || {};
+            enc.innerHTML = `<p class="font-black text-slate-900 text-base">${erEscape(igNombreEmpresa(cfg))}</p>
+                <p class="text-xs text-slate-600">RUC: ${erEscape(cfg.ruc || '—')}</p>
+                <p class="font-bold text-slate-800 text-sm mt-2">ESTADO DE SITUACIÓN FINANCIERA</p>
+                <p class="text-xs text-slate-600">Saldos acumulados al cierre de ${erEscape(formatPeriodoLabel(sel.value))}</p>
+                <p class="text-[10px] text-slate-400">Expresado en soles (S/)</p>`;
+            enc.classList.remove('hidden');
+            pie.innerHTML = `<b>Preparado por:</b> ${erEscape(erPreparadoPor())} · Generado desde MYPECAR PLUS el ${new Date().toLocaleDateString('es-PE')}.`;
+            pie.classList.remove('hidden');
+        }
+        function esfImprimir() {
+            if (!diarioImport) { showToast('Importa los Datos del Libro Diario primero.', 'error'); return; }
+            renderSituacionFinanciera();
+            esfActualizarEncabezado();
+            document.body.classList.add('imprimiendo-esf');
+            const limpiar = () => { document.body.classList.remove('imprimiendo-esf'); window.removeEventListener('afterprint', limpiar); };
+            window.addEventListener('afterprint', limpiar);
+            window.print();
+        }
+
+        async function esfGenerarPdf() {
+            if (!diarioImport) { showToast('Importa los Datos del Libro Diario primero.', 'error'); return null; }
+            const periodo = document.getElementById('esf-periodo').value;
+            if (!periodo) { showToast('Elige el mes de la Situación Financiera.', 'error'); return null; }
+            renderSituacionFinanciera();
+            esfActualizarEncabezado();
+            const hoja = document.getElementById('esf-hoja');
+            const cfg = diarioImport.config || {};
+            await igAsegurarLibsPdf();
+            const ESC = igEsMovil() ? 1.5 : 2;
+            // Se captura la hoja ya preparada (sin botones, con encabezado y pie, fondo blanco y ancho fijo)
+            const estiloPrevio = hoja.getAttribute('style');
+            hoja.classList.add('esf-capturando');
+            hoja.style.width = '1000px'; hoja.style.maxWidth = '1000px';
+            let lienzo;
+            try {
+                await new Promise(r => setTimeout(r, 60));
+                lienzo = await window.html2canvas(hoja, { scale: ESC, backgroundColor: '#ffffff', useCORS: true, logging: false });
+            } finally {
+                hoja.classList.remove('esf-capturando');
+                if (estiloPrevio === null) hoja.removeAttribute('style'); else hoja.setAttribute('style', estiloPrevio);
+            }
+            if (!lienzo || !lienzo.width || !lienzo.height) throw new Error('No se pudo dibujar el informe');
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+            const PW = 210, PH = 297, MX = 12, MT = 12, MB = 15;
+            let anchoMm = PW - 2 * MX;
+            let altoMm = anchoMm * lienzo.height / lienzo.width;
+            const altoMax = PH - MT - MB;
+            if (altoMm > altoMax) { anchoMm = anchoMm * altoMax / altoMm; altoMm = altoMax; } // una sola hoja
+            doc.addImage(lienzo.toDataURL('image/jpeg', 0.92), 'JPEG', MX + ((PW - 2 * MX) - anchoMm) / 2, MT, anchoMm, altoMm, undefined, 'FAST');
+
+            const empresa = igNombreEmpresa(cfg);
+            const corta = ((cfg.nombreComercial || cfg.razonSocial || 'Empresa') + '').trim();
+            const nomPeriodo = formatPeriodoLabel(periodo);
+            doc.setDrawColor(226, 232, 240); doc.line(MX, PH - 11, PW - MX, PH - 11);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(100, 116, 139);
+            doc.text(igPdfTxt(`MYPECAR PLUS - Situacion Financiera - ${corta} - ${nomPeriodo}`).slice(0, 110), MX, PH - 7);
+            doc.text('Página 1 de 1', PW - MX, PH - 7, { align: 'right' });
+            doc.setProperties({ title: igPdfTxt(`Situacion Financiera ${nomPeriodo} - ${empresa}`), author: igPdfTxt(erPreparadoPor()), creator: 'MYPECAR PLUS' });
+            const slug = igSinTildes(corta).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 30) || 'Empresa';
+            return { blob: doc.output('blob'), nombre: `Situacion_Financiera_${slug}_${periodo}.pdf`, periodo, cfg };
+        }
+
+        async function esfDescargarPdf() {
+            if (igOcupado) return;
+            igOcupado = true;
+            try {
+                showToast('Preparando el PDF...');
+                const x = await esfGenerarPdf();
+                if (!x) return;
+                igDescargarBlob(x.blob, x.nombre);
+                showToast('PDF listo: ' + x.nombre);
+            } catch (e) {
+                console.error('Situación Financiera: PDF', e);
+                showToast('No se pudo armar el PDF (' + (e.message || e) + '). Usa «Imprimir».', 'error');
+            } finally { igOcupado = false; }
+        }
+
+        function esfMensajeEnvio(canal, periodo) {
+            const cfg = (diarioImport && diarioImport.config) || {};
+            const neg = canal === 'whatsapp' ? (t => `*${t}*`) : (t => t);
+            const S = n => (n < 0 ? '-S/ ' : 'S/ ') + Math.abs(n).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const mov = getMovimientosAcumulado(periodo);
+            const { utilidad } = calcularEstadoResultados(mov);
+            const s = estadoSituacionAl(periodo, utilidad);
+            const dif = Math.abs(s.totalActivo - s.totalPasivoPatrimonio);
+            const L = [];
+            L.push(canal === 'correo' ? 'Buenos días,' : 'Buenos días.', '');
+            L.push(`Te envío el estado de situación financiera de ${igNombreEmpresa(cfg)}, con saldos acumulados al cierre de ${formatPeriodoLabel(periodo)}. El PDF adjunto trae el detalle.`, '');
+            L.push(neg('Activo'));
+            L.push(`- Activo corriente: ${S(s.grupos.activo_corriente)}`, `- Activo no corriente: ${S(s.grupos.activo_no_corriente)}`, `- Total activo: ${S(s.totalActivo)}`, '');
+            L.push(neg('Pasivo y patrimonio'));
+            L.push(`- Total pasivo: ${S(s.totalPasivo)}`, `- Total patrimonio: ${S(s.totalPatrimonio)}`, `- Utilidad (pérdida) del ejercicio: ${S(utilidad)}`);
+            if (dif >= 0.01) L.push('', `Nota: el balance muestra una diferencia de ${S(dif)} entre el activo y el pasivo más patrimonio.`);
+            L.push('', canal === 'correo' ? 'Saludos,' : 'Saludos.', erPreparadoPor());
+            return L.join('\n');
+        }
+
+        async function esfEnviar(canal) {
+            if (igOcupado) return;
+            if (!diarioImport) { showToast('Importa los Datos del Libro Diario primero.', 'error'); return; }
+            const pedido = await igPedirDestino(canal);
+            if (!pedido) return;
+            const { destino, ventana } = pedido;
+            igOcupado = true;
+            try {
+                showToast('Preparando el PDF...');
+                const x = await esfGenerarPdf();
+                if (!x) { if (ventana) ventana.close(); return; }
+                const texto = esfMensajeEnvio(canal, x.periodo);
+                const asunto = `Situación Financiera - ${igNombreEmpresa(x.cfg)} - ${formatPeriodoLabel(x.periodo)}`;
+                let archivo = null;
+                try { archivo = new File([x.blob], x.nombre, { type: 'application/pdf' }); } catch (e) { archivo = null; }
+                if (!destino && archivo && igPuedeCompartirArchivos()) {
+                    try { await navigator.share({ files: [archivo], title: asunto, text: texto }); showToast('Informe compartido.'); return; }
+                    catch (e) { if (e && e.name === 'AbortError') return; }
+                }
+                igDescargarBlob(x.blob, x.nombre);
+                if (canal === 'whatsapp') {
+                    let num = destino.replace(/\D/g, '');
+                    if (num.length === 9) num = '51' + num;
+                    const url = `https://wa.me/${num}?text=${encodeURIComponent(texto + '\n\n(El PDF quedó descargado: adjúntalo en este chat.)')}`;
+                    if (ventana) ventana.location.href = url; else window.open(url, '_blank');
+                } else {
+                    const cuerpo = `${texto}\n\n(El PDF quedó descargado como ${x.nombre}. Adjúntalo en este correo.)`;
+                    window.location.href = `mailto:${encodeURIComponent(destino)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+                }
+                showToast('PDF descargado. Adjúntalo en el mensaje que se abrió.');
+            } catch (e) {
+                console.error('Situación Financiera: envío', e);
+                if (ventana) { try { ventana.close(); } catch (e2) { /* ya cerrada */ } }
+                showToast('No se pudo preparar el envío (' + (e.message || e) + ').', 'error');
+            } finally { igOcupado = false; }
+        }
+
         // ==================================================================
         // RENDER: SITUACIÓN FINANCIERA
         // ==================================================================
         function renderSituacionFinanciera() {
             const activoBody = document.getElementById('esf-activo-body'), pasivoBody = document.getElementById('esf-pasivo-body');
+            esfActualizarEncabezado();
             if (!diarioImport) { activoBody.innerHTML = ''; pasivoBody.innerHTML = '<tr><td class="p-4 text-center text-slate-400">Importa los Datos del Libro Diario primero.</td></tr>'; return; }
             const periodo = document.getElementById('esf-periodo').value;
             if (!periodo) return;
