@@ -964,7 +964,7 @@ var LZString = {
   // ni se suben a la nube. Este es el único punto por donde pasa todo lo que se escribe, así que aquí se descartan.
   function quitarDemo(v) {
     if (Array.isArray(v)) return v.filter(function (x) { return !(x && (x.esDemo === true || (x.trabajadorId != null && global.__mpDemoTrab && global.__mpDemoTrab.has && global.__mpDemoTrab.has(x.trabajadorId)))); }).map(quitarDemo);
-    if (v && typeof v === 'object') { var o = {}; for (var k in v) o[k] = quitarDemo(v[k]); return o; }
+    if (v && typeof v === 'object') { var o = {}; for (var k in v) { var x = v[k]; if (x && typeof x === 'object' && !Array.isArray(x) && x.esDemo === true) continue; o[k] = quitarDemo(x); } return o; } // (también se descartan objetos sueltos marcados como ejemplo, p. ej. existencias por periodo)
     return v;
   }
   function sinDemoTexto(texto) {

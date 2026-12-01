@@ -1,7 +1,8 @@
 {
-  "version": "2026-12-01.2",
+  "version": "2026-12-01.3",
   "titulo": "MYPECAR se actualizó",
   "items": [
-    "Ahora puedes poner tu nombre (menú de la empresa) para que tus compañeros sepan quién guardó cambios."
+    "Datos de ejemplo completos y conectados entre los 9 módulos para ver cómo trabaja una empresa.",
+    "Se cargan o se quitan con un clic desde Ajustes."
   ]
 }
