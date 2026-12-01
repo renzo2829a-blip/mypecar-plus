@@ -38,8 +38,8 @@
     const hoy = limaHoy(); const mesHoy = ym(hoy);
     if (!ancla) ancla = mesHoy;
     const per = [desplazar(ancla, -2), desplazar(ancla, -1), ancla];
-    // En el mes en curso no hay movimientos "del futuro": los días se comprimen hasta hoy (mínimo el día 4, para que haya algo que mostrar).
-    const tope = ancla === mesHoy ? Math.max(hoy.getDate(), 4) : 28;
+    // En el mes en curso no hay movimientos "del futuro": los días se comprimen hasta hoy (nunca fechas posteriores a hoy).
+    const tope = ancla === mesHoy ? Math.max(hoy.getDate(), 1) : 28;
     const hoyIso = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
     return { ancla, per, tope, esMesActual: ancla === mesHoy, hoyIso, ahora: new Date().toISOString() };
   }
@@ -107,7 +107,10 @@
     '01': async (D, cx) => {
       const c = g('config'); c.productos = (c.productos || []).concat(marcar(D.productos.map(x => ({ ...x }))));
       g('clientes').push(...marcar(D.clientes.map(x => ({ ...x }))));
-      repartirPorMes('sales', D.sales, cx, g('sales'), { lineasManuales: [] });
+      // Las ventas de ejemplo usan las categorías de venta que ya tenga la empresa (ej. Salón/Delivery), para que los totales por categoría no salgan en cero.
+      const tvs = (c.tiposVenta || []); const tv0 = tvs.length ? tvs[0].codigo : 'TIENDA';
+      const ventasEj = D.sales.map(mes => (mes || []).map(v => (v && !tvs.some(t => t.codigo === v.tipoVenta)) ? { ...v, tipoVenta: tv0 } : v));
+      repartirPorMes('sales', ventasEj, cx, g('sales'), { lineasManuales: [] });
       g('stockMovimientos').push(...stockDe(D, cx, 'venta'));
       for (const f of ['renderPeriodSelectors', 'syncConfigUI', 'updateCalculations', 'renderRegistro', 'renderClientes', 'renderProductosConfig', 'updateDashboard']) await llamar(f);
     },
