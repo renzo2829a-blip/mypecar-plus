@@ -2308,6 +2308,29 @@ var LZString = {
   // AVISO EN VIVO (2026-12-01): sin cargar datos pesados, cada ~20 s se pregunta a la nube si otra persona guardó algo nuevo
   // en los meses o listas protegidas; si es así se muestra un aviso (sin recargar a la fuerza: podría haber algo a medio registrar).
   let avisoOtrosCerrado = 0, vigilanciaEnCurso = false, vigilanciaTimer = null;
+  // ¿QUIÉN FUE? (2026-12-01) Nombre de quien guardó (función nombres_miembros_empresa: nombre para mostrar o, si no tiene,
+  // la parte del correo antes de la @; nunca el correo completo). Se recuerda 5 min; si no se puede saber, se dice "otra persona".
+  function escHtml(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  const cacheNombres = { empresaId: null, t: 0, mapa: {} };
+  async function nombreDe(empresaId, userId, yoId) {
+    if (!userId) return 'Otra persona';
+    if (yoId && userId === yoId) return 'Tú (desde otra pestaña o equipo)';
+    try {
+      if (cacheNombres.empresaId !== empresaId || Date.now() - cacheNombres.t > 300000) {
+        const r = await supabaseClient.rpc('nombres_miembros_empresa', { p_empresa_id: empresaId });
+        if (!r.error && Array.isArray(r.data)) { const m = {}; r.data.forEach(function (x) { m[x.user_id] = x.nombre; }); cacheNombres.empresaId = empresaId; cacheNombres.t = Date.now(); cacheNombres.mapa = m; }
+      }
+    } catch (e) { /* se usa el nombre genérico */ }
+    return cacheNombres.mapa[userId] || 'Otra persona';
+  }
+  const MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+  function etiquetaDeClave(clave) {
+    clave = String(clave || ''); const m = /_periods__(\d{4})-(\d{2})$/.exec(clave);
+    if (m) return 'el mes de ' + MESES_ES[Number(m[2]) - 1] + ' ' + m[1];
+    const e = { 'vendepollo_clientes': 'la lista de clientes', 'comprapollo_proveedores': 'la lista de proveedores', 'vendepollo_stock_movimientos': 'los movimientos de stock', 'comprapollo_stock_movimientos': 'los movimientos de stock',
+      'inventario_movimientos': 'los movimientos de inventario', 'personal_trabajadores': 'la lista de trabajadores', 'personal_contratos': 'los contratos', 'personal_locadores': 'los locadores', 'personal_vacaciones_gozadas': 'las vacaciones', 'activos_lista': 'los activos fijos', 'activos_bajas': 'las bajas de activos' };
+    return e[clave] || 'esta empresa';
+  }
   function mostrarAvisoCambiosDeOtros(texto, marca, fijo) {
     try {
       if (document.getElementById('mps-conflicto-edicion')) return;
@@ -2332,16 +2355,20 @@ var LZString = {
     const empresaId = empresas.activaId(); if (!empresaId || !currentApp) return;
     vigilanciaEnCurso = true;
     try {
-      const r = await supabaseClient.from('app_config').select('clave, actualizado_en').eq('empresa_id', empresaId).eq('app', currentApp);
+      const r = await supabaseClient.from('app_config').select('clave, actualizado_en, actualizado_por').eq('empresa_id', empresaId).eq('app', currentApp);
       if (r.error || !Array.isArray(r.data)) return;
-      let masNuevo = 0;
+      let masNuevo = 0, filaNueva = null; const cambiadas = [];
       r.data.forEach(function (f) {
         if (!esClaveProtegida(f.clave)) return;
         const base = leerBase(empresaId, f.clave); if (!base) return; // clave que este equipo aún no ha descargado: no se avisa
         const tRemoto = tiempoDe(f.actualizado_en);
-        if (tRemoto > tiempoDe(base) && outboxDeEstaApp().every(function (i) { return i.clave !== f.clave; })) masNuevo = Math.max(masNuevo, tRemoto);
+        if (tRemoto > tiempoDe(base) && outboxDeEstaApp().every(function (i) { return i.clave !== f.clave; }) ) { cambiadas.push(f); if (tRemoto > masNuevo) { masNuevo = tRemoto; filaNueva = f; } }
       });
-      if (masNuevo && masNuevo > avisoOtrosCerrado) mostrarAvisoCambiosDeOtros('🔄 Otra persona guardó cambios en esta empresa. Pulsa Actualizar para verlos.', masNuevo);
+      if (masNuevo && masNuevo > avisoOtrosCerrado) {
+        let yo = null; try { const u = await supabaseClient.auth.getUser(); yo = u && u.data && u.data.user ? u.data.user.id : null; } catch (e) {}
+        const quien = await nombreDe(empresaId, filaNueva && filaNueva.actualizado_por, yo);
+        mostrarAvisoCambiosDeOtros('🔄 ' + quien + ' guardó cambios en ' + (function () { const e = []; cambiadas.forEach(function (c) { const t = etiquetaDeClave(c.clave); if (e.indexOf(t) < 0) e.push(t); }); return e.length > 3 ? e.slice(0, 3).join(', ') + ' y más' : e.join(' y '); })() + '. Pulsa Actualizar para verlos.', masNuevo);
+      }
       else if (!masNuevo) { const a = document.getElementById('mps-cambios-otros'); if (a && !a.getAttribute('data-fijo')) a.remove(); }
     } catch (e) { /* sin conexión o error de red: se vuelve a intentar */ }
     finally { vigilanciaEnCurso = false; }
@@ -2365,15 +2392,15 @@ var LZString = {
   }
   function leerHuella(empresaId, clave) { const m = lsGet(HUELLAS_KEY, {}); return (m && typeof m === 'object' && m[claveVersion(empresaId, clave)]) || null; }
 
-  function mostrarAvisoConflicto(empresaId, claves) {
+  function mostrarAvisoConflicto(empresaId, claves, quien) {
     conflictoActivo = { empresaId, claves: claves.slice() };
     if (document.getElementById('mps-conflicto-edicion')) return;
     const ov = document.createElement('div');
     ov.id = 'mps-conflicto-edicion';
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Manrope,Segoe UI,system-ui,sans-serif';
     ov.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:460px;width:100%;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35)">' +
-      '<div style="font-size:19px;font-weight:800;color:#0f172a;margin-bottom:8px">⚠ Otro usuario está editando esto</div>' +
-      '<p style="font-size:14.5px;line-height:1.5;color:#334155;margin:0 0 10px">Alguien más guardó cambios en este mismo mes mientras tú trabajabas. Para no pisar su trabajo, <b>no se guardó nada de lo tuyo</b> en ese mes.</p>' +
+      '<div style="font-size:19px;font-weight:800;color:#0f172a;margin-bottom:8px">⚠ ' + escHtml(quien || 'Otro usuario') + ' está editando esto</div>' +
+      '<p style="font-size:14.5px;line-height:1.5;color:#334155;margin:0 0 10px"><b>' + escHtml(quien || 'Alguien más') + '</b> guardó cambios en lo mismo que estabas editando mientras tú trabajabas. Para no pisar su trabajo, <b>no se guardó nada de lo tuyo</b> en ese mes.</p>' +
       '<p style="font-size:14.5px;line-height:1.5;color:#334155;margin:0 0 14px">Debes <b>recargar</b> para ver lo último y volver a registrar lo que te falte. Si quieres conservar lo que hiciste, descárgalo antes.</p>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
       '<button id="mps-conf-descargar" style="flex:1;min-width:150px;border:1px solid #0b5d52;background:#fff;color:#0b5d52;border-radius:12px;padding:11px 12px;font-weight:800;font-size:14px;cursor:pointer">Descargar mis cambios</button>' +
@@ -2498,14 +2525,15 @@ var LZString = {
             // NO PISAR (2026-11-24): si la nube tiene una versión MÁS NUEVA que la que este equipo descargó/subió por
             // última vez, otra persona guardó en el medio -> no se sube esa clave y se avisa.
             let enConflicto = [];
-            const combinadas = [], omitidas = [];
+            const combinadas = [], omitidas = [], autores = {};
             try {
               const protegidas = filas.map(f => f.clave).filter(esClaveProtegida);
               const { data: remotas, error: errRem } = protegidas.length === 0 ? { data: [], error: null } : await supabaseClient.from('app_config')
-                .select('clave, actualizado_en').eq('empresa_id', empresaId).eq('app', currentApp)
+                .select('clave, actualizado_en, actualizado_por').eq('empresa_id', empresaId).eq('app', currentApp)
                 .in('clave', protegidas);
               if (errRem) throw errRem;
               (remotas || []).forEach(r => {
+                autores[r.clave] = r.actualizado_por;
                 const base = leerBase(empresaId, r.clave);
                 if (!base || tiempoDe(r.actualizado_en) > tiempoDe(base)) {
                   const f = filas.find(function (x) { return x.clave === r.clave; });
@@ -2536,7 +2564,9 @@ var LZString = {
             }
             if (enConflicto.length) {
               warn('Conflicto de edición: otra persona guardó antes estas claves:', enConflicto);
-              mostrarAvisoConflicto(empresaId, enConflicto);
+              let quienConflicto = null;
+              try { const yoId = user ? user.id : null; const nombres = []; for (const c of enConflicto) { const n = await nombreDe(empresaId, autores[c], yoId); if (nombres.indexOf(n) < 0) nombres.push(n); } quienConflicto = nombres.join(' y '); } catch (eQ) {}
+              mostrarAvisoConflicto(empresaId, enConflicto, quienConflicto);
               const sinConflicto = filas.filter(f => enConflicto.indexOf(f.clave) === -1);
               if (sinConflicto.length === 0) continue;
               filas.length = 0; sinConflicto.forEach(f => filas.push(f));
@@ -2553,7 +2583,8 @@ var LZString = {
               if (combinadas.length) { // lo combinado también queda en este equipo, y se invita a actualizar para verlo
                 interceptorPausado = true;
                 try { combinadas.forEach(function (c) { lsSet(c.clave, c.valor); }); } catch (eC) { warn('combinar:', eC); } finally { interceptorPausado = false; }
-                mostrarAvisoCambiosDeOtros('🔄 Se combinaron tus cambios con los de otra persona (clientes/proveedores). Pulsa Actualizar para ver la lista completa.', Date.now(), true);
+                const quienes = []; for (const c of combinadas) { const n = await nombreDe(empresaId, autores[c.clave], user ? user.id : null); if (quienes.indexOf(n) < 0) quienes.push(n); }
+                mostrarAvisoCambiosDeOtros('🔄 Se combinaron tus cambios con los de ' + (quienes.join(' y ') || 'otra persona') + ' en ' + etiquetaDeClave(combinadas[0].clave) + '. Pulsa Actualizar para ver la lista completa.', Date.now(), true);
               }
               // Se quita del outbox SOLO lo que este lote de verdad subió -- se
               // relee el outbox actual (por si en paralelo se encoló algo
