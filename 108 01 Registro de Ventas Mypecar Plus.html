@@ -1598,13 +1598,12 @@
             { codigo: '703', nombre: 'Servicios prestados' },
             { codigo: '704', nombre: 'Subproductos, desechos y desperdicios' },
             { codigo: '709', nombre: 'Devoluciones sobre ventas' },
-            { codigo: '7591', nombre: 'Recuperación de gastos - Otros ingresos de gestión' },
+            { codigo: '7591', nombre: 'Recuperación de gastos - Otros ingresos de gestión (incluye redondeo)' },
             { codigo: '7721', nombre: 'Intereses sobre cuentas por cobrar comerciales' },
             // Cuentas del ajuste automático por diferencias de redondeo en el Asiento Resumen
-            // (ver CUENTA_AJUSTE_GASTO / CUENTA_AJUSTE_INGRESO). 65913 ya existe en 04 Libro
+            // (ver CUENTA_AJUSTE_GASTO / CUENTA_AJUSTE_INGRESO). 65913 y 7591 ya existen en 04 Libro
             // Diario con destino 94, así que su reclasificación 6 → 79 → 9 funciona sola.
-            { codigo: '65913', nombre: 'Otros gastos diversos (diferencias por redondeo)' },
-            { codigo: '759', nombre: 'Otros ingresos de gestión (diferencias por redondeo)' }
+            { codigo: '65913', nombre: 'Otros gastos diversos (diferencias por redondeo)' }
         ];
 
         // AJUSTE POR REDONDEO (2026-09-23): algunos sistemas de facturación (y el propio
@@ -1616,7 +1615,7 @@
         // (que suma totales) no coincidía con Ventas + IGV del asiento. Ahora esa
         // diferencia se lleva, comprobante por comprobante, a estas dos cuentas.
         const CUENTA_AJUSTE_GASTO = '65913';
-        const CUENTA_AJUSTE_INGRESO = '759';
+        const CUENTA_AJUSTE_INGRESO = '7591'; // (2026-12-01) antes '759': cuenta padre, no imputable; 04 recibe 7591
 
         // Datos de demostración
         const demoSales = [
@@ -4743,7 +4742,7 @@
                 // Ventas + IGV en ESTE comprobante. Se calcula aquí (no al importar) para que
                 // también cuadren los meses ya importados, sin tener que volver a importarlos.
                 //   Venta normal: Total < Base+IGV → falta Debe  → Debe 65913 (gasto)
-                //                 Total > Base+IGV → falta Haber → Haber 759 (ingreso)
+                //                 Total > Base+IGV → falta Haber → Haber 7591 (ingreso)
                 //   Nota de Crédito: es el asiento al revés, así que los lados se invierten.
                 const difComp = Math.round((totalAbs - baseTotal - igvAplicable) * 100) / 100;
                 if (Math.abs(difComp) >= 0.01) {
@@ -5923,7 +5922,7 @@
 
                 // Aviso (no bloquea la importación): el archivo trae Total ≠ Base + IGV.
                 // Se importa tal cual (así coincide con el SIRE) y la diferencia se lleva sola
-                // a 65913 / 759 en el Asiento Resumen.
+                // a 65913 / 7591 en el Asiento Resumen.
                 const difRedondeo = Math.round((Math.abs(total) - Math.abs(baseGravada) - Math.abs(igv)) * 100) / 100;
                 if (valido && Math.abs(difRedondeo) >= 0.01) {
                     const avisoDif = `Total ≠ Base+IGV por S/ ${difRedondeo.toFixed(2)} → ajuste automático a ${((tipoDoc === '07') ? difRedondeo > 0 : difRedondeo < 0) ? CUENTA_AJUSTE_GASTO : CUENTA_AJUSTE_INGRESO}`;
