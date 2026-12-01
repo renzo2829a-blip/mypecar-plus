@@ -77,15 +77,16 @@
   const hay = (arr) => Array.isArray(arr) && arr.length > 0;
   const hayEnPeriodos = (campo) => { const pd = g('periodsData'); return !!pd && Object.values(pd).some(p => p && hay(p[campo])); };
   const vacios = {
-    '01': () => !hay(g('sales')) && !hay(g('clientes')) && !hayEnPeriodos('sales'),
-    '02': () => !hay(g('purchases')) && !hay(g('proveedores')) && !hayEnPeriodos('purchases'),
+    // "Vacío" = sin MOVIMIENTOS (ventas, compras, asientos…). Tener ya un cliente, un proveedor o un producto guardado no cuenta como datos.
+    '01': () => !hay(g('sales')) && !hayEnPeriodos('sales'),
+    '02': () => !hay(g('purchases')) && !hayEnPeriodos('purchases'),
     '03': () => !hay(g('movimientos')) && !hayEnPeriodos('movimientos'),
     '04': () => !hay(g('asientos')) && !hayEnPeriodos('asientos'),
     '05': () => !hay(g('trabajadores')) && !hay(g('contratos')),
     '06': () => !hay(g('activos')),
     '07': () => !g('ventasImport') && !g('comprasImport') && !g('diarioImport') && !g('cajaImport'),
     '08': () => !g('ventasImport') && !g('comprasImport') && !g('diarioImport'),
-    '09': () => !hay(g('stockMovimientos')) && !hay((g('config') || {}).productos)
+    '09': () => !hay(g('stockMovimientos'))
   };
   const IDS_TRAB = new Set();
   window.__mpDemoTrab = IDS_TRAB; // mypecar-sync.js descarta también las filas de planilla de trabajadores de ejemplo
@@ -192,7 +193,7 @@
     t.setAttribute('data-modo', modo);
     const txt = modo === 'quitar' ? '<b>Datos de ejemplo cargados.</b> Es una empresa ficticia (comercializadora de abarrotes, 3 meses), igual en los 9 módulos. No se guarda nada de esto.'
       : modo === 'cargar' ? '<b>Datos de ejemplo.</b> Este módulo está vacío. Puedes ver cómo se vería una empresa trabajando (ventas, compras, caja, planilla, inventario…). Solo se muestra en pantalla: no se guarda ni afecta tu contabilidad, y se quita con un clic.'
-      : '<b>Datos de ejemplo.</b> Solo se pueden cargar en módulos vacíos; este módulo ya tiene tus datos.';
+      : '<b>Datos de ejemplo.</b> Solo se pueden cargar en un módulo sin movimientos; este módulo ya tiene tus ventas, compras, asientos u otros registros.';
     t.innerHTML = '<div style="font:500 13.5px/1.45 system-ui,sans-serif;color:#78350f;flex:1 1 260px">🎓 ' + txt + '</div>';
     if (modo !== 'ocupado') {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = modo === 'quitar' ? 'Quitar datos de ejemplo' : 'Cargar datos de ejemplo';
