@@ -1,8 +1,7 @@
 {
-  "version": "2026-12-01.1",
+  "version": "2026-12-01.2",
   "titulo": "MYPECAR se actualizó",
   "items": [
-    "Trabajo en equipo: si otra persona guarda cambios, te avisamos para que actualices.",
-    "Clientes y proveedores de varios usuarios se combinan sin perder nada."
+    "Ahora puedes poner tu nombre (menú de la empresa) para que tus compañeros sepan quién guardó cambios."
   ]
 }

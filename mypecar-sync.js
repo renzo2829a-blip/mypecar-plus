@@ -1492,6 +1492,26 @@ var LZString = {
         return false;
       }
     },
+    // (2026-12-01) "Tu nombre": cada usuario pone SU nombre (solo el propio, lo exige la función guardar_mi_nombre en Supabase).
+    async miNombre(empresaId) {
+      requiereSupabase();
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) return '';
+      const r = await supabaseClient.from('empresa_usuarios').select('nombre_mostrado').eq('empresa_id', empresaId).eq('user_id', user.id).maybeSingle();
+      return (r && r.data && r.data.nombre_mostrado) || '';
+    },
+    async guardarMiNombre(empresaId, nombre) {
+      requiereSupabase();
+      const { data, error } = await supabaseClient.rpc('guardar_mi_nombre', { p_empresa_id: empresaId, p_nombre: String(nombre || '') });
+      if (error) throw error;
+      try { cacheNombres.t = 0; } catch (e) {}
+      return data || '';
+    },
+    async cantidadMiembros(empresaId) {
+      requiereSupabase();
+      const r = await supabaseClient.rpc('nombres_miembros_empresa', { p_empresa_id: empresaId });
+      return (!r.error && Array.isArray(r.data)) ? r.data.length : 0;
+    },
     // Lista de miembros de la empresa CON su correo — solo devuelve datos si
     // quien llama es el dueño (lo exige la propia función en Supabase).
     async listarMiembros(empresaId) {
