@@ -86,3 +86,10 @@ grupoB (provisional a prueba de abuso) · prueba_gratis_14_dias · prueba_gratis
 - `novedades.json` + `mypecar-novedades.js` (cargado en `modulos.html` y los 9 módulos): aviso pequeño con botón «Aceptar» que cada cliente ve una vez por actualización (cookie `mpn` con la versión vista).
 - **Al publicar algo que el cliente note:** editar `novedades.json` (cambiar `version`, p. ej. `2026-12-01.1`, y la lista `items`, máx. 5 líneas cortas). Si no se cambia `version`, nadie vuelve a ver el aviso.
 - Invitación para instalar la app en el celular: `mypecar-instalar.js` + `manifest.webmanifest` + `sw.js` (cookie `mpi`).
+
+## Varios usuarios a la vez (1-dic-2026)
+- **No hay Supabase Realtime** a propósito: `app_config` no está en la publicación `supabase_realtime` y sus filas pesan hasta 12 MB (media 139 kB), mucho más que el límite de un mensaje Realtime. En su lugar, `mypecar-sync.js` pregunta cada ~20 s (y al volver a la pestaña) solo `clave, actualizado_en` de lo protegido, y si otra persona guardó algo nuevo muestra «Otra persona guardó cambios… Actualizar» (`revisarCambiosDeOtros`). No cambia la base de datos.
+- **Protección ampliada** (`LISTAS_PROTEGIDAS`): además de cada mes de cada módulo, ahora se protegen clientes, proveedores, trabajadores, contratos, locadores, vacaciones, activos, bajas y movimientos de stock (antes: la última en guardar borraba lo de la otra).
+- **Clientes y proveedores se combinan** por RUC (`LISTAS_UNIBLES`) en vez de pedir recargar; si es el mismo RUC, manda lo de quien guarda.
+- **Sin falsas alarmas:** si el contenido de una lista/mes es idéntico al que este equipo bajó (huella, `mypecar_huellas_nube`), no se considera conflicto aunque la nube tenga una versión más nueva.
+- Límite que sigue: el resto de cambios en la MISMA lista/mes a la vez (p. ej. dos ventas del mismo mes) sigue pidiendo recargar y volver a registrar lo que falte; el guardado por registro individual queda pendiente.
