@@ -1,9 +1,8 @@
 {
-  "version": "2026-11-25.1",
+  "version": "2026-12-01.1",
   "titulo": "MYPECAR se actualizó",
   "items": [
-    "Nuevo Asistente en los 9 módulos.",
-    "Datos de ejemplo para empresas nuevas.",
-    "Videos tutoriales y mejor vista en celular."
+    "Trabajo en equipo: si otra persona guarda cambios, te avisamos para que actualices.",
+    "Clientes y proveedores de varios usuarios se combinan sin perder nada."
   ]
 }

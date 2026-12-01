@@ -1197,6 +1197,7 @@ var LZString = {
     if (flushTimer) clearInterval(flushTimer);
     // (2026-09-19) reintentar desde el temporizador: si el usuario liberó espacio, lo que solo estaba en memoria pasa a disco
     flushTimer = setInterval(() => { try { reintentarRespaldosEnMemoria(); } catch (e) { /* no crítico */ } flushOutbox(); flushOutboxBorrados(); }, RETRY_INTERVAL_MS);
+    try { iniciarVigilanciaDeCambios(); } catch (e) { /* no crítico */ }
 
     // (2026-10-16) verificación de versión mínima: al abrir y cada vez que se inicia sesión.
     if (supabaseClient) {
@@ -1795,6 +1796,7 @@ var LZString = {
         const borradoEnCola = borradosDeEstaApp().some(p => (typeof p === 'string' ? p === fila.clave : (p.clave === fila.clave && (p.empresaId || empresaId) === empresaId)));
         if (borradoEnCola) { conflictos.push({ clave: fila.clave, motivo: 'borrado local pendiente de confirmar' }); return; }
         guardarBase(empresaId, fila.clave, fila.actualizado_en); // (2026-11-24) versión de la nube que este equipo ya vio
+        try { guardarHuella(empresaId, fila.clave, fila.valor); } catch (eH) { /* no crítico */ }
         // Ver MARCADOR_VALOR_NULO/push() arriba: si lo que bajó de la nube es
         // ese marcador, se vuelve a convertir en `null` — para el código de
         // cada app, es exactamente como si nunca se hubiera subido nada.
@@ -2283,8 +2285,85 @@ var LZString = {
   // Solo se protege cada MES de cada módulo (clave "..._periods__AAAA-MM"), que es donde se registra el trabajo del
   // día. La configuración, las listas auxiliares, la bitácora y la papelera se guardan solas al abrir un módulo, y
   // protegerlas daría avisos falsos de "otro usuario".
-  function esClaveProtegida(clave) { return /_periods__\d{4}-\d{2}$/.test(String(clave || '')); }
+  // (2026-12-01) También se protegen las LISTAS que varias personas editan a la vez (clientes, proveedores, trabajadores,
+  // contratos, activos, movimientos de stock): antes, si dos personas las editaban, la última en guardar borraba lo de la otra.
+  const LISTAS_PROTEGIDAS = ['vendepollo_clientes', 'comprapollo_proveedores', 'vendepollo_stock_movimientos', 'comprapollo_stock_movimientos',
+    'inventario_movimientos', 'personal_trabajadores', 'personal_contratos', 'personal_locadores', 'personal_vacaciones_gozadas', 'activos_lista', 'activos_bajas'];
+  function esClaveProtegida(clave) { clave = String(clave || ''); return /_periods__\d{4}-\d{2}$/.test(clave) || LISTAS_PROTEGIDAS.indexOf(clave) >= 0; }
+  // Listas que se pueden COMBINAR sin riesgo (cada registro se identifica por su RUC): se unen lo mío y lo del otro usuario, sin avisos ni pérdidas.
+  const LISTAS_UNIBLES = {
+    'vendepollo_clientes': function (x) { return x && (x.ruc || x.razonSocial); },
+    'comprapollo_proveedores': function (x) { return x && (x.ruc || x.razonSocial); }
+  };
+  function unirListas(remota, local, idDe) {
+    if (!Array.isArray(remota) || !Array.isArray(local)) return null;
+    const mapa = new Map(), sinLlave = new Map();
+    remota.concat(local).forEach(function (x) { // lo local va al final: si es el mismo cliente/proveedor, manda lo mío
+      const k = idDe(x);
+      if (k) mapa.set(String(k).trim().toUpperCase(), x); else if (x) sinLlave.set(JSON.stringify(x), x);
+    });
+    return Array.from(mapa.values()).concat(Array.from(sinLlave.values()));
+  }
+
+  // AVISO EN VIVO (2026-12-01): sin cargar datos pesados, cada ~20 s se pregunta a la nube si otra persona guardó algo nuevo
+  // en los meses o listas protegidas; si es así se muestra un aviso (sin recargar a la fuerza: podría haber algo a medio registrar).
+  let avisoOtrosCerrado = 0, vigilanciaEnCurso = false, vigilanciaTimer = null;
+  function mostrarAvisoCambiosDeOtros(texto, marca, fijo) {
+    try {
+      if (document.getElementById('mps-conflicto-edicion')) return;
+      let a = document.getElementById('mps-cambios-otros');
+      if (!a) {
+        a = document.createElement('div'); a.id = 'mps-cambios-otros'; a.setAttribute('role', 'status');
+        a.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:76px;z-index:2147482000;max-width:min(94vw,520px);background:#1e3a8a;color:#fff;border-radius:14px;padding:11px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 26px rgba(0,0,0,.35);font:600 13.5px/1.35 system-ui,sans-serif';
+        const t = document.createElement('span'); t.id = 'mps-cambios-otros-txt'; t.style.flex = '1 1 200px';
+        const b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = 'Actualizar'; b1.style.cssText = 'background:#fff;color:#1e3a8a;border:0;border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer';
+        b1.onclick = function () { try { location.reload(); } catch (e) {} };
+        const b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = 'Después'; b2.style.cssText = 'background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:9px;padding:8px 12px;font-weight:700;cursor:pointer';
+        b2.onclick = function () { avisoOtrosCerrado = a.getAttribute('data-marca') ? Number(a.getAttribute('data-marca')) : Date.now(); a.remove(); };
+        a.appendChild(t); a.appendChild(b1); a.appendChild(b2); (document.body || document.documentElement).appendChild(a);
+      }
+      a.setAttribute('data-marca', String(marca || Date.now()));
+      if (fijo) a.setAttribute('data-fijo', '1'); else if (!a.getAttribute('data-fijo')) a.removeAttribute('data-fijo');
+      a.querySelector('#mps-cambios-otros-txt').textContent = texto;
+    } catch (e) { /* no crítico */ }
+  }
+  async function revisarCambiosDeOtros() {
+    if (vigilanciaEnCurso || !supabaseClient || !navigator.onLine || document.visibilityState !== 'visible' || conflictoActivo) return;
+    const empresaId = empresas.activaId(); if (!empresaId || !currentApp) return;
+    vigilanciaEnCurso = true;
+    try {
+      const r = await supabaseClient.from('app_config').select('clave, actualizado_en').eq('empresa_id', empresaId).eq('app', currentApp);
+      if (r.error || !Array.isArray(r.data)) return;
+      let masNuevo = 0;
+      r.data.forEach(function (f) {
+        if (!esClaveProtegida(f.clave)) return;
+        const base = leerBase(empresaId, f.clave); if (!base) return; // clave que este equipo aún no ha descargado: no se avisa
+        const tRemoto = tiempoDe(f.actualizado_en);
+        if (tRemoto > tiempoDe(base) && outboxDeEstaApp().every(function (i) { return i.clave !== f.clave; })) masNuevo = Math.max(masNuevo, tRemoto);
+      });
+      if (masNuevo && masNuevo > avisoOtrosCerrado) mostrarAvisoCambiosDeOtros('🔄 Otra persona guardó cambios en esta empresa. Pulsa Actualizar para verlos.', masNuevo);
+      else if (!masNuevo) { const a = document.getElementById('mps-cambios-otros'); if (a && !a.getAttribute('data-fijo')) a.remove(); }
+    } catch (e) { /* sin conexión o error de red: se vuelve a intentar */ }
+    finally { vigilanciaEnCurso = false; }
+  }
+  function iniciarVigilanciaDeCambios() {
+    if (vigilanciaTimer) return;
+    vigilanciaTimer = setInterval(revisarCambiosDeOtros, 20000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(revisarCambiosDeOtros, 1500); });
+    setTimeout(revisarCambiosDeOtros, 9000);
+  }
   function tiempoDe(v) { const t = v ? Date.parse(v) : NaN; return isNaN(t) ? 0 : t; }
+  // (2026-12-01) HUELLA de lo último que este equipo bajó/subió de cada clave: si al subir el contenido sigue idéntico, este
+  // equipo NO cambió nada en esa clave (solo la reescribió al abrir o al guardar otra cosa) y no hay conflicto real que avisar.
+  const HUELLAS_KEY = 'mypecar_huellas_nube';
+  function huellaDe(texto) { let h = 5381; for (let i = 0; i < texto.length; i++) h = ((h << 5) + h + texto.charCodeAt(i)) | 0; return h + ':' + texto.length; }
+  function textoParaHuella(valor) { try { return JSON.stringify(valor === undefined ? null : valor); } catch (e) { return ''; } }
+  function guardarHuella(empresaId, clave, valor) {
+    if (!empresaId || !clave || !esClaveProtegida(clave)) return;
+    const m = lsGet(HUELLAS_KEY, {}); const obj = (m && typeof m === 'object') ? m : {};
+    obj[claveVersion(empresaId, clave)] = huellaDe(textoParaHuella(valor)); lsSet(HUELLAS_KEY, obj);
+  }
+  function leerHuella(empresaId, clave) { const m = lsGet(HUELLAS_KEY, {}); return (m && typeof m === 'object' && m[claveVersion(empresaId, clave)]) || null; }
 
   function mostrarAvisoConflicto(empresaId, claves) {
     conflictoActivo = { empresaId, claves: claves.slice() };
@@ -2419,6 +2498,7 @@ var LZString = {
             // NO PISAR (2026-11-24): si la nube tiene una versión MÁS NUEVA que la que este equipo descargó/subió por
             // última vez, otra persona guardó en el medio -> no se sube esa clave y se avisa.
             let enConflicto = [];
+            const combinadas = [], omitidas = [];
             try {
               const protegidas = filas.map(f => f.clave).filter(esClaveProtegida);
               const { data: remotas, error: errRem } = protegidas.length === 0 ? { data: [], error: null } : await supabaseClient.from('app_config')
@@ -2427,13 +2507,32 @@ var LZString = {
               if (errRem) throw errRem;
               (remotas || []).forEach(r => {
                 const base = leerBase(empresaId, r.clave);
-                if (!base || tiempoDe(r.actualizado_en) > tiempoDe(base)) enConflicto.push(r.clave);
+                if (!base || tiempoDe(r.actualizado_en) > tiempoDe(base)) {
+                  const f = filas.find(function (x) { return x.clave === r.clave; });
+                  if (f && leerHuella(empresaId, r.clave) === huellaDe(textoParaHuella(f.valor))) omitidas.push(r.clave); // yo no cambié nada aquí
+                  else enConflicto.push(r.clave);
+                }
               });
             } catch (eVer) {
               // Si no se pudo comprobar, NO se arriesga a pisar: el lote se queda en la cola para el próximo intento.
               warn('No se pudo verificar la versión de la nube antes de subir (se reintentará):', eVer && eVer.message);
               setUltimoError('No se pudo verificar la versión de la nube: ' + String((eVer && eVer.message) || eVer));
               continue;
+            }
+            if (omitidas.length) { // contenido idéntico al que este equipo bajó: no se sube ni se avisa; se quita de la cola
+              const om = new Set(omitidas);
+              guardarOutbox(leerOutbox().filter(function (i) { return !(om.has(i.clave) && (i.empresaId || empresaId) === empresaId && (!i.app || i.app === currentApp)); }));
+              const resto = filas.filter(function (f) { return !om.has(f.clave); }); filas.length = 0; resto.forEach(function (f) { filas.push(f); });
+              if (filas.length === 0) continue;
+            }
+            // Clientes y proveedores se COMBINAN (cada uno por su RUC) en vez de pedir recargar: así nadie pierde lo que anotó.
+            for (const clave of enConflicto.filter(function (c) { return LISTAS_UNIBLES[c]; })) {
+              try {
+                const fila = filas.find(function (f) { return f.clave === clave; });
+                const { data: rem } = await supabaseClient.from('app_config').select('valor').eq('empresa_id', empresaId).eq('app', currentApp).eq('clave', clave).maybeSingle();
+                const unido = (fila && rem) ? unirListas(rem.valor, fila.valor, LISTAS_UNIBLES[clave]) : null;
+                if (unido) { fila.valor = unido; combinadas.push({ clave: clave, valor: unido }); enConflicto = enConflicto.filter(function (c) { return c !== clave; }); }
+              } catch (eUn) { warn('No se pudo combinar', clave, eUn && eUn.message); }
             }
             if (enConflicto.length) {
               warn('Conflicto de edición: otra persona guardó antes estas claves:', enConflicto);
@@ -2450,7 +2549,12 @@ var LZString = {
               setUltimoError(error.message);
             } else {
               subidas += filas.length;
-              (guardadas || []).forEach(g => guardarBase(empresaId, g.clave, g.actualizado_en));
+              (guardadas || []).forEach(g => { guardarBase(empresaId, g.clave, g.actualizado_en); const f = filas.find(function (x) { return x.clave === g.clave; }); if (f) { try { guardarHuella(empresaId, g.clave, f.valor); } catch (eH) {} } });
+              if (combinadas.length) { // lo combinado también queda en este equipo, y se invita a actualizar para verlo
+                interceptorPausado = true;
+                try { combinadas.forEach(function (c) { lsSet(c.clave, c.valor); }); } catch (eC) { warn('combinar:', eC); } finally { interceptorPausado = false; }
+                mostrarAvisoCambiosDeOtros('🔄 Se combinaron tus cambios con los de otra persona (clientes/proveedores). Pulsa Actualizar para ver la lista completa.', Date.now(), true);
+              }
               // Se quita del outbox SOLO lo que este lote de verdad subió -- se
               // relee el outbox actual (por si en paralelo se encoló algo
               // nuevo, p.ej. otra pestaña o el propio reintento automático) y
@@ -2829,6 +2933,7 @@ var LZString = {
       try {
         const m = lsGet(VERSIONES_KEY, {});
         if (m && typeof m === 'object') { Object.keys(m).forEach(k => { if (k.indexOf(empresaId + '|') === 0) delete m[k]; }); lsSet(VERSIONES_KEY, m); }
+        try { const h = lsGet(HUELLAS_KEY, {}); if (h && typeof h === 'object') { Object.keys(h).forEach(k => { if (k.indexOf(empresaId + '|') === 0) delete h[k]; }); lsSet(HUELLAS_KEY, h); } } catch (eH) {}
         clavesFisicasReales().forEach(f => { if (f.indexOf('mypecar_enlace_' + empresaId + '_') === 0) { try { STO.remove.call(LS, f); } catch (e) {} } });
       } catch (e) { /* no crítico */ }
       // Las otras pestañas de este equipo con esta empresa se recargan solas (mismo mecanismo que "reiniciar empresa").
@@ -3276,6 +3381,7 @@ var LZString = {
     seguridad,
     // 2026-11-20
     enlace,
+    _vigilarCambiosDeOtros: revisarCambiosDeOtros, // (solo para pruebas)
     // 2026-11-24
     bandejaAsientos, tcSunat
   };
