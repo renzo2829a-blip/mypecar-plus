@@ -4784,7 +4784,12 @@
             Object.keys(resumen).sort().forEach(cta => {
                 // Cada línea se redondea a 2 decimales ANTES de sumarla, para que las
                 // "Sumas Iguales" coincidan exactamente con lo que se ve y se exporta a 04.
-                const d = Math.round(resumen[cta].debe * 100) / 100, h = Math.round(resumen[cta].haber * 100) / 100;
+                // (2026-12-01) Una cuenta NUNCA lleva Debe y Haber a la vez: el 04 Libro Diario rechaza esa
+                // línea ("Línea(s) con Debe y Haber a la vez"). Pasaba, por ejemplo, con 101 Caja y 40111 IGV
+                // cuando el mes tenía Notas de Crédito/devoluciones. Se deja el saldo NETO de la cuenta en un
+                // solo lado; el asiento sigue cuadrando porque a ambos lados se les resta lo mismo.
+                const netoCts = Math.round(resumen[cta].debe * 100) - Math.round(resumen[cta].haber * 100);
+                const d = netoCts > 0 ? netoCts / 100 : 0, h = netoCts < 0 ? -netoCts / 100 : 0;
                 if (d > 0 || h > 0) {
                     sumasDebe += d; sumasHaber += h;
                     const info = classifyAccount(cta);
@@ -4811,7 +4816,12 @@
                 const cta = difFinal > 0 ? CUENTA_AJUSTE_INGRESO : CUENTA_AJUSTE_GASTO;
                 const lin = window._ultimoAsientoResumen.lineas.find(l => l.cuenta === cta);
                 const monto = Math.abs(difFinal);
-                if (lin) { if (difFinal > 0) lin.haber = Math.round((lin.haber + monto) * 100) / 100; else lin.debe = Math.round((lin.debe + monto) * 100) / 100; }
+                if (lin) {
+                    if (difFinal > 0) lin.haber = Math.round((lin.haber + monto) * 100) / 100; else lin.debe = Math.round((lin.debe + monto) * 100) / 100;
+                    // (2026-12-01) la línea de ajuste también queda en un solo lado (neto)
+                    const netoAj = Math.round(lin.debe * 100) - Math.round(lin.haber * 100);
+                    lin.debe = netoAj > 0 ? netoAj / 100 : 0; lin.haber = netoAj < 0 ? -netoAj / 100 : 0;
+                }
                 else window._ultimoAsientoResumen.lineas.push({ cuenta: cta, cc: '', debe: difFinal < 0 ? monto : 0, haber: difFinal > 0 ? monto : 0 });
                 if (difFinal > 0) { sumasHaber += monto; ajusteIngreso += monto; } else { sumasDebe += monto; ajusteGasto += monto; }
                 // Se vuelve a pintar la tabla con la línea ya ajustada
