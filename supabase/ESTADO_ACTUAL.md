@@ -142,3 +142,11 @@ En `mypecar-mobile.js` (Ventas, Compras, Caja):
 - Ajustes en acordeones (la primera sección abierta).
 - «Consultar en SUNAT» con texto en el botón de la lupa; se oculta el aviso largo «SUNAT no permite autocompletar…»; botón «Seleccionar archivo» con la marca; en Caja el botón principal es verde.
 Probado en copia local (390 px y 1280 px). Pendiente: guardar una venta real desde el celular (mi entorno no guarda en la nube).
+
+## 2026-12-02 · Versión celular, Libro Diario (04) (solo celular; computadora sin cambios)
+En `mypecar-mobile.js` (ahora también para el Libro Diario):
+- Barra inferior (Panel · Registrar · Diario · Más; «Más» lista las 21 pestañas) y barra de diferencia + «Registrar» en el formulario de asiento.
+- Libro Diario, Asientos por recibir, Últimos asientos, Cuentas con mayor movimiento, Mayor y Balance de comprobación como tarjetas (sin deslizar de lado; Debe/Haber en etiquetas neutras).
+- Líneas del asiento (cuenta, centro de costo, Debe, Haber) en tarjetas de 3 columnas con etiquetas.
+- Control de cierre en 2 columnas; exportar/imprimir plegados en «Herramientas»; textos largos de ayuda ocultos en celular.
+Probado en copia local (390 px y 1280 px). Pendiente: probar en teléfono real.

@@ -122,7 +122,7 @@
     '  .mpm-ocultar-m { display: none !important; }',
     /* Herramientas (exportar, imprimir, conciliar): plegadas */
     '  .mpm-herr-toggle { display: flex !important; width: 100%; align-items: center; justify-content: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; font-weight: 700; font-size: 13px; border-radius: 10px; padding: 10px; min-height: 44px; }',
-    '  .mpm-aud #tab-registro:not(.mpm-herr-on) .mpm-herr { display: none !important; }',
+    '  .mpm-aud #tab-registro:not(.mpm-herr-on) .mpm-herr, .mpm-aud #tab-diario:not(.mpm-herr-on) .mpm-herr { display: none !important; }',
     /* Listas como tarjetas: nombre y monto arriba, detalles debajo, acciones al final */
     '  table.mpm-cards, table.mpm-cards tbody, table.mpm-cards tfoot, table.mpm-cards tr, table.mpm-cards td, table.mpm-cards th { display: block !important; width: 100% !important; min-width: 0 !important; box-sizing: border-box; }',
     '  table.mpm-cards { border: 0 !important; background: transparent !important; }',
@@ -148,6 +148,8 @@
     /* 7. (2026-12-02b) Formularios que se adaptan al ancho: 1, 2 o más columnas según quepan (320 px a 640 px) */
     '  .mpm-aud form .grid.grid-cols-2, .mpm-aud form .grid.grid-cols-3, .mpm-aud form .grid.grid-cols-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)) !important; align-items: end; }',
     '  .mpm-aud form label { line-height: 1.25; }',
+    '  .mpm-aud form .grid.grid-cols-3:has(#suma-debe) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }',
+    '  table.mpm-cards td[data-r=acc] { padding-top: 2px !important; }',
     /* 8. Barra inferior: lo diario a un toque del pulgar */
     '  #mpm-nav { display: flex !important; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000; background: #fff; border-top: 1px solid #e2e8f0; box-shadow: 0 -4px 14px rgba(15,23,42,.08); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); gap: 2px; }',
     '  #mpm-nav button { flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; border: 0; border-radius: 12px; color: #64748b; font: 700 10.5px/1.1 system-ui, sans-serif; padding: 4px 2px; }',
@@ -202,6 +204,14 @@
     /* otros detalles */
     '  input[type=file]::file-selector-button { background: #059669; color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; margin-right: 10px; }',
     "  .mpm-aud button[onclick*='verificarRucEnSunat']::after { content: ' Consultar en SUNAT'; font-size: 12px; font-weight: 700; margin-left: 6px; }",
+    /* Libro Diario: líneas del asiento, control de cierre y textos largos */
+    '  .mpm-aud #lineas-container .grid.grid-cols-12 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; padding: 8px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; align-items: end; }',
+    '  .mpm-aud #lineas-container .grid.grid-cols-12 > div { grid-column: auto !important; min-width: 0; }',
+    '  .mpm-aud #lineas-container .grid.grid-cols-12 > div:nth-child(1) { grid-column: 1 / -1 !important; }',
+    '  .mpm-aud #lineas-container .grid.grid-cols-12 > div:nth-child(5) { grid-column: 1 / -1 !important; justify-self: end; }',
+    "  .mpm-aud #lineas-container .grid.grid-cols-12 > div[data-l]::before { content: attr(data-l); display: block; font: 700 10px system-ui, sans-serif; color: #64748b; text-transform: uppercase; margin-bottom: 2px; }",
+    '  .mpm-aud #cierre-libros-lista { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }',
+    '  .mpm-aud #cierre-libros-lista > * { padding: 8px 10px !important; flex-wrap: wrap; gap: 6px !important; }',
     /* encabezado un poco más bajo */
     '  header .mps-derecha > * { min-height: 40px !important; padding: 3px 10px !important; }',
     '  header .mps-derecha > select { min-height: 40px !important; }',
@@ -327,7 +337,7 @@
   // Todo lo visual está dentro de @media (max-width: 640px); aquí solo se ponen marcas (clases/atributos) que en
   // computadora no cambian nada.
   // ---------------------------------------------------------------------
-  var AUD = /Ventas|Compras|Caja y Bancos/i.test(document.title || '');
+  var AUD = /Ventas|Compras|Caja y Bancos|Libro Diario/i.test(document.title || '');
   if (AUD) document.documentElement.classList.add('mpm-aud');
 
   var LISTAS = [
@@ -338,13 +348,16 @@
     /^ruc\|razón social\|(nombre comercial\||cuenta default\|acciones)/,
     /^fecha\|tipo\|concepto\|cuenta\|monto/,
     /^n°\|fecha\|tipo\|categoría\|concepto\|cuenta\|cc\|debe\|haber/,
-    /^cuenta\|denominación\|debe\|haber\|naturaleza/
+    /^cuenta\|denominación\|(debe|total debe|sumas debe)\|/,
+    /^n° asiento\|fecha\|glosa\|origen\|importe/,
+    /^n° asiento\|fecha\|glosa \/ cuenta\|cc\|debe\|haber\|origen\|acciones/,
+    /^periodo\|módulo\|asiento\|total s\/\|estado/
   ];
   function rolDeColumna(th, conPersona) {
     var t = (th || '').trim().toLowerCase();
     if (!t || /^acciones/.test(t)) return 'acc';
-    if (/^(cliente|proveedor|razón social)$/.test(t)) return 'prim';
-    if (/^(total|monto|monto total)$/.test(t)) return 'monto';
+    if (/^(cliente|proveedor|razón social|glosa|asiento)$/.test(t)) return 'prim';
+    if (/^(total|monto|monto total|importe|total s\/)$/.test(t)) return 'monto';
     if (t === 'concepto') return conPersona ? 'concepto' : 'prim';
     if (/^(debe|haber)$/.test(t)) return 'linea';
     if (/^(cuo|correlativo|pv|n°|cc|base|igv|no gravado|cuenta|referencia|pagó|nombre comercial|categoría|cuenta default|último periodo|estado sunat)/.test(t)) return t === 'categoría' && !conPersona ? 'sec' : 'oculto';
@@ -365,26 +378,40 @@
       var conPersona = /(cliente|proveedor|razón social)/.test(sig), esLibro = /debe\|haber/.test(sig) && !/denominación/.test(sig);
       var roles = [];
       for (var c = 0; c < nombres.length; c++) roles.push(rolDeColumna(nombres[c], conPersona));
-      var esAsiento = /^cuenta\|denominación\|debe\|haber\|naturaleza/.test(sig);
+      var esAsiento = /^cuenta\|denominación\|/.test(sig), esDiario = /^n° asiento\|fecha\|glosa \/ cuenta\|cc\|/.test(sig);
       if (esAsiento) {
         esLibro = false;
-        for (var c3 = 0; c3 < nombres.length; c3++) roles[c3] = nombres[c3] === 'cuenta' ? 'cuenta' : nombres[c3] === 'denominación' ? 'den' : /^(debe|haber)$/.test(nombres[c3]) ? 'dh' : 'sec';
+        for (var c3 = 0; c3 < nombres.length; c3++) roles[c3] = nombres[c3] === 'cuenta' ? 'cuenta' : nombres[c3] === 'denominación' ? 'den' : nombres[c3] === 'naturaleza' ? 'sec' : (!nombres[c3] || /^(acciones|ver mayor)/.test(nombres[c3])) ? 'acc' : 'dh';
       }
+      if (esDiario) { esLibro = true; roles = ['sec', 'sec', 'prim', 'linea', 'dh', 'dh', 'sec', 'acc']; }
       if (esLibro) { // Caja: Cuenta / CC / Debe / Haber van como "líneas" del movimiento
-        for (var c2 = 0; c2 < nombres.length; c2++) { if (nombres[c2] === 'cuenta' || nombres[c2] === 'cc') roles[c2] = 'linea'; if (nombres[c2] === 'n°') roles[c2] = 'oculto'; }
+        for (var c2 = 0; c2 < nombres.length; c2++) { if (esDiario) break; if (nombres[c2] === 'cuenta' || nombres[c2] === 'cc') roles[c2] = 'linea'; if (nombres[c2] === 'n°') roles[c2] = 'oculto'; }
       }
       var filas = t.querySelectorAll('tbody > tr');
       for (var r = 0; r < filas.length; r++) {
         var tr = filas[r], tds = tr.children;
+        if (esDiario) { // Libro Diario: las filas traen 7 celdas (la glosa/cuenta ocupa 2 columnas)
+          if (tds.length !== 7) continue;
+          var contD = !(tds[0].textContent || '').trim();
+          tr.classList.toggle('mpm-cont', contD); tr.classList.toggle('mpm-card', !contD);
+          var rolesD = contD ? ['oculto', 'oculto', 'linea', 'linea', 'linea', 'linea', 'oculto'] : ['sec', 'sec', 'prim', 'linea', 'linea', 'sec', 'acc'];
+          var etD = contD ? ['', '', '', 'Debe', 'Haber', 'CC', ''] : ['', '', '', 'Debe', 'Haber', '', ''];
+          for (var dd = 0; dd < 7; dd++) {
+            tds[dd].setAttribute('data-r', rolesD[dd]);
+            if (rolesD[dd] === 'linea') tds[dd].setAttribute('data-l', etD[dd]);
+            if (contD && dd === 5 && !(tds[dd].textContent || '').trim()) tds[dd].setAttribute('data-r', 'oculto');
+          }
+          continue;
+        }
         if (tds.length !== nombres.length) continue; // fila de "sin datos", etc.
         var cont = esLibro && !(tds[0].textContent || '').trim();
         tr.classList.toggle('mpm-cont', cont); tr.classList.toggle('mpm-card', !cont);
         for (var d = 0; d < tds.length; d++) {
           var rol = roles[d];
-          if (cont && /^(sec|prim|concepto|acc|monto)$/.test(rol)) rol = 'oculto';
+          if (cont && /^(sec|prim|concepto|acc|monto)$/.test(rol)) rol = (esDiario && d === 2) ? 'linea' : 'oculto';
           tds[d].setAttribute('data-r', rol);
           if (rol === 'dh') { tds[d].setAttribute('data-l', (ths[d].textContent || '').trim()); if (!(parseFloat((tds[d].textContent || '').replace(/[^0-9.\-]/g, '')) > 0)) tds[d].setAttribute('data-r', 'oculto'); }
-          if (rol === 'linea') tds[d].setAttribute('data-l', ((ths[d].textContent || '').trim().replace(/^cc$/i, 'CC')).replace(/^cuenta$/i, 'Cuenta'));
+          if (rol === 'linea') tds[d].setAttribute('data-l', (esDiario && d === 2) ? '' : ((ths[d].textContent || '').trim().replace(/^cc$/i, 'CC')).replace(/^cuenta$/i, 'Cuenta'));
         }
       }
       var pies = t.querySelectorAll('tfoot td, tfoot th'), col = 0;
@@ -418,9 +445,9 @@
   }
   function plegarHerramientas() {
     if (!AUD) return;
-    var reg = document.getElementById('tab-registro');
+    var reg = document.getElementById('tab-registro') || document.getElementById('tab-diario');
     if (!reg || reg.querySelector('.mpm-herr-toggle')) return;
-    var b = reg.querySelector('button[onclick*="exportToExcel"], button[onclick*="exportToCSV"]');
+    var b = reg.querySelector('button[onclick*="exportToExcel"], button[onclick*="exportToCSV"], button[onclick*="exportDiarioExcel"]');
     if (!b) return;
     var fila = b.parentElement, elems = [fila];
     var sire = document.getElementById('sire-panel'); if (sire && reg.contains(sire)) elems.push(sire);
@@ -485,7 +512,8 @@
     var tabs = document.querySelectorAll('.mpm-tabs [id^="btn-tab-"]');
     if (!tabs.length || !document.getElementById('btn-tab-dashboard')) return;
     var nav = document.createElement('nav'); nav.id = 'mpm-nav'; nav.className = 'no-print'; nav.setAttribute('aria-label', 'Navegación principal');
-    var defs = [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['shortcuts', 'Registrar', ICONOS_NAV.shortcuts, 'mpm-nav-reg'], ['registro', (document.getElementById('btn-tab-registro') ? (/Movimientos/i.test(textoDeTab(document.getElementById('btn-tab-registro'))) ? 'Movimientos' : 'Registro') : 'Registro'), ICONOS_NAV.registro, '']];
+    var idLista = document.getElementById('btn-tab-registro') ? 'registro' : 'diario';
+    var defs = [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['shortcuts', 'Registrar', ICONOS_NAV.shortcuts, 'mpm-nav-reg'], [idLista, idLista === 'diario' ? 'Diario' : (/Movimientos/i.test(textoDeTab(document.getElementById('btn-tab-registro'))) ? 'Movimientos' : 'Registro'), ICONOS_NAV.registro, '']];
     var html = '';
     for (var i = 0; i < defs.length; i++) if (document.getElementById('btn-tab-' + defs[i][0])) html += '<button type="button" data-tab="' + defs[i][0] + '" class="' + defs[i][3] + '"><i class="fa-solid ' + defs[i][2] + '"></i><span>' + defs[i][1] + '</span></button>';
     html += '<button type="button" class="mpm-nav-mas"><i class="fa-solid fa-ellipsis"></i><span>Más</span></button>';
@@ -566,7 +594,8 @@
   var FORMS = [
     { form: 'form-venta', total: 'venta-total' },
     { form: 'form-compra', total: 'compra-total' },
-    { form: 'form-movimiento', total: 'cuadre-valor', etiqueta: 'Diferencia' }
+    { form: 'form-movimiento', total: 'cuadre-valor', etiqueta: 'Diferencia' },
+    { form: 'form-asiento', total: 'cuadre-valor', etiqueta: 'Diferencia' }
   ];
   function barraAccion() {
     if (!AUD) return;
@@ -630,6 +659,23 @@
       cab.addEventListener('click', (function (card) { return function (e) { if (e.target.closest && e.target.closest('button, a, input, select')) return; card.classList.toggle('mpm-acc-on'); }; })(c));
     }
   }
+
+  function decorarLineasAsiento() {
+    if (!AUD) return;
+    var cont = document.getElementById('lineas-container'); if (!cont) return;
+    var etiquetas = ['Cuenta contable', 'Centro de costo', 'Debe (S/.)', 'Haber (S/.)', ''];
+    var filas = cont.querySelectorAll('.grid.grid-cols-12');
+    for (var i = 0; i < filas.length; i++) { var h = filas[i].children; for (var k = 0; k < h.length && k < 5; k++) if (etiquetas[k] && h[k].getAttribute('data-l') !== etiquetas[k]) h[k].setAttribute('data-l', etiquetas[k]); }
+    var cab = cont.previousElementSibling; if (cab && cab.classList && cab.classList.contains('grid') && !cab.classList.contains('mpm-ocultar-m')) cab.classList.add('mpm-ocultar-m');
+  }
+  function ocultarAyudasDiario() {
+    if (!AUD) return;
+    var sec = document.getElementById('tab-shortcuts'); if (!sec) return;
+    var us = sec.querySelectorAll('ul');
+    for (var i = 0; i < us.length; i++) if (/01 Registro de Ventas/.test(us[i].textContent || '') && /Personal/.test(us[i].textContent || '')) us[i].classList.add('mpm-ocultar-m');
+    var ps = sec.querySelectorAll('p');
+    for (var j = 0; j < ps.length; j++) if (/^\s*(Solo precargan las cuentas|Nota: "Recibos por Honorarios")/.test(ps[j].textContent || '')) ps[j].classList.add('mpm-ocultar-m');
+  }
   function ocultarAyudaSunat() {
     if (!AUD) return;
     var ps = document.querySelectorAll('form p');
@@ -662,14 +708,14 @@
     marcarTablas();
     marcarRecuadros();
     nombrarControles();
-    marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion();
+    marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion(); decorarLineasAsiento(); ocultarAyudasDiario();
 
     // Las tablas se dibujan con JavaScript: re-marcar cuando cambia el contenido.
     if (window.MutationObserver) {
       var pend = false;
       new MutationObserver(function () {
         if (pend) return; pend = true;
-        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion(); }, 120);
+        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion(); decorarLineasAsiento(); ocultarAyudasDiario(); }, 120);
       }).observe(document.body, { childList: true, subtree: true });
     }
 
