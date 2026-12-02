@@ -134,3 +134,11 @@ En `mypecar-mobile.js` (Ventas, Compras y Caja y Bancos):
 - Asistente como botón redondo arriba de la barra.
 - Adaptación a tamaños: 320–360 px compacto, 390–430 px, 520–640 px (cifras en 3 columnas) y celular de lado (cifras en 4 columnas, sin barra inferior).
 Probado en copia local a 320, 360, 390, 430, 600 px y de lado, sin desbordes ni errores; computadora sin cambios. Pendiente: probar en teléfonos reales.
+
+## 2026-12-02 · Versión celular, grupo 3 (solo celular; computadora sin cambios)
+En `mypecar-mobile.js` (Ventas, Compras, Caja):
+- Barra fija en el formulario de Registrar con el total (o la diferencia en Caja) y el botón «Registrar» (usa el mismo envío del formulario, con sus validaciones).
+- Ventas: la cuenta contable se completa sola con 701 en celular y queda plegada («Cuenta contable: 701 · cambiar»); si falta, se abre sola al validar.
+- Ajustes en acordeones (la primera sección abierta).
+- «Consultar en SUNAT» con texto en el botón de la lupa; se oculta el aviso largo «SUNAT no permite autocompletar…»; botón «Seleccionar archivo» con la marca; en Caja el botón principal es verde.
+Probado en copia local (390 px y 1280 px). Pendiente: guardar una venta real desde el celular (mi entorno no guarda en la nube).

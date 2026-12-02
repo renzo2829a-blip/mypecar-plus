@@ -33,7 +33,7 @@
   var MQ = '(max-width: 640px), (max-height: 500px) and (max-width: 960px) and (pointer: coarse)';
 
   var CSS = [
-    '#mpm-nav, #mpm-hoja, #mpm-hoja-fondo { display: none; }',
+    '#mpm-nav, #mpm-hoja, #mpm-hoja-fondo, #mpm-accion, .mpm-av-toggle { display: none; }',
     '@media ' + MQ + ' {',
 
     /* 1. Nada debe ensanchar la pagina mas que la pantalla */
@@ -182,6 +182,26 @@
     '  .mpm-vacio { display: flex; align-items: center; justify-content: center; text-align: center; color: #64748b; font: 600 13px/1.4 system-ui, sans-serif; padding: 24px 12px; min-height: 120px; }',
     '  .mpm-grafico-vacio { height: auto !important; }',
     '  .mpm-grafico-vacio > canvas { display: none !important; }',
+    /* 15. (2026-12-02c) Barra de acción del formulario: total y «Registrar» siempre a la vista */
+    '  #mpm-accion.mpm-on { display: flex !important; position: fixed; left: 8px; right: 8px; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 8999; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 6px 8px 6px 14px; box-shadow: 0 6px 20px rgba(15,23,42,.18); }',
+    '  #mpm-accion .mpm-ac-lab { font: 700 10px/1.1 system-ui, sans-serif; color: #64748b; text-transform: uppercase; display: block; }',
+    '  #mpm-accion .mpm-ac-val { font: 800 17px/1.2 ui-monospace, monospace; color: #1e1b4b; }',
+    '  #mpm-accion button { min-height: 44px; padding: 0 18px; background: #059669; color: #fff; border: 0; border-radius: 10px; font: 800 14px system-ui, sans-serif; }',
+    '  body.mpm-conbarra #mpa-btn { bottom: calc(128px + env(safe-area-inset-bottom)) !important; }',
+    '  body.mpm-conbarra #mpa-panel { bottom: calc(184px + env(safe-area-inset-bottom)) !important; }',
+    '  .mpm-aud #btn-guardar-movimiento, .mpm-aud #form-movimiento button[type=submit] { background: #059669 !important; }',
+    /* cuenta contable y otras opciones avanzadas plegadas */
+    '  .mpm-av-toggle { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 46px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 12px; color: #334155; font: 600 13px system-ui, sans-serif; text-align: left; }',
+    '  .mpm-av:not(.mpm-av-on) { display: none !important; }',
+    /* Ajustes en acordeones */
+    '  .mpm-acc > .mpm-acc-cab { cursor: pointer; display: flex !important; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-bottom: 0 !important; }',
+    "  .mpm-acc > .mpm-acc-cab::after { content: '▾'; color: #64748b; font-size: 16px; flex: none; }",
+    "  .mpm-acc.mpm-acc-on > .mpm-acc-cab::after { content: '▴'; }",
+    '  .mpm-acc:not(.mpm-acc-on) > *:not(.mpm-acc-cab) { display: none !important; }',
+    '  .mpm-acc.mpm-acc-on > .mpm-acc-cab { margin-bottom: 12px !important; }',
+    /* otros detalles */
+    '  input[type=file]::file-selector-button { background: #059669; color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; margin-right: 10px; }',
+    "  .mpm-aud button[onclick*='verificarRucEnSunat']::after { content: ' Consultar en SUNAT'; font-size: 12px; font-weight: 700; margin-left: 6px; }",
     /* encabezado un poco más bajo */
     '  header .mps-derecha > * { min-height: 40px !important; padding: 3px 10px !important; }',
     '  header .mps-derecha > select { min-height: 40px !important; }',
@@ -539,6 +559,85 @@
   }
   setInterval(function () { if (document.visibilityState === 'visible') { try { vigilarGraficos(); sincronizarNav(); } catch (e) {} } }, 1500);
 
+
+  // ---------------------------------------------------------------------
+  // (2026-12-02c) Formulario: barra con total + Registrar, cuenta contable automática, Ajustes en acordeones
+  // ---------------------------------------------------------------------
+  var FORMS = [
+    { form: 'form-venta', total: 'venta-total' },
+    { form: 'form-compra', total: 'compra-total' },
+    { form: 'form-movimiento', total: 'cuadre-valor', etiqueta: 'Diferencia' }
+  ];
+  function barraAccion() {
+    if (!AUD) return;
+    var cfg = null; for (var i = 0; i < FORMS.length; i++) if (document.getElementById(FORMS[i].form)) { cfg = FORMS[i]; break; }
+    if (!cfg) return;
+    var bar = document.getElementById('mpm-accion');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'mpm-accion'; bar.className = 'no-print';
+      bar.innerHTML = '<div><span class="mpm-ac-lab"></span><b class="mpm-ac-val"></b></div><button type="button">Registrar</button>';
+      bar.querySelector('button').addEventListener('click', function () {
+        var f = document.getElementById(cfg.form); if (!f) return;
+        if (f.requestSubmit) f.requestSubmit(); else { var b = f.querySelector('[type=submit]'); if (b) b.click(); }
+      });
+      document.body.appendChild(bar);
+    }
+    var sec = document.getElementById('tab-shortcuts');
+    var visible = !!(sec && !sec.classList.contains('hidden') && sec.offsetParent !== null && window.matchMedia(MQ).matches);
+    bar.classList.toggle('mpm-on', visible); document.body.classList.toggle('mpm-conbarra', visible);
+    if (visible) {
+      var src = document.getElementById(cfg.total), v = src ? (src.value !== undefined && src.tagName === 'INPUT' ? src.value : src.textContent) : '';
+      bar.querySelector('.mpm-ac-lab').textContent = cfg.etiqueta || 'Total del comprobante';
+      bar.querySelector('.mpm-ac-val').textContent = (v || '').trim() || 'S/ 0.00';
+    }
+  }
+  function cuentaVenta() {
+    if (!AUD) return;
+    var inp = document.getElementById('venta-cuenta-input'); if (!inp) return;
+    var cont = inp.parentElement; if (!cont) return;
+    if (!cont.classList.contains('mpm-av')) {
+      cont.classList.add('mpm-av');
+      var t = document.createElement('button'); t.type = 'button'; t.className = 'mpm-av-toggle no-print'; t.id = 'mpm-av-toggle';
+      t.addEventListener('click', function () { cont.classList.toggle('mpm-av-on'); resumenCuenta(); });
+      cont.parentNode.insertBefore(t, cont);
+      inp.addEventListener('input', function () { if (!inp.value) inp.dataset.mpmBorrado = '1'; else delete inp.dataset.mpmBorrado; resumenCuenta(); });
+      inp.addEventListener('invalid', function () { cont.classList.add('mpm-av-on'); resumenCuenta(); });
+      var form = inp.form; if (form) form.addEventListener('submit', function () { setTimeout(function () { delete inp.dataset.mpmBorrado; }, 600); });
+    }
+    function resumenCuenta() {
+      var t = document.getElementById('mpm-av-toggle'); if (!t) return;
+      var v = (inp.value || '').trim();
+      t.innerHTML = '<span>Cuenta contable: <b>' + (v ? v.replace(/[<>&]/g, '') : 'elige una') + '</b></span><span>' + (cont.classList.contains('mpm-av-on') ? 'ocultar ▴' : 'cambiar ▾') + '</span>';
+    }
+    if (window.matchMedia(MQ).matches && !inp.value && document.activeElement !== inp && !inp.dataset.mpmBorrado && typeof getAccountName === 'function') {
+      try { inp.value = '701 - ' + getAccountName('701'); if (typeof previewCuenta === 'function') previewCuenta(); } catch (e) {}
+    }
+    resumenCuenta();
+  }
+  function acordeonAjustes() {
+    if (!AUD) return;
+    var sec = document.getElementById('tab-settings'); if (!sec) return;
+    var cards = sec.querySelectorAll('div.rounded-2xl'), primero = true;
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      if (c.dataset.mpmAcc || c.closest('.mpm-acc') && c.closest('.mpm-acc') !== c) continue;
+      if (c.parentElement !== sec && !(c.parentElement && c.parentElement.parentElement === sec)) continue; // solo tarjetas de primer nivel
+      var h = c.querySelector('h3, h4'); if (!h) continue;
+      var cab = h; while (cab.parentElement && cab.parentElement !== c) cab = cab.parentElement;
+      if (!cab.parentElement) continue;
+      c.dataset.mpmAcc = '1'; c.classList.add('mpm-acc'); cab.classList.add('mpm-acc-cab');
+      if (primero) { c.classList.add('mpm-acc-on'); primero = false; }
+      cab.addEventListener('click', (function (card) { return function (e) { if (e.target.closest && e.target.closest('button, a, input, select')) return; card.classList.toggle('mpm-acc-on'); }; })(c));
+    }
+  }
+  function ocultarAyudaSunat() {
+    if (!AUD) return;
+    var ps = document.querySelectorAll('form p');
+    for (var i = 0; i < ps.length; i++) if (/^\s*SUNAT no permite autocompletar/.test(ps[i].textContent || '')) ps[i].classList.add('mpm-ocultar-m');
+  }
+  document.addEventListener('input', function () { try { barraAccion(); } catch (e) {} });
+  setInterval(function () { if (document.visibilityState === 'visible') { try { barraAccion(); cuentaVenta(); } catch (e) {} } }, 700);
+
   function centrarActiva() {
     if (!window.matchMedia(MQ).matches) return;
     var bar = document.querySelector('.mpm-tabs');
@@ -563,14 +662,14 @@
     marcarTablas();
     marcarRecuadros();
     nombrarControles();
-    marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros();
+    marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion();
 
     // Las tablas se dibujan con JavaScript: re-marcar cuando cambia el contenido.
     if (window.MutationObserver) {
       var pend = false;
       new MutationObserver(function () {
         if (pend) return; pend = true;
-        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); }, 120);
+        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion(); }, 120);
       }).observe(document.body, { childList: true, subtree: true });
     }
 
