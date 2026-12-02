@@ -114,3 +114,12 @@ grupoB (provisional a prueba de abuso) · prueba_gratis_14_dias · prueba_gratis
 - Corrección: los movimientos de ejemplo (esDemo) ya no se retiran en 03 (cobros de Ventas) ni en 09 (movimientos de Ventas/Compras).
 - Probado en copia local (03): al recibir una foto de Ventas vacía quedan los 21 movimientos e ingresos S/ 28,580.55. 09: lógica corregida; en mi entorno guardar tras cargar ejemplos vacía la pantalla por otra causa (en revisión), así que no se pudo comprobar de punta a punta.
 - Gráfico de Ventas en blanco: los ejemplos usaban «Tienda/En línea» y la empresa «Salón/Delivery» (todo en cero); ya corregido el 2-dic. Gráficos de Compras y Caja en blanco: no reproducido, pendiente.
+
+## 2026-12-02 · Versión celular, grupo 1 (solo pantallas de 640 px o menos; computadora sin cambios)
+En `mypecar-mobile.js`, para Ventas (01), Compras (02) y Caja y Bancos (03):
+- Las listas (Registro, Últimas ventas/compras/movimientos, Cobros, Maestro de proveedores, Principales clientes) se ven como tarjetas, sin deslizar de lado; editar/borrar con zona táctil de 44 px.
+- Las cifras del Panel van en 2 columnas.
+- «Registrar …» pasa a ser la 2.ª pestaña; atajos en 2 columnas; el tutorial «(a la derecha)» se oculta en celular.
+- Exportar/imprimir/conciliar quedan plegados en «Herramientas».
+En todos los módulos (celular): avisos de prueba gratuita y de datos de ejemplo en franja delgada, dentro del flujo (ya no tapan), margen inferior para el Asistente, casillas de 22 px, encabezado 6 px más bajo por recuadro.
+Probado en copia local con datos de ejemplo (412 px y 1280 px): en computadora las tablas, filas y avisos siguen igual; sin errores de consola en los 9 módulos. Pendiente: probar en el teléfono real (Chrome).
