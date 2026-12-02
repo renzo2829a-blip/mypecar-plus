@@ -212,6 +212,14 @@
     "  .mpm-aud #lineas-container .grid.grid-cols-12 > div[data-l]::before { content: attr(data-l); display: block; font: 700 10px system-ui, sans-serif; color: #64748b; text-transform: uppercase; margin-bottom: 2px; }",
     '  .mpm-aud #cierre-libros-lista { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 6px !important; }',
     '  .mpm-aud #cierre-libros-lista > * { padding: 8px 10px !important; flex-wrap: wrap; gap: 6px !important; }',
+    /* Personal: datos con etiqueta dentro de cada tarjeta */
+    '  table.mpm-cards td[data-r=dato] { order: 4; flex: 1 1 calc(50% - 10px); width: auto !important; min-width: 0; font-size: 13px; color: #0f172a; }',
+    "  table.mpm-cards td[data-r=dato]::before { content: attr(data-l); display: block; font: 700 9.5px/1.2 system-ui, sans-serif; color: #64748b; text-transform: uppercase; margin-bottom: 1px; }",
+    '  table.mpm-cards td[data-r=dato] input, table.mpm-cards td[data-r=dato] select { width: 100% !important; }',
+    '  header #periodo-selector { min-height: 46px !important; height: 46px !important; padding: 0 10px !important; font-size: 13px !important; font-weight: 700 !important; color: #fde047 !important; }',
+    '  .mpm-aud #tab-rxh .flex.justify-between { flex-wrap: wrap; gap: 4px; }',
+    '  .mpm-pers section .flex.gap-2, .mpm-pers section .flex.gap-3, .mpm-pers section .flex.items-center { flex-wrap: wrap; }',
+    '  .mpm-pers select, .mpm-pers input[type=text] { max-width: 100%; }',
     /* encabezado un poco más bajo */
     '  header .mps-derecha > * { min-height: 40px !important; padding: 3px 10px !important; }',
     '  header .mps-derecha > select { min-height: 40px !important; }',
@@ -337,7 +345,9 @@
   // Todo lo visual está dentro de @media (max-width: 640px); aquí solo se ponen marcas (clases/atributos) que en
   // computadora no cambian nada.
   // ---------------------------------------------------------------------
-  var AUD = /Ventas|Compras|Caja y Bancos|Libro Diario/i.test(document.title || '');
+  var AUD = /Ventas|Compras|Caja y Bancos|Libro Diario|Personal/i.test(document.title || '');
+  var ES_PERSONAL = /^Personal/i.test(document.title || '');
+  if (ES_PERSONAL) document.documentElement.classList.add('mpm-pers');
   if (AUD) document.documentElement.classList.add('mpm-aud');
 
   var LISTAS = [
@@ -351,13 +361,14 @@
     /^cuenta\|denominación\|(debe|total debe|sumas debe)\|/,
     /^n° asiento\|fecha\|glosa\|origen\|importe/,
     /^n° asiento\|fecha\|glosa \/ cuenta\|cc\|debe\|haber\|origen\|acciones/,
-    /^periodo\|módulo\|asiento\|total s\/\|estado/
+    /^periodo\|módulo\|asiento\|total s\/\|estado/,
+    /^n°\|fecha\|concepto\|beneficiario\|documento\|motivo del reparo\|cta\. pago\|monto s\//
   ];
   function rolDeColumna(th, conPersona) {
     var t = (th || '').trim().toLowerCase();
     if (!t || /^acciones/.test(t)) return 'acc';
     if (/^(cliente|proveedor|razón social|glosa|asiento)$/.test(t)) return 'prim';
-    if (/^(total|monto|monto total|importe|total s\/)$/.test(t)) return 'monto';
+    if (/^(total|monto|monto total|importe|total s\/|monto s\/)$/.test(t)) return 'monto';
     if (t === 'concepto') return conPersona ? 'concepto' : 'prim';
     if (/^(debe|haber)$/.test(t)) return 'linea';
     if (/^(cuo|correlativo|pv|n°|cc|base|igv|no gravado|cuenta|referencia|pagó|nombre comercial|categoría|cuenta default|último periodo|estado sunat)/.test(t)) return t === 'categoría' && !conPersona ? 'sec' : 'oculto';
@@ -419,6 +430,48 @@
         var span = parseInt(pies[f].getAttribute('colspan') || '1', 10) || 1;
         var txt = (pies[f].textContent || '').trim();
         if (txt && span === 1 && nombres[col] && !/acciones|naturaleza|^$/.test(nombres[col])) pies[f].setAttribute('data-l', (ths[col].textContent || '').trim().replace(/\(.*\)/, '').trim());
+        col += span;
+      }
+    }
+  }
+
+  // Personal: cada fila es una tarjeta (nombre arriba, datos con su etiqueta debajo, acciones al final)
+  function marcarTablasPersonal() {
+    if (!ES_PERSONAL) return;
+    var ts = document.querySelectorAll('table');
+    for (var i = 0; i < ts.length; i++) {
+      var t = ts[i], tab = t.closest('[id^="tab-"]'), idTab = tab ? tab.id : '';
+      if (/^tab-(seguridad|alertas|liquidacion)$/.test(idTab)) continue;
+      var filasCab = t.querySelectorAll('thead tr'); if (!filasCab.length) continue;
+      var ult = filasCab[filasCab.length - 1], ths = ult.children, n = ths.length, nombres = [];
+      for (var k = 0; k < n; k++) nombres.push((ths[k].textContent || '').replace(/\s+/g, ' ').trim());
+      if (n < 4) continue;
+      var esPlanilla = idTab === 'tab-planilla';
+      if (esPlanilla) { nombres[0] = 'Trabajador'; nombres[n - 2] = 'Neto a pagar'; nombres[n - 1] = 'Costo empleador'; }
+      t.classList.add('mpm-cards');
+      var roles = [], inicio = 0;
+      if (nombres[0] === '#') { roles.push('oculto'); inicio = 1; }
+      var idxMonto = -1;
+      for (var c = n - 1; c >= inicio; c--) { if (/(total a pagar|neto a pagar|cts a depositar|^gratificación$|saldo pendiente|sueldo básico|total honorarios)/i.test(nombres[c])) { idxMonto = c; break; } }
+      for (var c2 = inicio; c2 < n; c2++) {
+        var nm = nombres[c2].toLowerCase();
+        if (c2 === inicio) roles.push('prim');
+        else if (!nm || /^(acciones?|registrar goce|acción)/.test(nm)) roles.push('acc');
+        else if (c2 === idxMonto) roles.push('monto');
+        else if (/^estado$/.test(nm)) roles.push('sec');
+        else roles.push('dato');
+      }
+      var filas = t.querySelectorAll('tbody > tr');
+      for (var r = 0; r < filas.length; r++) {
+        var tr = filas[r], tds = tr.children;
+        if (tds.length !== n) continue;
+        tr.classList.add('mpm-card'); tr.classList.remove('mpm-cont');
+        for (var d = 0; d < n; d++) { tds[d].setAttribute('data-r', roles[d]); if (roles[d] === 'dato') tds[d].setAttribute('data-l', nombres[d].replace(/\s*🔒/, '')); }
+      }
+      var pies = t.querySelectorAll('tfoot td, tfoot th'), col = 0;
+      for (var f = 0; f < pies.length; f++) {
+        var span = parseInt(pies[f].getAttribute('colspan') || '1', 10) || 1, txt = (pies[f].textContent || '').trim();
+        if (txt && span === 1 && nombres[col] && roles[col] && roles[col] !== 'acc') pies[f].setAttribute('data-l', nombres[col].replace(/\(.*\)/, '').trim());
         col += span;
       }
     }
@@ -513,7 +566,7 @@
     if (!tabs.length || !document.getElementById('btn-tab-dashboard')) return;
     var nav = document.createElement('nav'); nav.id = 'mpm-nav'; nav.className = 'no-print'; nav.setAttribute('aria-label', 'Navegación principal');
     var idLista = document.getElementById('btn-tab-registro') ? 'registro' : 'diario';
-    var defs = [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['shortcuts', 'Registrar', ICONOS_NAV.shortcuts, 'mpm-nav-reg'], [idLista, idLista === 'diario' ? 'Diario' : (/Movimientos/i.test(textoDeTab(document.getElementById('btn-tab-registro'))) ? 'Movimientos' : 'Registro'), ICONOS_NAV.registro, '']];
+    var defs = ES_PERSONAL ? [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['ficha', 'Ficha', 'fa-id-card', 'mpm-nav-reg'], ['planilla', 'Planilla', 'fa-money-check-dollar', '']] : [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['shortcuts', 'Registrar', ICONOS_NAV.shortcuts, 'mpm-nav-reg'], [idLista, idLista === 'diario' ? 'Diario' : (/Movimientos/i.test(textoDeTab(document.getElementById('btn-tab-registro'))) ? 'Movimientos' : 'Registro'), ICONOS_NAV.registro, '']];
     var html = '';
     for (var i = 0; i < defs.length; i++) if (document.getElementById('btn-tab-' + defs[i][0])) html += '<button type="button" data-tab="' + defs[i][0] + '" class="' + defs[i][3] + '"><i class="fa-solid ' + defs[i][2] + '"></i><span>' + defs[i][1] + '</span></button>';
     html += '<button type="button" class="mpm-nav-mas"><i class="fa-solid fa-ellipsis"></i><span>Más</span></button>';
@@ -676,6 +729,16 @@
     var ps = sec.querySelectorAll('p');
     for (var j = 0; j < ps.length; j++) if (/^\s*(Solo precargan las cuentas|Nota: "Recibos por Honorarios")/.test(ps[j].textContent || '')) ps[j].classList.add('mpm-ocultar-m');
   }
+  function ocultarAyudaGastosReparados() {
+    if (!AUD) return;
+    var sec = document.getElementById('tab-gastosreparados'); if (!sec) return;
+    var cajas = sec.querySelectorAll('div.rounded-2xl');
+    for (var i = 0; i < cajas.length; i++) {
+      var c = cajas[i]; if (!/Gastos reales sin comprobante de pago válido/.test(c.textContent || '') || c.dataset.mpmR) continue;
+      c.dataset.mpmR = '1'; var ps = c.querySelectorAll('p');
+      for (var k = 1; k < ps.length; k++) ps[k].classList.add('mpm-ocultar-m');
+    }
+  }
   function ocultarAyudaSunat() {
     if (!AUD) return;
     var ps = document.querySelectorAll('form p');
@@ -708,14 +771,14 @@
     marcarTablas();
     marcarRecuadros();
     nombrarControles();
-    marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion(); decorarLineasAsiento(); ocultarAyudasDiario();
+    marcarListasEnTarjetas(); marcarTablasPersonal(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion(); decorarLineasAsiento(); ocultarAyudasDiario();
 
     // Las tablas se dibujan con JavaScript: re-marcar cuando cambia el contenido.
     if (window.MutationObserver) {
       var pend = false;
       new MutationObserver(function () {
         if (pend) return; pend = true;
-        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion(); decorarLineasAsiento(); ocultarAyudasDiario(); }, 120);
+        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarTablasPersonal(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion(); decorarLineasAsiento(); ocultarAyudasDiario(); ocultarAyudaGastosReparados(); }, 120);
       }).observe(document.body, { childList: true, subtree: true });
     }
 

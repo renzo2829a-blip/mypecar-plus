@@ -21,7 +21,7 @@ const D = {
   sales: e01.sales, purchases,
   movimientos: e03.movimientos.map(m => ({ ...m })),
   stockMovs: e09.movs,
-  trabajadores: e05.trabajadores.map(t => ({ ...t, fechaIngreso: '@-8|01' })), contratos: e05.contratos.map(t => ({ ...t, fechaInicio: '@-8|01', fechaFin: t.fechaFin ? '@16|28' : null })), activos: e06.activos,
+  trabajadores: e05.trabajadores.map(t => ({ ...t, fechaIngreso: '@0|01' })), contratos: e05.contratos.map(t => ({ ...t, fechaInicio: '@0|01', fechaFin: t.fechaFin ? '@16|28' : null })), activos: e06.activos,
   asientos: e04.asientos.map(a => a.lista),
   existencias: e04.exist, corte09: e09.corte.map(x => ({ valor: x.valor })),
 };
