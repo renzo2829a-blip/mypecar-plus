@@ -108,3 +108,9 @@ grupoB (provisional a prueba de abuso) · prueba_gratis_14_dias · prueba_gratis
 - Las ventas de ejemplo usan las categorías de venta que tenga la empresa (ej. Salón/Delivery) para que los totales por categoría no salgan en cero.
 - La guía «Primeros pasos» (01 y 02) cuenta los datos de ejemplo: ya no pide «registra tu primera venta» si hay ventas de ejemplo.
 - Pendiente: correlativo de comprobantes de ejemplo en orden (B001-187/189).
+
+## 2026-12-02 · Datos de ejemplo de Caja (03) e Inventario (09) con la nube conectada
+- Causa: 03 y 09 reciben desde la nube la foto de Ventas/Compras, que se publica SIN datos de ejemplo; al recibirla retiraban los movimientos «de origen ventas/compras», incluidos los de ejemplo (Caja mostraba ingresos S/ 0 y saldo negativo).
+- Corrección: los movimientos de ejemplo (esDemo) ya no se retiran en 03 (cobros de Ventas) ni en 09 (movimientos de Ventas/Compras).
+- Probado en copia local (03): al recibir una foto de Ventas vacía quedan los 21 movimientos e ingresos S/ 28,580.55. 09: lógica corregida; en mi entorno guardar tras cargar ejemplos vacía la pantalla por otra causa (en revisión), así que no se pudo comprobar de punta a punta.
+- Gráfico de Ventas en blanco: los ejemplos usaban «Tienda/En línea» y la empresa «Salón/Delivery» (todo en cero); ya corregido el 2-dic. Gráficos de Compras y Caja en blanco: no reproducido, pendiente.
