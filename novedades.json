@@ -1,8 +1,8 @@
 {
-  "version": "2026-12-02.1",
+  "version": "2026-12-02.2",
   "titulo": "MYPECAR se actualizó",
   "items": [
-    "Nueva pestaña Caja Chica en Caja y Bancos: fondo fijo, liquidación con autorización del jefe y reembolso.",
-    "Los gastos sin factura pasan solos a Gastos Reparados del Libro Diario, sin registrarlos dos veces."
+    "Caja Chica ahora registra sola en Compras las facturas y recibos por honorarios al reembolsar, sin duplicarlos.",
+    "Si la factura ya estaba en Compras, solo se vincula y se avisa si el monto no coincide."
   ]
 }

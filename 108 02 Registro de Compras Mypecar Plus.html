@@ -250,6 +250,7 @@
         <section id="tab-registro" class="tab-content hidden space-y-6 print-area">
 
             <div id="alerta-detracciones-pendientes" class="no-print"></div>
+            <div id="aviso-caja-chica" class="no-print"></div>
 
             <div class="print-header mb-6">
                 <div class="border-b-2 border-slate-900 pb-4">
@@ -4842,6 +4843,8 @@
         function deletePurchase(id) {
             const compra = purchases.find(c => c.id === id);
             if (!compra) return;
+            if (compra.origenCarga === 'cajachica') { showToast('Esta compra la registró Caja Chica (liquidación ' + String((compra.cajaChicaVinculo && compra.cajaChicaVinculo.liquidacion) || '') + '). No se elimina aquí: anula el reembolso en 03 Caja y Bancos → Caja Chica y se retirará sola.', 'error'); return; }
+            if (compra.cajaChicaVinculo && !confirm('Este comprobante está vinculado a la liquidación ' + compra.cajaChicaVinculo.liquidacion + ' de Caja Chica (ya reembolsada).\n\nSi lo eliminas, el reembolso seguirá en 03 pero sin su compra en este registro. ¿Eliminarlo de todos modos?')) return;
             if(!confirm('¿Eliminar este comprobante de compra? Se moverá a la Papelera y podrás recuperarlo desde ahí (pestaña "Seguridad").')) return;
             purchases = purchases.filter(c => c.id !== id);
             // Los movimientos de inventario de esta compra viajan CON ella a la Papelera —
@@ -4875,6 +4878,7 @@
         function editarCompra(id) {
             const compra = purchases.find(c => c.id === id);
             if (!compra) return;
+            if (compra.origenCarga === 'cajachica') { showToast('Esta compra la registró Caja Chica (liquidación ' + String((compra.cajaChicaVinculo && compra.cajaChicaVinculo.liquidacion) || '') + '). Para corregirla, anula el reembolso en 03 Caja y Bancos → Caja Chica.', 'error'); return; }
             compraEnEdicionId = id;
 
             // El formulario vive en la pestaña "Registrar Compra" (tab-shortcuts), no en
@@ -5194,7 +5198,7 @@
                         <td class="p-2.5 text-center border-r border-slate-200 text-slate-500 font-bold">${String(c.id).padStart(5, '0')}</td>
                         <td class="p-2.5 text-center border-r border-slate-200">${formatFechaPeru(c.fechaEmision)}</td>
                         <td class="p-2.5 text-center border-r border-slate-200">${c.tipoDoc} ${c.serie}-${c.numero}${badgeNC}</td>
-                        <td class="p-2.5 border-r border-slate-200"><span class="font-sans">${c.proveedorRazonSocial}</span><br><span class="text-[10px] text-slate-400">${c.proveedorRuc}</span></td>
+                        <td class="p-2.5 border-r border-slate-200"><span class="font-sans">${c.proveedorRazonSocial}</span><br><span class="text-[10px] text-slate-400">${c.proveedorRuc}</span>${c.cajaChicaVinculo ? `<br><span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-teal-100 text-teal-700" title="Reembolsada por Caja Chica">Caja Chica ${c.cajaChicaVinculo.liquidacion || ''}</span>` : ''}</td>
                         <td class="p-2.5 border-r border-slate-200 font-sans">${c.concepto}${condicionPagoDeCompra(c) === 'Credito' ? ` <span title="Crédito — vencimientos:&#10;${textoCuotasCompra(c)}" class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-100 text-sky-700 cursor-help">${cuotasDeCompra(c).length > 1 ? cuotasDeCompra(c).length + ' cuotas' : 'Crédito'}</span>` : ''}${c.moneda === 'USD' ? ` <span title="Original: US$ ${(c.totalMonedaOriginal || 0).toFixed(2)} al T.C. ${c.tipoCambio}" class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-100 text-sky-700 cursor-help">US$</span>` : ''}${(c.cuentas || []).some(cl => cl.sujetoInventario && cl.productoCodigo) ? ` <span title="Entradas de inventario: ${(c.cuentas || []).filter(cl => cl.sujetoInventario && cl.productoCodigo).map(cl => `${cl.cantidad} ${cl.unidad} ${cl.productoNombre}`).join(', ')}" class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-teal-100 text-teal-700 cursor-help"><i class="fa-solid fa-boxes-stacked"></i></span>` : ''}</td>
                         <td class="p-2.5 text-right border-r border-slate-200 ${esNC ? 'text-rose-600' : ''}">${esNC ? '−' : ''}${parseFloat(c.baseGravada).toFixed(2)}</td>
                         <td class="p-2.5 text-right border-r border-slate-200 ${esNC ? 'text-rose-600' : 'text-emerald-600'}">${esNC ? '−' : ''}${parseFloat(c.igv).toFixed(2)}</td>
@@ -5203,8 +5207,8 @@
                         <td class="p-2.5 text-center border-r border-slate-200 font-semibold text-slate-600">${compraEnCuentaNoImputable(c) ? '<span title="' + (compraEnPorClasificar(c) ? 'POR CLASIFICAR (cuenta 6591) — asígnale su cuenta con el lápiz o con el botón Reclasificar cuenta' : 'Cuenta PRINCIPAL con subdivisionarias — reclasifícala a una subdivisionaria (lápiz o botón Reclasificar cuenta)') + '" class="text-rose-600 mr-1">⚠</span>' : ''}${cuentasResumenTexto(c)}</td>
                         <td class="p-2.5 text-center no-print">
                             <button onclick="verAsientoComprobante(${c.id})" title="Ver asiento contable de este comprobante" class="text-teal-600 hover:text-teal-800 p-1 rounded-lg hover:bg-teal-50 transition-all"><i class="fa-solid fa-book"></i></button>
-                            <button onclick="editarCompra(${c.id})" class="text-indigo-500 hover:text-indigo-700 p-1 rounded-lg hover:bg-indigo-50 transition-all"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deletePurchase(${c.id})" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-50 transition-all"><i class="fa-solid fa-trash"></i></button>
+                            ${c.origenCarga === 'cajachica' ? `<span title="Registrada automáticamente por la liquidación ${c.cajaChicaVinculo ? c.cajaChicaVinculo.liquidacion : ''} de Caja Chica. Para corregirla, anula el reembolso en 03." class="text-slate-400 p-1 cursor-help"><i class="fa-solid fa-lock"></i></span>` : `<button onclick="editarCompra(${c.id})" class="text-indigo-500 hover:text-indigo-700 p-1 rounded-lg hover:bg-indigo-50 transition-all"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deletePurchase(${c.id})" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-50 transition-all"><i class="fa-solid fa-trash"></i></button>`}
                         </td>
                     `;
                     tbody.appendChild(tr);
@@ -8000,6 +8004,152 @@ window.mypecarConstruirSnapshots = function () {
         };
     } catch (e) { console.warn('Enlace: no se pudo armar la foto de Compras:', e); return {}; }
 };
+</script>
+<script>
+/* (2026-12-02) Enlace Caja Chica → Compras. Cuando una liquidación de Caja Chica (03) queda REEMBOLSADA, sus gastos
+   con factura o recibo por honorarios se registran aquí solos. Reglas:
+   1) Solo con la liquidación reembolsada (nunca antes).
+   2) Antes de crear, se busca el comprobante (tipo + RUC + serie + número) en todos los meses de este registro: si ya
+      está, NO se crea otro; se vincula y, si el total difiere, se avisa (no se modifica nada del registro manual).
+   3) Las compras creadas quedan bloqueadas (no se editan ni se eliminan aquí): se corrigen anulando el reembolso en 03.
+   Idempotente (marca origenCarga:'cajachica' + origenId liquidación|línea). Si se anula el reembolso, se retiran solo las
+   compras que creó este enlace y se suelta el vínculo de las que ya existían. */
+(function () {
+    const TIPOS_OK = ['01', '02', '03', '12'];
+    const digitos = s => String(s == null ? '' : s).replace(/\D/g, '');
+    const nz = s => String(s == null ? '' : s).trim().toUpperCase();
+    const nnum = s => { const d = digitos(s); return d ? d.replace(/^0+/, '') || '0' : nz(s); };
+    function claveCC(tipo, ruc, serie, numero) { return [nz(tipo), digitos(ruc), nz(serie), nnum(numero)].join('|'); }
+    function listaDe(per) { return (per === config.periodoActivo ? purchases : (periodsData[per] && periodsData[per].purchases)) || []; }
+
+    window.sincronizarComprasDesdeCajaChica = async function (payload) {
+        if (!payload || payload.tipo !== 'cajabancos' || !payload.periodsData || typeof periodsData === 'undefined' || !periodsData || !Object.keys(periodsData).length) return { cambios: 0 };
+        const indice = {};
+        Object.keys(periodsData).forEach(per => listaDe(per).forEach(c => { indice[claveCC(c.tipoDoc, c.proveedorRuc, c.serie, c.numero)] = { c: c, per: per }; }));
+        const deseadas = {}; const vistas = {}; const pendientes = [];
+        Object.keys(payload.periodsData).forEach(per0 => {
+            const cc = payload.periodsData[per0] && payload.periodsData[per0].cajaChica;
+            ((cc && cc.liquidaciones) || []).forEach(liq => {
+                vistas[liq.id] = true;
+                if (liq.estado !== 'reembolsada' || !liq.reembolso) return;
+                (liq.lineas || []).forEach(l => {
+                    if (l.destino !== 'compras') return;
+                    const oid = liq.id + '|' + l.id;
+                    const comp = `${l.tipoDoc || ''} ${l.serie || ''}-${l.numero || ''}`.trim();
+                    const pend = (motivo, tipo) => pendientes.push({ liq: liq.numero, comprobante: comp, motivo: motivo, tipo: tipo || 'datos' });
+                    const ruc = digitos(l.proveedorRuc); const total = round2(parseFloat(l.total) || 0); const igv = round2(parseFloat(l.igv) || 0);
+                    if (TIPOS_OK.indexOf(String(l.tipoDoc)) === -1) return pend('el tipo de documento no se puede registrar en Compras');
+                    if (ruc.length !== 11 || !nz(l.serie) || !digitos(l.numero) || !/^\d{4}-\d{2}-\d{2}$/.test(String(l.fecha || ''))) return pend('falta el RUC (11 dígitos), la serie, el número o la fecha en la liquidación');
+                    if (total <= 0 || igv < 0 || igv > total) return pend('el total o el IGV de la liquidación no son válidos');
+                    deseadas[oid] = { liq: liq, l: l, oid: oid, ruc: ruc, total: total, igv: igv, key: claveCC(l.tipoDoc, ruc, l.serie, l.numero), comp: comp };
+                });
+            });
+        });
+        let creadas = 0, vinculadas = 0, retiradas = 0, sueltas = 0; const afectados = new Set(); let provNuevos = false;
+        const hoy = new Date().toISOString();
+        Object.keys(deseadas).forEach(oid => {
+            const d = deseadas[oid]; const l = d.l; const liq = d.liq;
+            const ya = indice[d.key];
+            if (ya) {
+                const c = ya.c;
+                if (c.origenCarga === 'cajachica') {
+                    if (c.origenId !== oid) pendientes.push({ liq: liq.numero, comprobante: d.comp, motivo: 'este comprobante ya fue registrado desde otra liquidación de Caja Chica (' + String(c.origenId).split('|')[0] + ')', tipo: 'duplicado' });
+                    else if (Math.abs(round2(c.total) - d.total) > 0.01) pendientes.push({ liq: liq.numero, comprobante: d.comp, motivo: `el total en Compras (S/ ${round2(c.total).toFixed(2)}) no coincide con la liquidación (S/ ${d.total.toFixed(2)}); anula el reembolso en 03 y vuelve a hacerlo`, tipo: 'difiere' });
+                    return;
+                }
+                // Ya estaba registrada a mano: se vincula, no se crea otra.
+                const v = c.cajaChicaVinculo;
+                if (!v || v.origenId !== oid) { c.cajaChicaVinculo = { origenId: oid, liquidacion: liq.numero }; vinculadas++; afectados.add(ya.per); }
+                if (Math.abs(round2(c.total) - d.total) > 0.01) pendientes.push({ liq: liq.numero, comprobante: d.comp, motivo: `ya estaba registrada en Compras por S/ ${round2(c.total).toFixed(2)} y la liquidación dice S/ ${d.total.toFixed(2)}; revisa cuál es el correcto`, tipo: 'difiere' });
+                return;
+            }
+            const per = String(l.fecha).slice(0, 7);
+            if (!periodsData[per]) { pendientes.push({ liq: liq.numero, comprobante: d.comp, motivo: 'el mes ' + formatPeriodoLabel(per) + ' no existe en este Registro de Compras; créalo y se registrará solo', tipo: 'sin_periodo', periodo: per }); return; }
+            if (!periodsData[per].purchases) periodsData[per].purchases = [];
+            const lista = listaDe(per);
+            const base = round2(d.total - d.igv);
+            const cuenta = String(l.cuentaGasto || '6591');
+            let prov = proveedores.find(p => p.ruc === d.ruc);
+            if (!prov) { prov = { ruc: d.ruc, razonSocial: String(l.proveedorNombre || '').trim() || 'Proveedor s/n (verificar)', nombreComercial: '', categoria: '', cuentaDefault: '', estadoTributario: '', condicionDomicilio: '' }; proveedores.push(prov); provNuevos = true; }
+            const nextId = lista.length ? Math.max.apply(null, lista.map(x => x.id || 0)) + 1 : 1;
+            const compra = {
+                id: nextId, fechaEmision: l.fecha, fechaVencimiento: l.fecha, tipoDoc: String(l.tipoDoc), serie: nz(l.serie), numero: String(l.numero).trim(),
+                proveedorRuc: d.ruc, proveedorRazonSocial: prov.razonSocial,
+                concepto: String(l.concepto || 'Gasto de caja chica') + ' (' + liq.numero + ')',
+                baseGravada: d.igv > 0 ? base : 0, igv: d.igv, baseNoGravada: d.igv > 0 ? 0 : base, isc: 0, otros: 0, total: d.total,
+                moneda: 'PEN', tipoCambio: 1, cuentas: [{ cuenta: cuenta, monto: base }], cuenta: cuenta,
+                refFecha: '', refTipo: '', refSerie: '', refNumero: '',
+                sujetaDetraccion: false, tasaDetraccion: 0, codigoDetraccion: '', montoDetraccion: 0, constanciaDetraccion: '', fechaDepositoDetraccion: '',
+                condicionPago: 'Contado', cuotas: [], montoNetoPendiente: d.total,
+                puntoVenta: (config.puntosVenta && config.puntosVenta[0]) ? config.puntosVenta[0].codigo : undefined,
+                origenCarga: 'cajachica', origenId: oid, cajaChicaVinculo: { origenId: oid, liquidacion: liq.numero },
+                registradoPor: 'Caja Chica (automático)', fechaRegistro: hoy
+            };
+            lista.push(compra);
+            indice[d.key] = { c: compra, per: per };
+            registrarBitacora('crear', 'compra', `${compra.tipoDoc} ${compra.serie}-${compra.numero} (${compra.concepto}) — ${formatPeriodoLabel(per)} [automático desde Caja Chica]`);
+            creadas++; afectados.add(per);
+        });
+        // Retiro: solo si la liquidación sigue en 03 y ya no está reembolsada (o la línea cambió). Si no aparece en la foto, no se toca nada.
+        Object.keys(periodsData).forEach(per => {
+            const lista = listaDe(per);
+            for (let i = lista.length - 1; i >= 0; i--) {
+                const c = lista[i];
+                const oidC = (c.origenCarga === 'cajachica' && c.origenId) || (c.cajaChicaVinculo && c.cajaChicaVinculo.origenId);
+                if (!oidC || deseadas[oidC] || !vistas[String(oidC).split('|')[0]]) continue;
+                if (c.origenCarga === 'cajachica') {
+                    lista.splice(i, 1); retiradas++; afectados.add(per);
+                    registrarBitacora('eliminar', 'compra', `${c.tipoDoc} ${c.serie}-${c.numero} — ${formatPeriodoLabel(per)} [retirada: se anuló el reembolso en Caja Chica]`);
+                } else { delete c.cajaChicaVinculo; sueltas++; afectados.add(per); }
+            }
+        });
+        const antes = JSON.stringify(config.cajaChicaPendientes || []);
+        config.cajaChicaPendientes = pendientes;
+        const cambios = creadas + vinculadas + retiradas + sueltas;
+        const cambioPend = JSON.stringify(pendientes) !== antes;
+        if (!cambios && !cambioPend) return { cambios: 0, pendientes: pendientes.length };
+        for (const per of afectados) {
+            try {
+                if (per === config.periodoActivo) { periodsData[per].purchases = purchases; await persistActivePeriod(); }
+                else localStorage.setItem(claveDePeriodo(per), JSON.stringify(periodsData[per]));
+            } catch (e) { console.error('Compras desde Caja Chica: no se pudo guardar', per, e); showToast('No se pudo guardar el mes ' + formatPeriodoLabel(per) + ' (revisa el espacio del equipo).', 'error'); }
+        }
+        try { await persistAll(); } catch (e) { console.error('Compras desde Caja Chica: no se pudo sincronizar con la nube (los datos igual quedaron en este equipo):', e); }
+        try { populateProveedorDatalist(); populateFilterProveedores(); renderProveedoresList(); updateCalculations(); renderRegistro(); generateAsientoResumen(); actualizarBadgeAlertas(); } catch (e) { console.warn(e); }
+        if (cambios && typeof showToast === 'function') showToast(`Caja Chica → Compras: ${creadas} registrada(s), ${vinculadas} vinculada(s) a una compra que ya existía${retiradas ? ', ' + retiradas + ' retirada(s)' : ''}.`);
+        return { cambios: cambios, creadas: creadas, vinculadas: vinculadas, retiradas: retiradas, sueltas: sueltas, pendientes: pendientes.length };
+    };
+
+    window.renderAvisoCajaChica = function () {
+        const el = document.getElementById('aviso-caja-chica'); if (!el) return;
+        const p = (typeof config !== 'undefined' && config.cajaChicaPendientes) || [];
+        if (!p.length) { el.innerHTML = ''; return; }
+        const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+        el.innerHTML = `<div class="bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs text-amber-900">
+            <div class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Caja Chica: ${p.length} comprobante(s) por revisar</div>
+            <ul class="list-disc ml-5 space-y-0.5">${p.map(x => `<li>${esc(x.liq)} · ${esc(x.comprobante)}: ${esc(x.motivo)}.</li>`).join('')}</ul>
+            <button type="button" onclick="window.sincronizarComprasCajaChicaAhora && window.sincronizarComprasCajaChicaAhora()" class="mt-2 bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1.5 rounded-lg">Revisar de nuevo</button></div>`;
+    };
+
+    const FUENTES = [{ app: 'caja', tipo: 'reportes', nombre: 'cajabancos' }];
+    async function alRecibir(app, tipo, archivo) {
+        let payload = null; try { payload = JSON.parse(await archivo.text()); } catch (e) { return; }
+        await window.sincronizarComprasDesdeCajaChica(payload);
+        try { window.renderAvisoCajaChica(); } catch (e) {}
+    }
+    function iniciar() {
+        if (!window.MypecarSync || !window.MypecarSync.enlace) return setTimeout(iniciar, 1500);
+        window.sincronizarComprasCajaChicaAhora = () => window.MypecarSync.enlace.sincronizar(FUENTES, alRecibir, null, true);
+        window.MypecarSync.enlace.automatico(FUENTES, alRecibir, null);
+        // Si quedó algo esperando que exista un mes en este Registro, se revisa de nuevo cada 5 minutos.
+        setInterval(() => { try { if (document.visibilityState === 'visible' && (config.cajaChicaPendientes || []).some(x => x.tipo === 'sin_periodo')) window.sincronizarComprasCajaChicaAhora(); } catch (e) {} }, 300000);
+        try { window.renderAvisoCajaChica(); } catch (e) {}
+    }
+    window.addEventListener('load', () => setTimeout(iniciar, 2000));
+    // El aviso se vuelve a pintar cada vez que se pinta el Registro.
+    const _rr = window.renderRegistro;
+    if (typeof _rr === 'function') window.renderRegistro = function () { const r = _rr.apply(this, arguments); try { window.renderAvisoCajaChica(); } catch (e) {} return r; };
+})();
 </script>
 <script>
 /* (2026-11-24) T.C. automático de SUNAT (ver tcSunat en mypecar-sync.js). */
