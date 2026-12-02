@@ -897,25 +897,13 @@
 
             <!-- ===== VACIAR DATOS DE PRUEBA (misma empresa) ===== -->
             <div class="bg-amber-50 p-6 rounded-2xl shadow-sm border-2 border-amber-300 max-w-2xl mx-auto">
-                <h4 class="font-bold text-amber-900 flex items-center gap-2 mb-2"><i class="fa-solid fa-broom"></i> Vaciar Datos de Prueba y Empezar en Enero</h4>
+                <h4 class="font-bold text-amber-900 flex items-center gap-2 mb-2"><i class="fa-solid fa-triangle-exclamation"></i> Zona de peligro · Vaciar Datos de Prueba y Empezar en Enero</h4>
                 <p class="text-xs text-amber-800 mb-4">
                     Mantiene el RUC y los datos de la empresa actual (<span id="txt-empresa-actual-vaciar">la empresa configurada</span>), pero <b>borra todos los periodos, movimientos, conciliaciones bancarias, cuentas personalizadas y atajos guardados</b>, y crea un periodo de Enero limpio para que empieces a registrar información real desde cero. Esta acción no se puede deshacer.
                 </p>
-                <p class="text-[11px] text-amber-900 font-semibold mb-3">También borra en la nube los datos de la empresa activa (para todos sus usuarios). Si tiene datos, se descarga un respaldo y se pide escribir el RUC.</p>
+                <p class="text-[11px] text-amber-900 font-semibold mb-3">También borra en la nube los datos de la empresa activa (para todos sus usuarios). Si tiene datos, se descarga un respaldo y se pide escribir el RUC. No lo uses para atender a un cliente nuevo: para eso usa el globito de empresa → «Cambiar de empresa» → «+ Registrar otra empresa».</p>
                 <button onclick="vaciarDatosPrueba()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs transition-all flex items-center gap-2 shadow-md">
                     <i class="fa-solid fa-eraser"></i> Vaciar Datos de Prueba (mismo RUC)
-                </button>
-            </div>
-
-            <!-- ===== NUEVA EMPRESA / REINICIAR TODO ===== -->
-            <div class="bg-rose-50 p-6 rounded-2xl shadow-sm border-2 border-rose-300 max-w-2xl mx-auto">
-                <h4 class="font-bold text-rose-900 flex items-center gap-2 mb-2"><i class="fa-solid fa-triangle-exclamation"></i> Usar esta app para OTRA empresa (Reiniciar Todo)</h4>
-                <p class="text-xs text-rose-800 mb-4">
-                    Esto <b>borra permanentemente</b> todos los periodos, movimientos, conciliaciones bancarias, cuentas personalizadas y atajos guardados en este archivo — y te pide los datos de la nueva empresa. Úsalo solo si quieres reconvertir esta copia del archivo en el Libro de Caja y Bancos de un negocio distinto. Esta acción no se puede deshacer.
-                </p>
-                <p class="text-xs text-rose-900 font-bold mb-4 bg-rose-100 border border-rose-300 rounded-lg p-3">⚠ Este botón también borra en la NUBE los datos de la empresa activa, para todos sus usuarios, y cambia su RUC y razón social. NO lo uses para atender a un cliente nuevo: para eso, en el globito de empresa elige «Cambiar de empresa» → «+ Registrar otra empresa». Si la empresa tiene datos, el sistema descargará un respaldo y te pedirá escribir su RUC.</p>
-                <button onclick="reiniciarNuevaEmpresa()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs transition-all flex items-center gap-2 shadow-md">
-                    <i class="fa-solid fa-trash-can"></i> Nueva Empresa / Reiniciar Todo
                 </button>
             </div>
 
@@ -2217,92 +2205,6 @@
             try { generateAsientoResumen(); renderRegistro(); } catch (e) {}
             showToast("Configuración guardada correctamente.");
             switchTab('dashboard');
-        }
-
-        // ==================================================================
-        // NUEVA EMPRESA / REINICIAR TODO (reutilizar esta app para otro negocio)
-        // ==================================================================
-        function calcularCodigoDesbloqueo(ruc) {
-            const CLAVE_PRIVADA = '8383';
-            const ultimos4 = ruc.slice(-4);
-            let codigo = '';
-            for (let i = 0; i < 4; i++) {
-                const suma = parseInt(ultimos4[i], 10) + parseInt(CLAVE_PRIVADA[i], 10);
-                codigo += (suma % 10).toString();
-            }
-            return codigo;
-        }
-
-        async function reiniciarNuevaEmpresa() {
-            if (typeof MypecarSync !== 'undefined' && MypecarSync.seguridad) { if (!(await MypecarSync.seguridad.confirmarBorrado({ accion: 'Reiniciar Todo (Nueva Empresa)' }))) return; } // 2026-10-15b: respaldo + confirmación por RUC antes de borrar
-            if (!confirm('⚠ Esto borrará PERMANENTEMENTE todos los periodos, movimientos, conciliaciones bancarias, cuentas personalizadas, atajos, la papelera y la bitácora de seguridad guardados en este archivo.\n\n¿Continuar?')) return;
-
-            const razonSocial = prompt('Razón Social de la nueva empresa:');
-            if (!razonSocial || !razonSocial.trim()) { showToast('Operación cancelada.', 'error'); return; }
-            const nombreComercial = prompt('Nombre Comercial de la nueva empresa:', razonSocial.trim());
-            if (nombreComercial === null) { showToast('Operación cancelada.', 'error'); return; }
-            const ruc = prompt('RUC de la nueva empresa (11 dígitos):');
-            if (!ruc || !/^\d{11}$/.test(ruc.trim())) { showToast('RUC inválido. Operación cancelada, no se borró nada.', 'error'); return; }
-
-            const codigoIngresado = prompt('Código de autorización para reasignar esta copia a otra empresa (solicítalo a quien te vendió el sistema):');
-            if (codigoIngresado === null) { showToast('Operación cancelada.', 'error'); return; }
-            if (codigoIngresado.trim() !== calcularCodigoDesbloqueo(ruc.trim())) {
-                showToast('Código de autorización incorrecto. Operación cancelada, no se borró nada.', 'error');
-                return;
-            }
-
-            if (!confirm(`Última confirmación: se borrará TODO el historial actual y se creará "${razonSocial.trim()}" (RUC ${ruc.trim()}) desde cero. ¿Confirmas?`)) { showToast('Operación cancelada, no se borró nada.', 'error'); return; }
-
-            const periodoNuevo = mesPeru(); // hora de Perú
-
-
-            config.razonSocial = razonSocial.trim().toUpperCase();
-            config.nombreComercial = nombreComercial.trim().toUpperCase();
-            config.ruc = ruc.trim();
-            // ARREGLO (16-sept) — antes, "Reiniciar Todo" solo cambiaba estos datos en
-            // este archivo: la empresa seguía "autorizada" en la nube sin volver a pasar
-            // por tu revisión, y los co-dueños/asistentes de la empresa anterior
-            // conservaban su acceso al negocio nuevo. Ahora se avisa a la nube: la
-            // empresa vuelve a quedar pendiente de tu revisión y se le quita el acceso a
-            // los demás miembros. Si esto falla (p.ej. sin internet en este momento), el
-            // reinicio local igual continúa — la próxima vez que haya conexión, Carlos
-            // puede revisarlo manualmente en Supabase.
-            const empresaIdActual = (typeof MypecarSync !== 'undefined') ? MypecarSync.empresas.activaId() : null;
-            if (empresaIdActual) {
-                try {
-                    await MypecarSync.empresas.reiniciarComoNueva(empresaIdActual, {
-                        ruc: ruc.trim(), razonSocial: razonSocial.trim().toUpperCase(), nombreComercial: nombreComercial.trim().toUpperCase()
-                    });
-                } catch (e) {
-                    console.error('No se pudo avisar el reinicio a la nube (el reinicio local continuó igual):', e);
-                }
-            }
-            config.logoBase64 = '';
-            config.periodoActivo = periodoNuevo;
-            await borrarTodosLosPeriodosGuardados([claveDePeriodo(periodoNuevo)]);
-            periodsData = {};
-            periodsData[periodoNuevo] = { movimientos: [] };
-            customAccounts = [];
-            asegurarCuentasPolleriaSiCorresponde();
-            customShortcuts = [];
-            papeleraMovimientos = [];
-            bitacora = [];
-            movimientos = periodsData[periodoNuevo].movimientos;
-
-            await storageSet(claveDePeriodo(periodoNuevo), periodsData[periodoNuevo]);
-            await persistAll();
-
-            populateCuentaDatalist();
-            renderCatalogoList();
-            poblarSelectConciliacion();
-            renderPeriodSelectors();
-            syncConfigUI();
-            updateCalculations();
-            renderRegistro();
-            generateAsientoResumen();
-            if (typeof renderCustomShortcuts === 'function') renderCustomShortcuts();
-            switchTab('dashboard');
-            showToast(`Listo. Esta app ahora es el Libro de Caja y Bancos de "${config.nombreComercial}".`);
         }
 
         async function vaciarDatosPrueba() {

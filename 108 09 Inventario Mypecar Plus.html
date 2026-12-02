@@ -786,10 +786,9 @@
                 <div class="flex flex-wrap gap-3 mt-3 pt-3 border-t border-slate-100">
                     <p class="text-[11px] text-amber-900 font-semibold mb-3">También borra en la nube los datos de la empresa activa (para todos sus usuarios). Si tiene datos, se descarga un respaldo y se pide escribir el RUC.</p>
                 <button onclick="vaciarDatosPrueba()" class="bg-rose-600 hover:bg-rose-700 text-white font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2"><i class="fa-solid fa-broom"></i> Vaciar Datos de Prueba</button>
-                    <p class="text-xs text-rose-900 font-bold mb-4 bg-rose-100 border border-rose-300 rounded-lg p-3">⚠ Este botón también borra en la NUBE los datos de la empresa activa, para todos sus usuarios, y cambia su RUC y razón social. NO lo uses para atender a un cliente nuevo: para eso, en el globito de empresa elige «Cambiar de empresa» → «+ Registrar otra empresa». Si la empresa tiene datos, el sistema descargará un respaldo y te pedirá escribir su RUC.</p>
-                <button onclick="reiniciarNuevaEmpresa()" class="bg-rose-800 hover:bg-rose-900 text-white font-semibold px-4 py-2 rounded-lg text-sm flex items-center gap-2"><i class="fa-solid fa-building-circle-exclamation"></i> Reiniciar Todo (Nueva Empresa)</button>
+                    <p class="text-xs text-rose-900 font-bold mb-4 bg-rose-100 border border-rose-300 rounded-lg p-3">⚠ Vaciar Datos de Prueba borra en la NUBE los datos de la empresa activa, para todos sus usuarios. NO lo uses para atender a un cliente nuevo: para eso, en el globito de empresa elige «Cambiar de empresa» → «+ Registrar otra empresa». Si la empresa tiene datos, el sistema descargará un respaldo y te pedirá escribir su RUC.</p>
                 </div>
-                <p class="text-[10px] text-slate-400 mt-2">"Vaciar Datos de Prueba" mantiene el RUC y el nombre de la empresa actual, igual que en las otras 6 apps. "Reiniciar Todo" te pide el RUC de una empresa distinta y un código de autorización — úsalo solo si vas a reutilizar este archivo para un negocio distinto.</p>
+                <p class="text-[10px] text-slate-400 mt-2">"Vaciar Datos de Prueba" mantiene el RUC y el nombre de la empresa actual, igual que en las otras apps.</p>
             </div>
         </section>
     </main>
@@ -2636,80 +2635,6 @@
             switchTab('dashboard');
             actualizarBadgeAlertas();
             showToast(`Listo. Datos de prueba de Inventario borrados para "${config.nombreComercial || 'tu empresa'}".`);
-        }
-
-        // ==================================================================
-        // NUEVA EMPRESA / REINICIAR TODO (reutilizar este archivo para otro negocio)
-        // ==================================================================
-        // Mismo cálculo de código de autorización que usan 01 a 06, para que quien
-        // vende el sistema pueda dar un solo código por RUC válido en cualquier app.
-        function calcularCodigoDesbloqueo(ruc) {
-            const CLAVE_PRIVADA = '8383';
-            const ultimos4 = ruc.slice(-4);
-            let codigo = '';
-            for (let i = 0; i < 4; i++) {
-                const suma = parseInt(ultimos4[i], 10) + parseInt(CLAVE_PRIVADA[i], 10);
-                codigo += (suma % 10).toString();
-            }
-            return codigo;
-        }
-
-        async function reiniciarNuevaEmpresa() {
-            if (typeof MypecarSync !== 'undefined' && MypecarSync.seguridad) { if (!(await MypecarSync.seguridad.confirmarBorrado({ accion: 'Reiniciar Todo (Nueva Empresa)' }))) return; } // 2026-10-15b: respaldo + confirmación por RUC antes de borrar
-            if (!confirm('⚠ Esto borrará PERMANENTEMENTE todos los movimientos de stock, el catálogo de productos, los puntos de venta, el historial de importaciones, la papelera y la bitácora de seguridad guardados en este archivo.\n\n¿Continuar?')) return;
-
-            const razonSocial = prompt('Razón Social de la nueva empresa:');
-            if (!razonSocial || !razonSocial.trim()) { showToast('Operación cancelada.', 'error'); return; }
-            const nombreComercial = prompt('Nombre Comercial de la nueva empresa:', razonSocial.trim());
-            if (nombreComercial === null) { showToast('Operación cancelada.', 'error'); return; }
-            const ruc = prompt('RUC de la nueva empresa (11 dígitos):');
-            if (!ruc || !/^\d{11}$/.test(ruc.trim())) { showToast('RUC inválido. Operación cancelada, no se borró nada.', 'error'); return; }
-
-            const codigoIngresado = prompt('Código de autorización para reasignar esta copia a otra empresa (solicítalo a quien te vendió el sistema):');
-            if (codigoIngresado === null) { showToast('Operación cancelada.', 'error'); return; }
-            if (codigoIngresado.trim() !== calcularCodigoDesbloqueo(ruc.trim())) {
-                showToast('Código de autorización incorrecto. Operación cancelada, no se borró nada.', 'error');
-                return;
-            }
-
-            if (!confirm(`Última confirmación: se borrará TODO el historial actual de Inventario y se creará "${razonSocial.trim()}" (RUC ${ruc.trim()}) desde cero. ¿Confirmas?`)) { showToast('Operación cancelada, no se borró nada.', 'error'); return; }
-
-            // Se actualizan solo los campos propios de la empresa — el método de
-            // valorización configurado (Promedio/PEPS) se conserva tal cual.
-            config.razonSocial = razonSocial.trim().toUpperCase();
-            config.nombreComercial = nombreComercial.trim().toUpperCase();
-            config.ruc = ruc.trim();
-            // ARREGLO (16-sept) — antes, "Reiniciar Todo" solo cambiaba estos datos en
-            // este archivo: la empresa seguía "autorizada" en la nube sin volver a pasar
-            // por tu revisión, y los co-dueños/asistentes de la empresa anterior
-            // conservaban su acceso al negocio nuevo. Ahora se avisa a la nube: la
-            // empresa vuelve a quedar pendiente de tu revisión y se le quita el acceso a
-            // los demás miembros. Si esto falla (p.ej. sin internet en este momento), el
-            // reinicio local igual continúa — la próxima vez que haya conexión, Carlos
-            // puede revisarlo manualmente en Supabase.
-            const empresaIdActual = (typeof MypecarSync !== 'undefined') ? MypecarSync.empresas.activaId() : null;
-            if (empresaIdActual) {
-                try {
-                    await MypecarSync.empresas.reiniciarComoNueva(empresaIdActual, {
-                        ruc: ruc.trim(), razonSocial: razonSocial.trim().toUpperCase(), nombreComercial: nombreComercial.trim().toUpperCase()
-                    });
-                } catch (e) {
-                    console.error('No se pudo avisar el reinicio a la nube (el reinicio local continuó igual):', e);
-                }
-            }
-            config.logoBase64 = '';
-            config.puntosVenta = [{ codigo: 'PV1', nombre: 'Principal' }];
-            config.productos = [];
-            stockMovimientos = [];
-            papeleraAjustes = [];
-            bitacora = [];
-            historialImportaciones = [];
-
-            await persistAll();
-            renderSettings();
-            switchTab('dashboard');
-            actualizarBadgeAlertas();
-            showToast(`Listo. Inventario reiniciado para "${config.nombreComercial}".`);
         }
 
         // ==================================================================
