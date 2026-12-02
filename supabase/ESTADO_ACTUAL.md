@@ -123,3 +123,14 @@ En `mypecar-mobile.js`, para Ventas (01), Compras (02) y Caja y Bancos (03):
 - Exportar/imprimir/conciliar quedan plegados en «Herramientas».
 En todos los módulos (celular): avisos de prueba gratuita y de datos de ejemplo en franja delgada, dentro del flujo (ya no tapan), margen inferior para el Asistente, casillas de 22 px, encabezado 6 px más bajo por recuadro.
 Probado en copia local con datos de ejemplo (412 px y 1280 px): en computadora las tablas, filas y avisos siguen igual; sin errores de consola en los 9 módulos. Pendiente: probar en el teléfono real (Chrome).
+
+## 2026-12-02 · Versión celular, grupo 2 (solo celular; computadora sin cambios)
+En `mypecar-mobile.js` (Ventas, Compras y Caja y Bancos):
+- Barra inferior (Panel · Registrar · Registro/Movimientos · Más) con hoja «Más» para el resto de pestañas; se oculta con el celular de lado.
+- Maestros de Clientes y Proveedores: la lista primero; el formulario se abre con «+ Nuevo» o al editar; «Reconstruir/Reparar nombres» dentro de «Herramientas».
+- Asiento Resumen como tarjetas (sin ceros ni rojo/verde de Debe/Haber).
+- Formularios con columnas que se adaptan al ancho (1, 2 o más).
+- Gráficos: se actualizan solos si quedaron vacíos tras cargar datos, y si no hay datos muestran un aviso en vez de un cuadro en blanco.
+- Asistente como botón redondo arriba de la barra.
+- Adaptación a tamaños: 320–360 px compacto, 390–430 px, 520–640 px (cifras en 3 columnas) y celular de lado (cifras en 4 columnas, sin barra inferior).
+Probado en copia local a 320, 360, 390, 430, 600 px y de lado, sin desbordes ni errores; computadora sin cambios. Pendiente: probar en teléfonos reales.
