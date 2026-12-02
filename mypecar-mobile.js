@@ -30,9 +30,10 @@
   if (window.__mypecarMobileLoaded) return;
   window.__mypecarMobileLoaded = true;
 
-  var MQ = '(max-width: 640px)';
+  var MQ = '(max-width: 640px), (max-height: 500px) and (max-width: 960px) and (pointer: coarse)';
 
   var CSS = [
+    '#mpm-nav, #mpm-hoja, #mpm-hoja-fondo { display: none; }',
     '@media ' + MQ + ' {',
 
     /* 1. Nada debe ensanchar la pagina mas que la pantalla */
@@ -144,9 +145,68 @@
     "  table.mpm-cards tfoot td[data-l]::before { content: attr(data-l) ': '; font-size: 10px; color: #64748b; font-weight: 600; }",
     '  table.mpm-cards tfoot td, table.mpm-cards tfoot th { width: auto !important; font-weight: 800; color: #1e1b4b; font-size: 13px; padding: 0 !important; }',
     '  .mpm-scroll:has(> table.mpm-cards) { overflow-x: visible !important; box-shadow: none !important; }',
+    /* 7. (2026-12-02b) Formularios que se adaptan al ancho: 1, 2 o más columnas según quepan (320 px a 640 px) */
+    '  .mpm-aud form .grid.grid-cols-2, .mpm-aud form .grid.grid-cols-3, .mpm-aud form .grid.grid-cols-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)) !important; align-items: end; }',
+    '  .mpm-aud form label { line-height: 1.25; }',
+    /* 8. Barra inferior: lo diario a un toque del pulgar */
+    '  #mpm-nav { display: flex !important; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9000; background: #fff; border-top: 1px solid #e2e8f0; box-shadow: 0 -4px 14px rgba(15,23,42,.08); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); gap: 2px; }',
+    '  #mpm-nav button { flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: transparent; border: 0; border-radius: 12px; color: #64748b; font: 700 10.5px/1.1 system-ui, sans-serif; padding: 4px 2px; }',
+    '  #mpm-nav button i { font-size: 18px; }',
+    '  #mpm-nav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+    '  #mpm-nav button[aria-current=page] { color: #047857; background: #ecfdf5; }',
+    '  #mpm-nav button.mpm-nav-mas { color: #334155; }',
+    '  #mpm-nav button.mpm-nav-reg { color: #fff; background: #059669; flex: 1.25 1 0; box-shadow: 0 2px 8px rgba(5,150,105,.4); }',
+    '  #mpm-nav button.mpm-nav-reg[aria-current=page] { background: #047857; }',
+    '  #mpa-btn { bottom: calc(74px + env(safe-area-inset-bottom)) !important; left: auto !important; right: 12px !important; width: 50px !important; height: 50px !important; padding: 0 !important; border-radius: 50% !important; font-size: 0 !important; display: flex !important; align-items: center; justify-content: center; }',
+    "  #mpa-btn::before { content: '💬'; font-size: 22px; line-height: 1; }",
+    '  #mpa-panel { bottom: calc(126px + env(safe-area-inset-bottom)) !important; }',
+    '  .mpm-aud body, body.mpm-conav { padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important; }',
+    '  #mpm-hoja-fondo { position: fixed; inset: 0; z-index: 9400; background: rgba(15,23,42,.45); }',
+    '  #mpm-hoja { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9401; background: #fff; border-radius: 18px 18px 0 0; padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); max-height: 78vh; overflow-y: auto; box-shadow: 0 -8px 30px rgba(15,23,42,.3); }',
+    '  #mpm-hoja.mpm-abierta, #mpm-hoja-fondo.mpm-abierta { display: block !important; }',
+    '  #mpm-hoja h3 { font: 800 14px system-ui, sans-serif; color: #0f172a; margin: 2px 4px 8px; }',
+    '  #mpm-hoja button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; font: 600 14px system-ui, sans-serif; color: #0f172a; }',
+    '  #mpm-hoja button i { width: 22px; text-align: center; color: #059669; }',
+    '  #mpm-hoja button[aria-current=page] { border-color: #059669; background: #ecfdf5; }',
+    /* 9. Maestros (Clientes / Proveedores): primero la lista; el formulario se abre con «+ Nuevo» */
+    '  .mpm-form-plegado:not(.mpm-abierto) { display: none !important; }',
+    '  .mpm-nuevo { display: flex !important; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; background: #059669; color: #fff; border: 0; border-radius: 12px; font: 800 14px system-ui, sans-serif; box-shadow: 0 2px 8px rgba(5,150,105,.35); }',
+    '  .mpm-tec-toggle { display: inline-flex !important; align-items: center; gap: 6px; min-height: 40px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; font: 700 12px system-ui, sans-serif; border-radius: 10px; padding: 6px 10px; }',
+    '  .mpm-tec:not(.mpm-tec-on) { display: none !important; }',
+    /* 10. Asiento Resumen en tarjetas: sin rojo/verde engañosos y sin ceros */
+    '  table.mpm-cards td[data-r=cuenta] { order: 3; flex: 0 0 auto; width: auto !important; font-weight: 700; color: #334155; }',
+    '  table.mpm-cards td[data-r=den] { order: 1; flex: 1 1 100%; width: auto !important; font-weight: 700; font-size: 14px; color: #0f172a; font-family: inherit; }',
+    '  table.mpm-cards td[data-r=dh] { order: 2; flex: 0 0 auto; width: auto !important; font-weight: 800; font-size: 13px; color: #1e1b4b !important; }',
+    "  table.mpm-cards td[data-r=dh]::before { content: attr(data-l) ' '; color: #64748b; font-weight: 600; font-size: 11px; }",
+    /* 11. Gráfico sin datos: mensaje en vez de un cuadro en blanco */
+    '  .mpm-vacio { display: flex; align-items: center; justify-content: center; text-align: center; color: #64748b; font: 600 13px/1.4 system-ui, sans-serif; padding: 24px 12px; min-height: 120px; }',
+    '  .mpm-grafico-vacio { height: auto !important; }',
+    '  .mpm-grafico-vacio > canvas { display: none !important; }',
     /* encabezado un poco más bajo */
     '  header .mps-derecha > * { min-height: 40px !important; padding: 3px 10px !important; }',
     '  header .mps-derecha > select { min-height: 40px !important; }',
+    '}',
+    /* 12. Pantallas angostas (320 a 360 px): todo un poco más compacto */
+    '@media (max-width: 360px) {',
+    '  .mpm-kpis [class*="text-2xl"], .mpm-kpis [class*="text-3xl"], .mpm-kpis [class*="text-xl"] { font-size: 1.02rem !important; }',
+    '  table.mpm-cards tbody tr.mpm-card { padding: 8px 10px; }',
+    '  table.mpm-cards td[data-r=prim] { font-size: 13px; flex-basis: calc(100% - 100px); }',
+    '  table.mpm-cards td[data-r=monto] { font-size: 14px; }',
+    '  #mpm-nav button { font-size: 9.5px; }',
+    '  #mpm-nav button i { font-size: 16px; }',
+    '  .mpm-aud #btn-tab-shortcuts, .mpm-tabs > * { font-size: 13px !important; }',
+    '}',
+    /* 13. Celular de lado (poca altura): sin barra inferior ni márgenes grandes */
+    '@media (max-height: 500px) and (max-width: 960px) and (pointer: coarse) {',
+    '  #mpm-nav { display: none !important; }',
+    '  .mpm-aud body, body.mpm-conav, body { padding-bottom: 24px !important; }',
+    '  #mpa-btn { bottom: 10px !important; }',
+    '  header .mps-derecha { grid-template-columns: repeat(4, 1fr) !important; }',
+    '  .mpm-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }',
+    '}',
+    /* 14. Celulares grandes y plegables (520 a 640 px): las tarjetas de cifras en 3 columnas */
+    '@media (min-width: 520px) and (max-width: 640px) {',
+    '  .mpm-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }',
     '}'
   ].join('\n');
 
@@ -255,9 +315,10 @@
     /^(doc\.|ruc)\|(cliente|proveedor)\|n° comprobantes\|monto total/,
     /^cuo\|f\. emisión\|comprobante\|/,
     /^fecha de cobro\|comprobante cobrado\|/,
-    /^ruc\|razón social\|nombre comercial\|/,
+    /^ruc\|razón social\|(nombre comercial\||cuenta default\|acciones)/,
     /^fecha\|tipo\|concepto\|cuenta\|monto/,
-    /^n°\|fecha\|tipo\|categoría\|concepto\|cuenta\|cc\|debe\|haber/
+    /^n°\|fecha\|tipo\|categoría\|concepto\|cuenta\|cc\|debe\|haber/,
+    /^cuenta\|denominación\|debe\|haber\|naturaleza/
   ];
   function rolDeColumna(th, conPersona) {
     var t = (th || '').trim().toLowerCase();
@@ -281,9 +342,14 @@
       for (var q = 0; q < LISTAS.length; q++) if (LISTAS[q].test(sig)) { ok = true; break; }
       if (!ok) continue;
       t.classList.add('mpm-cards');
-      var conPersona = /(cliente|proveedor|razón social)/.test(sig), esLibro = /debe\|haber/.test(sig);
+      var conPersona = /(cliente|proveedor|razón social)/.test(sig), esLibro = /debe\|haber/.test(sig) && !/denominación/.test(sig);
       var roles = [];
       for (var c = 0; c < nombres.length; c++) roles.push(rolDeColumna(nombres[c], conPersona));
+      var esAsiento = /^cuenta\|denominación\|debe\|haber\|naturaleza/.test(sig);
+      if (esAsiento) {
+        esLibro = false;
+        for (var c3 = 0; c3 < nombres.length; c3++) roles[c3] = nombres[c3] === 'cuenta' ? 'cuenta' : nombres[c3] === 'denominación' ? 'den' : /^(debe|haber)$/.test(nombres[c3]) ? 'dh' : 'sec';
+      }
       if (esLibro) { // Caja: Cuenta / CC / Debe / Haber van como "líneas" del movimiento
         for (var c2 = 0; c2 < nombres.length; c2++) { if (nombres[c2] === 'cuenta' || nombres[c2] === 'cc') roles[c2] = 'linea'; if (nombres[c2] === 'n°') roles[c2] = 'oculto'; }
       }
@@ -297,6 +363,7 @@
           var rol = roles[d];
           if (cont && /^(sec|prim|concepto|acc|monto)$/.test(rol)) rol = 'oculto';
           tds[d].setAttribute('data-r', rol);
+          if (rol === 'dh') { tds[d].setAttribute('data-l', (ths[d].textContent || '').trim()); if (!(parseFloat((tds[d].textContent || '').replace(/[^0-9.\-]/g, '')) > 0)) tds[d].setAttribute('data-r', 'oculto'); }
           if (rol === 'linea') tds[d].setAttribute('data-l', ((ths[d].textContent || '').trim().replace(/^cc$/i, 'CC')).replace(/^cuenta$/i, 'Cuenta'));
         }
       }
@@ -304,7 +371,7 @@
       for (var f = 0; f < pies.length; f++) {
         var span = parseInt(pies[f].getAttribute('colspan') || '1', 10) || 1;
         var txt = (pies[f].textContent || '').trim();
-        if (txt && span === 1 && nombres[col] && !/acciones|^$/.test(nombres[col])) pies[f].setAttribute('data-l', (ths[col].textContent || '').trim().replace(/\(.*\)/, '').trim());
+        if (txt && span === 1 && nombres[col] && !/acciones|naturaleza|^$/.test(nombres[col])) pies[f].setAttribute('data-l', (ths[col].textContent || '').trim().replace(/\(.*\)/, '').trim());
         col += span;
       }
     }
@@ -359,6 +426,119 @@
     }
   }
 
+
+  // ---------------------------------------------------------------------
+  // (2026-12-02b) Barra inferior + hoja «Más», maestros con «+ Nuevo», gráficos sin cuadro en blanco
+  // ---------------------------------------------------------------------
+  var ICONOS_NAV = { dashboard: 'fa-chart-pie', shortcuts: 'fa-circle-plus', registro: 'fa-book' };
+  function textoDeTab(btn) { return (btn.textContent || '').replace(/\s+/g, ' ').replace(/\b\d+\b$/, '').trim(); }
+  function seccionActiva() {
+    var tabs = document.querySelectorAll('.mpm-tabs [id^="btn-tab-"]');
+    for (var i = 0; i < tabs.length; i++) {
+      var id = tabs[i].id.replace('btn-tab-', ''), sec = document.getElementById('tab-' + id);
+      if (sec && !sec.classList.contains('hidden') && sec.offsetParent !== null) return id;
+    }
+    return '';
+  }
+  function sincronizarNav() {
+    var nav = document.getElementById('mpm-nav'); if (!nav) return;
+    var act = seccionActiva(), bs = nav.querySelectorAll('button[data-tab]');
+    for (var i = 0; i < bs.length; i++) { if (bs[i].getAttribute('data-tab') === act) bs[i].setAttribute('aria-current', 'page'); else bs[i].removeAttribute('aria-current'); }
+    var mas = nav.querySelector('.mpm-nav-mas');
+    if (mas) { var enPrincipal = !!nav.querySelector('button[aria-current=page]'); if (!enPrincipal && act) mas.setAttribute('aria-current', 'page'); else mas.removeAttribute('aria-current'); }
+  }
+  function cerrarHoja() {
+    var h = document.getElementById('mpm-hoja'), f = document.getElementById('mpm-hoja-fondo');
+    if (h) h.classList.remove('mpm-abierta'); if (f) f.classList.remove('mpm-abierta');
+  }
+  function abrirHoja() {
+    var h = document.getElementById('mpm-hoja'), f = document.getElementById('mpm-hoja-fondo'); if (!h) return;
+    var act = seccionActiva(), tabs = document.querySelectorAll('.mpm-tabs [id^="btn-tab-"]'), html = '<h3>Ir a…</h3>';
+    for (var i = 0; i < tabs.length; i++) {
+      var id = tabs[i].id.replace('btn-tab-', ''), ic = tabs[i].querySelector('i[class*="fa-"]');
+      html += '<button type="button" data-ir="' + id + '"' + (id === act ? ' aria-current="page"' : '') + '><i class="' + (ic ? ic.className : 'fa-solid fa-circle') + '"></i><span>' + textoDeTab(tabs[i]).replace(/[<>&]/g, '') + '</span></button>';
+    }
+    h.innerHTML = html; h.classList.add('mpm-abierta'); f.classList.add('mpm-abierta');
+  }
+  function montarNavInferior() {
+    if (!AUD || document.getElementById('mpm-nav')) return;
+    var tabs = document.querySelectorAll('.mpm-tabs [id^="btn-tab-"]');
+    if (!tabs.length || !document.getElementById('btn-tab-dashboard')) return;
+    var nav = document.createElement('nav'); nav.id = 'mpm-nav'; nav.className = 'no-print'; nav.setAttribute('aria-label', 'Navegación principal');
+    var defs = [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['shortcuts', 'Registrar', ICONOS_NAV.shortcuts, 'mpm-nav-reg'], ['registro', (document.getElementById('btn-tab-registro') ? (/Movimientos/i.test(textoDeTab(document.getElementById('btn-tab-registro'))) ? 'Movimientos' : 'Registro') : 'Registro'), ICONOS_NAV.registro, '']];
+    var html = '';
+    for (var i = 0; i < defs.length; i++) if (document.getElementById('btn-tab-' + defs[i][0])) html += '<button type="button" data-tab="' + defs[i][0] + '" class="' + defs[i][3] + '"><i class="fa-solid ' + defs[i][2] + '"></i><span>' + defs[i][1] + '</span></button>';
+    html += '<button type="button" class="mpm-nav-mas"><i class="fa-solid fa-ellipsis"></i><span>Más</span></button>';
+    nav.innerHTML = html;
+    var fondo = document.createElement('div'); fondo.id = 'mpm-hoja-fondo'; fondo.className = 'no-print';
+    var hoja = document.createElement('div'); hoja.id = 'mpm-hoja'; hoja.className = 'no-print'; hoja.setAttribute('role', 'dialog'); hoja.setAttribute('aria-label', 'Más secciones');
+    document.body.appendChild(nav); document.body.appendChild(fondo); document.body.appendChild(hoja);
+    document.body.classList.add('mpm-conav');
+    nav.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+      if (b.classList.contains('mpm-nav-mas')) { abrirHoja(); return; }
+      var t = document.getElementById('btn-tab-' + b.getAttribute('data-tab')); if (t) { t.click(); window.scrollTo(0, 0); setTimeout(sincronizarNav, 60); }
+    });
+    fondo.addEventListener('click', cerrarHoja);
+    hoja.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-ir]') : null; if (!b) return;
+      var t = document.getElementById('btn-tab-' + b.getAttribute('data-ir')); cerrarHoja(); if (t) { t.click(); window.scrollTo(0, 0); setTimeout(sincronizarNav, 60); }
+    });
+    sincronizarNav();
+  }
+
+  // Maestros: la lista primero; el formulario se abre con «+ Nuevo» (y solo al editar)
+  function plegarMaestro(idSeccion, idForm, idTitulo, textoBoton, rxTecnicos) {
+    var sec = document.getElementById(idSeccion), form = document.getElementById(idForm);
+    if (!AUD || !sec || !form || sec.querySelector('.mpm-nuevo')) return;
+    var card = form.closest('div.rounded-2xl'); if (!card || !card.parentNode) return;
+    card.classList.add('mpm-form-plegado');
+    var nuevo = document.createElement('button'); nuevo.type = 'button'; nuevo.className = 'mpm-nuevo no-print'; nuevo.style.display = 'none';
+    nuevo.innerHTML = '<i class="fa-solid fa-plus"></i> ' + textoBoton;
+    card.parentNode.insertBefore(nuevo, card);
+    function abrir(scroll) { card.classList.add('mpm-abierto'); if (scroll) setTimeout(function () { try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 80); }
+    function cerrar() { card.classList.remove('mpm-abierto'); }
+    nuevo.addEventListener('click', function () { if (card.classList.contains('mpm-abierto')) cerrar(); else abrir(true); });
+    var titulo = document.getElementById(idTitulo);
+    if (titulo && window.MutationObserver) new MutationObserver(function () { if (/Editar/i.test(titulo.textContent || '')) abrir(true); }).observe(titulo, { childList: true, characterData: true, subtree: true });
+    form.addEventListener('submit', function () { setTimeout(function () { if (form.checkValidity()) cerrar(); }, 500); });
+    card.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button') : null; if (b && /^\s*Cancelar\s*$/.test(b.textContent || '')) setTimeout(cerrar, 100); });
+    // botones técnicos (reconstruir / reparar): dentro de «Herramientas»
+    var bs = sec.querySelectorAll('button'), tec = [];
+    for (var i = 0; i < bs.length; i++) if (rxTecnicos.test(bs[i].textContent || '') && !card.contains(bs[i])) tec.push(bs[i]);
+    if (tec.length) {
+      for (var j = 0; j < tec.length; j++) tec[j].classList.add('mpm-tec');
+      var tg = document.createElement('button'); tg.type = 'button'; tg.className = 'mpm-tec-toggle no-print'; tg.style.display = 'none'; tg.textContent = '🛠 Herramientas ▾';
+      tg.addEventListener('click', function () { var on = !tec[0].classList.contains('mpm-tec-on'); for (var k = 0; k < tec.length; k++) tec[k].classList.toggle('mpm-tec-on', on); tg.textContent = on ? '🛠 Ocultar herramientas ▴' : '🛠 Herramientas ▾'; });
+      tec[0].parentNode.insertBefore(tg, tec[0]);
+    }
+  }
+  function maestros() {
+    plegarMaestro('tab-clientes', 'form-cliente', 'cliente-form-title', 'Nuevo cliente', /Reconstruir desde ventas|Reparar nombres/);
+    plegarMaestro('tab-proveedores', 'form-proveedor', 'proveedor-form-title', 'Nuevo proveedor', /Reconstruir|Reparar nombres/);
+  }
+
+  // Gráficos: si no se dibujaron, se reintenta; si no hay datos, se avisa en vez de dejar un cuadro en blanco
+  function vigilarGraficos() {
+    if (!AUD || !window.Chart || !Chart.getChart) return;
+    var cs = document.querySelectorAll('canvas[id^="chart"]');
+    for (var i = 0; i < cs.length; i++) {
+      var c = cs[i]; if (!c.offsetParent && !c.classList.contains('mpm-oculto-grafico')) { /* pestaña oculta: no hace falta */ }
+      var ch = Chart.getChart(c);
+      if (!ch && c.offsetParent) { try { if (typeof initializeChart === 'function') initializeChart(); if (typeof updateChart === 'function') updateChart(); ch = Chart.getChart(c); } catch (e) {} }
+      if (!ch) continue;
+      try { if (c.offsetParent) { if (typeof updateChart === 'function') updateChart(); if (c.width < 20 || c.clientWidth < 20) ch.resize(); } } catch (e) {}
+      var tot = 0, ds = (ch.data && ch.data.datasets) || [];
+      for (var d = 0; d < ds.length; d++) for (var k = 0; k < (ds[d].data || []).length; k++) tot += Math.abs(parseFloat(ds[d].data[k]) || 0);
+      var cont = c.parentElement, msg = cont.parentElement && cont.parentElement.querySelector('.mpm-vacio');
+      if (tot === 0) {
+        if (!msg) { msg = document.createElement('div'); msg.className = 'mpm-vacio'; msg.textContent = 'Todavía no hay datos para este gráfico en el periodo elegido.'; cont.parentNode.insertBefore(msg, cont.nextSibling); }
+        cont.classList.add('mpm-grafico-vacio');
+      } else { cont.classList.remove('mpm-grafico-vacio'); if (msg) msg.remove(); }
+    }
+  }
+  setInterval(function () { if (document.visibilityState === 'visible') { try { vigilarGraficos(); sincronizarNav(); } catch (e) {} } }, 1500);
+
   function centrarActiva() {
     if (!window.matchMedia(MQ).matches) return;
     var bar = document.querySelector('.mpm-tabs');
@@ -383,14 +563,14 @@
     marcarTablas();
     marcarRecuadros();
     nombrarControles();
-    marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos();
+    marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros();
 
     // Las tablas se dibujan con JavaScript: re-marcar cuando cambia el contenido.
     if (window.MutationObserver) {
       var pend = false;
       new MutationObserver(function () {
         if (pend) return; pend = true;
-        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); }, 120);
+        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); }, 120);
       }).observe(document.body, { childList: true, subtree: true });
     }
 
