@@ -1569,7 +1569,7 @@
                 mergeCatalogos(payload);
 
                 // Reemplazo total de los movimientos de este origen (no se suman/duplican)
-                stockMovimientos = stockMovimientos.filter(m => m.origen !== origenEsperado);
+                stockMovimientos = stockMovimientos.filter(m => m.origen !== origenEsperado || m.esDemo); // (los de ejemplo no se retiran: la foto de Ventas/Compras se publica sin ellos)
                 let nextId = stockMovimientos.length > 0 ? Math.max(...stockMovimientos.map(m => m.id)) + 1 : 1;
                 (payload.movimientos || []).forEach(m => {
                     stockMovimientos.push({

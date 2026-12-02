@@ -2039,7 +2039,7 @@
         }
         // (2026-11-24) COBROS de ventas a crédito (botón "Registrar cobro" en 01): cada cobro llega como un ingreso de
         // SOLO LECTURA en el periodo de su fecha real de cobro (origenCarga:'ventas'). Es idempotente (origenId) y retira
-        // los que ya no existan en Ventas (cobro anulado). No entra al asiento resumen de Caja: ya va en el de 01.
+        // los que ya no existan en Ventas (cobro anulado). Los de ejemplo (esDemo) no se retiran: la foto de Ventas se publica sin ellos. No entra al asiento resumen de Caja: ya va en el de 01.
         async function importarCobrosDeVentas(payload) {
             if (!payload || payload.tipo !== 'ventas' || !payload.periodsData) return;
             // Solo cobros de la MISMA empresa
@@ -2065,7 +2065,7 @@
             Object.keys(periodsData).forEach(per => {
                 const lista = (per === config.periodoActivo ? movimientos : periodsData[per].movimientos) || [];
                 const antes = lista.length;
-                const filtrada = lista.filter(m => m.origenCarga !== 'ventas' || (esperados[m.origenId] && String(esperados[m.origenId].c.fecha).slice(0, 7) === per));
+                const filtrada = lista.filter(m => m.esDemo || m.origenCarga !== 'ventas' || (esperados[m.origenId] && String(esperados[m.origenId].c.fecha).slice(0, 7) === per));
                 if (filtrada.length !== antes) {
                     periodsData[per].movimientos = filtrada; if (per === config.periodoActivo) movimientos = filtrada; tocados.add(per);
                 }
