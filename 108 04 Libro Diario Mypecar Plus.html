@@ -5852,6 +5852,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
         // ------------------------------------------------------------------------------------------------
         function movimientoEsGastoReparadoPuroCaja(m) {
             const L = (m && m.lineas) || [];
+            if (m && m.origenCarga === 'cajachica') return null; // (2026-12-02) los de Caja Chica llegan por su liquidación, línea por línea
             if (L.length < 2 || m.tipo !== 'Egreso') return null;
             const d = L.filter(l => (l.debe || 0) > 0), h = L.filter(l => (l.haber || 0) > 0);
             if (!d.length || !h.length) return null;
@@ -5923,6 +5924,72 @@ function mensajeCuentaNoImputable(codigo, origen) {
             return { cambios, omitidos, meses: Array.from(afectados) };
         }
 
+        // ------------------------------------------------------------------------------------------------
+        // CARGA AUTOMÁTICA DESDE CAJA CHICA (2026-12-02)
+        // Cada liquidación de Caja Chica (pestaña de 03) con el reembolso ya registrado envía aquí, UNA FILA POR GASTO, las líneas
+        // sin comprobante válido (destino "reparado"), marcadas origenCarga:'cajachica' y con origenId = liquidación|línea.
+        // Esa marca impide duplicar: si la liquidación cambia o se anula el reembolso, las filas se actualizan o se quitan solas.
+        // Nunca toca las filas manuales, las del Excel ni las que vienen de Caja ('caja'). Solo trabaja sobre meses que ya
+        // existen en este Libro Diario (no crea periodos).
+        // ------------------------------------------------------------------------------------------------
+        const DOC_NOMBRE_CAJA_CHICA = { '01': 'Factura', '02': 'Recibo por honorarios', '03': 'Boleta de venta', '12': 'Ticket de máquina registradora', 'MOV': 'Planilla de movilidad', '00': 'Recibo simple / vale de caja', 'DJ': 'Declaración jurada', 'NA': 'Ninguno' };
+        async function sincronizarGastosReparadosDesdeCajaChica(payload) {
+            if (!payload || payload.tipo !== 'cajabancos' || !payload.periodsData || !periodsData || !Object.keys(periodsData).length) return { cambios: 0 };
+            let cambios = 0; const afectados = new Set(); const omitidos = [];
+            const deseados = {}; // periodo -> { origenId -> datos }
+            Object.keys(payload.periodsData).forEach(per0 => {
+                const cc = payload.periodsData[per0] && payload.periodsData[per0].cajaChica;
+                ((cc && cc.liquidaciones) || []).forEach(liq => {
+                    if (liq.estado !== 'reembolsada' || !liq.reembolso) return;
+                    (liq.lineas || []).forEach(l => {
+                        if (l.destino !== 'reparado') return;
+                        const per = String(l.fecha || '').slice(0, 7) || per0;
+                        if (!periodsData[per]) { if (omitidos.indexOf(per) === -1) omitidos.push(per); return; }
+                        const ruc = String(l.proveedorRuc || '').replace(/\D/g, '');
+                        const cta = String(liq.reembolso.cuentaPago || CUENTA_PAGO_GR_DEFAULT);
+                        (deseados[per] = deseados[per] || {})[liq.id + '|' + l.id] = {
+                            fecha: l.fecha, concepto: String(l.concepto || 'Gasto de caja chica') + ' (' + liq.numero + ')',
+                            beneficiario: String(l.beneficiario || l.proveedorNombre || ''), docIdentidad: (ruc.length === 8 || ruc.length === 11) ? ruc : '',
+                            documento: DOC_NOMBRE_CAJA_CHICA[l.tipoDoc] || 'Otro', numeroDoc: ((l.serie ? l.serie + '-' : '') + (l.numero || '')).trim(),
+                            numeroOperacion: String(liq.reembolso.nOperacion || ''), medioPago: `${cta} - ${getAccountName(cta)}`,
+                            motivo: String(l.motivo || MOTIVO_GR_DEFAULT), monto: round2(l.total), cuentaPago: cta
+                        };
+                    });
+                });
+            });
+            Object.keys(periodsData).forEach(per => {
+                const lista = getGastosReparados(per);
+                const quer = deseados[per] || {};
+                const previas = lista.filter(g => g.origenCarga === 'cajachica');
+                if (!previas.length && !Object.keys(quer).length) return;
+                previas.forEach(g => { if (!quer[g.origenId]) { lista.splice(lista.indexOf(g), 1); cambios++; afectados.add(per); } });
+                Object.keys(quer).forEach(oid => {
+                    const q = quer[oid];
+                    const ex = lista.find(g => g.origenCarga === 'cajachica' && g.origenId === oid);
+                    if (ex) {
+                        const campos = ['fecha', 'concepto', 'beneficiario', 'docIdentidad', 'documento', 'numeroDoc', 'numeroOperacion', 'medioPago', 'motivo', 'cuentaPago'];
+                        if (campos.some(c => ex[c] !== q[c]) || round2(ex.monto) !== q.monto) { Object.assign(ex, q); cambios++; afectados.add(per); }
+                    } else {
+                        const nextId = lista.length > 0 ? Math.max(...lista.map(g => g.id || 0)) + 1 : 1;
+                        lista.push({ id: nextId, ...q, origenCarga: 'cajachica', origenId: oid, registradoPor: 'Caja Chica (automático)', fechaRegistro: new Date().toISOString() });
+                        cambios++; afectados.add(per);
+                    }
+                });
+            });
+            // los meses sin periodo en este Diario se suman al aviso que ya muestra la pestaña
+            config.gastosReparadosMesesSinPeriodo = Array.from(new Set([].concat(config.gastosReparadosMesesSinPeriodo || [], omitidos))).sort();
+            if (cambios === 0) { try { renderGastosReparados(); } catch (e) {} return { cambios: 0, omitidos }; }
+            for (const per of afectados) {
+                try { sincronizarAsientoGastosReparados(per); }
+                catch (e) { console.error('Gastos reparados desde Caja Chica:', e); showToast('No se pudo generar el asiento de ' + formatPeriodoLabel(per) + ': ' + e.message + '. Revisa Ajustes → Destinos por Cuenta.', 'error'); }
+                if (per === config.periodoActivo) await persistActivePeriod();
+                else await storageSet(claveDePeriodo(per), periodsData[per]);
+            }
+            try { await persistAll(); } catch (e) { console.error('No se pudo sincronizar con la nube (los datos igual quedaron guardados en este dispositivo):', e); }
+            try { renderAll(); renderGastosReparados(); } catch (e) {}
+            return { cambios, omitidos, meses: Array.from(afectados) };
+        }
+
         function limpiarFormularioGastoReparado() {
             const periodo = config.periodoActivo;
             const hoy = hoyPeru();
@@ -5975,6 +6042,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
             const g = getGastosReparados().find(x => x.id === id);
             if (!g) return;
             if (g.origenCarga === 'caja') { showToast('Este gasto llega solo desde Caja y Bancos (03). Corrígelo allá y aquí se actualiza solo.', 'error'); return; }
+            if (g.origenCarga === 'cajachica') { showToast('Este gasto llega solo desde una liquidación de Caja Chica (03). Corrígelo allá y aquí se actualiza solo.', 'error'); return; }
             gastoReparadoEnEdicionId = id;
             document.getElementById('gr-fecha').value = g.fecha;
             document.getElementById('gr-concepto').value = g.concepto || '';
@@ -6004,6 +6072,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
             const g = lista.find(x => x.id === id);
             if (!g) return;
             if (g.origenCarga === 'caja') { showToast('Este gasto llega solo desde Caja y Bancos (03). Corrígelo o elimínalo allá y aquí se actualiza solo.', 'error'); return; }
+            if (g.origenCarga === 'cajachica') { showToast('Este gasto llega solo desde una liquidación de Caja Chica (03). Corrígelo o anula el reembolso allá y aquí se actualiza solo.', 'error'); return; }
             if (!confirm(`¿Eliminar este gasto reparado?\n\n${g.concepto} — S/ ${Number(g.monto).toFixed(2)}\n\nEl asiento del mes en el Libro Diario se actualizará solo.`)) return;
             periodsData[config.periodoActivo].gastosReparados = lista.filter(x => x.id !== id);
             if (gastoReparadoEnEdicionId === id) cancelarEdicionGastoReparado();
@@ -6076,7 +6145,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
                         <td class="p-2 text-center font-mono" title="${escHtmlGR(getAccountName(g.cuentaPago))}">${escHtmlGR(g.cuentaPago)}${g.medioPago && extractCode(g.medioPago) !== g.cuentaPago ? `<span class="block text-[10px] text-slate-400 font-sans">${escHtmlGR(g.medioPago)}</span>` : ''}${g.numeroOperacion ? `<span class="block text-[10px] text-slate-400">Op. ${escHtmlGR(g.numeroOperacion)}</span>` : ''}</td>
                         <td class="p-2 text-right font-mono font-semibold">${Number(g.monto).toFixed(2)}</td>
                         <td class="p-2 text-center no-print whitespace-nowrap">
-                            ${g.origenCarga === 'caja' ? '<span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5" title="Se edita en 03 Caja y Bancos">desde Caja</span>' : `                            <button onclick="editarGastoReparado(${g.id})" title="Editar" class="text-indigo-500 hover:text-indigo-700 p-1 rounded-lg hover:bg-indigo-50"><i class="fa-solid fa-pen"></i></button>
+                            ${g.origenCarga === 'cajachica' ? '<span class="text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200 rounded px-1.5 py-0.5" title="Se edita en la pestaña Caja Chica de 03">desde Caja Chica</span>' : g.origenCarga === 'caja' ? '<span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded px-1.5 py-0.5" title="Se edita en 03 Caja y Bancos">desde Caja</span>' : `                            <button onclick="editarGastoReparado(${g.id})" title="Editar" class="text-indigo-500 hover:text-indigo-700 p-1 rounded-lg hover:bg-indigo-50"><i class="fa-solid fa-pen"></i></button>
                             <button onclick="eliminarGastoReparado(${g.id})" title="Eliminar" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg hover:bg-rose-50"><i class="fa-solid fa-trash"></i></button>`}
                         </td>
                     </tr>`).join('');
@@ -10069,7 +10138,9 @@ window.addEventListener('load', () => setTimeout(cargarBandejaGuardada, 1500));
             // Gastos Reparados automáticos desde Caja y Bancos (solo actúa si la opción está activa en 03).
             let payload = null; try { payload = JSON.parse(await archivo.text()); } catch (e) { return; }
             const r = await sincronizarGastosReparadosDesdeCaja(payload);
-            if (r && r.cambios && typeof showToast === 'function') showToast('Gastos Reparados actualizados desde Caja y Bancos (' + r.cambios + ' cambio(s)).');
+            const r2 = await sincronizarGastosReparadosDesdeCajaChica(payload);
+            const nCambios = ((r && r.cambios) || 0) + ((r2 && r2.cambios) || 0);
+            if (nCambios && typeof showToast === 'function') showToast('Gastos Reparados actualizados desde Caja y Bancos / Caja Chica (' + nCambios + ' cambio(s)).');
             return;
         }
         await importarFacturasProvisionadas([archivo], true);

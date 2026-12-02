@@ -16,6 +16,7 @@
     <script src="mypecar-sync.js"></script>
     <script src="mypecar-login.js"></script>
 <script src="mypecar-mobile.js"></script>
+<script src="mypecar-cajachica.js"></script>
 <script src="mypecar-asistente.js"></script>
 <script src="mypecar-demo.js"></script>
 <script src="mypecar-novedades.js"></script>
@@ -128,6 +129,9 @@
                 </button>
                 <button id="btn-tab-seguridad" onclick="switchTab('seguridad')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
                     <i class="fa-solid fa-shield-halved"></i> Seguridad
+                </button>
+                <button id="btn-tab-cajachica" onclick="switchTab('cajachica')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-sack-dollar"></i> Caja Chica
                 </button>
                 <button id="btn-tab-alertas" onclick="switchTab('alertas')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
                     <i class="fa-solid fa-bell"></i> Alertas
@@ -746,6 +750,9 @@
         </section>
 
         <!-- ================= PESTAÑA: ALERTAS ================= -->
+        <!-- ================= PESTAÑA: CAJA CHICA / FONDO FIJO (2026-12-02) — la lógica vive en mypecar-cajachica.js ================= -->
+        <section id="tab-cajachica" class="tab-content hidden space-y-6"></section>
+
         <section id="tab-alertas" class="tab-content hidden space-y-6">
             <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
                 <i class="fa-solid fa-circle-info text-amber-500 mt-0.5"></i>
@@ -1946,6 +1953,7 @@
             else if (tabId === 'conciliacion') { renderConciliacion(); }
             else if (tabId === 'seguridad') { renderSeguridad(); }
             else if (tabId === 'alertas') { renderAlertas(); }
+            else if (tabId === 'cajachica') { if (window.CajaChica) window.CajaChica.render(); }
         }
 
         // ==================================================================
@@ -3493,6 +3501,7 @@
         async function deleteMovimiento(id) {
             const mov = movimientos.find(m => m.id === id);
             if (!mov) return;
+            if (mov.origenCarga === 'cajachica') { showToast('Este movimiento viene de Caja Chica. Anula el reembolso desde la pestaña Caja Chica.', 'error'); return; }
             if (mov.origenCarga === 'ventas') { showToast('Este ingreso viene de un cobro registrado en Ventas. Para anularlo, hazlo desde 01 Registro de Ventas → Cobros del periodo.', 'error'); return; }
             if (!confirm('¿Eliminar este movimiento? Se moverá a la Papelera y podrás recuperarlo desde ahí (pestaña "Seguridad").')) return;
             if (movimientoEnEdicionId === id) cancelarEdicionMovimiento();
@@ -3518,6 +3527,7 @@
         function editarMovimiento(id) {
             const mov = movimientos.find(m => m.id === id);
             if (!mov) return;
+            if (mov.origenCarga === 'cajachica') { showToast('Este movimiento viene de Caja Chica. Corrígelo desde la pestaña Caja Chica (anula el reembolso y vuelve a registrarlo).', 'error'); return; }
             if (mov.origenCarga === 'ventas') { showToast('Este ingreso viene de un cobro registrado en Ventas. Corrígelo desde 01 Registro de Ventas (anula el cobro y regístralo de nuevo).', 'error'); return; }
             movimientoEnEdicionId = id;
 
@@ -3753,7 +3763,7 @@
         }
 
         async function exportarRespaldoJSON() {
-            periodsData[config.periodoActivo] = { movimientos: movimientos };
+            periodsData[config.periodoActivo] = { ...(periodsData[config.periodoActivo] || {}), movimientos: movimientos }; // (2026-12-02) conserva cajaChica
             const payload = {
                 tipo: 'respaldo_caja_bancos',
                 generadoEl: new Date().toISOString(),
@@ -4191,6 +4201,7 @@
         function esGastoReparadoPuro(m) {
             const L = (m && m.lineas) || [];
             if (L.length < 2 || m.tipo !== 'Egreso') return false;
+            if (m && m.origenCarga === 'cajachica') return false; // (2026-12-02) sus gastos reparados llegan al 04 desde la liquidación, no por esta vía
             const d = L.filter(l => (l.debe || 0) > 0), h = L.filter(l => (l.haber || 0) > 0);
             if (!d.length || !h.length) return false;
             if (!d.every(l => String(l.cuenta) === '65999')) return false;
@@ -4218,10 +4229,18 @@
             movimientos.forEach(m => {
                 if (gastoReparadoVaAlDiario(m)) return; // va por Gastos Reparados del 04 (no se cuenta dos veces)
                 if (m.origenCarga === 'ventas') return; // cobro de Ventas: ya va en el asiento resumen de 01 (no se cuenta dos veces)
+                // (2026-12-02) Reembolso de Caja Chica: la parte sin comprobante (65999) viaja por Gastos Reparados del 04,
+                // con su propio asiento (65999 contra la cuenta de pago). Aquí se excluye esa parte para no contarla dos veces.
+                const repCC = (m.origenCarga === 'cajachica' && m.cajaChica && m.cajaChica.reparado > 0) ? m.cajaChica : null;
+                let restoRep = repCC ? repCC.reparado : 0;
                 m.lineas.forEach(l => {
+                    if (repCC && l.cuenta === '65999') return;
+                    let haber = l.haber;
+                    if (repCC && l.haber > 0 && l.cuenta === repCC.cuentaPago && restoRep > 0) { const q = Math.min(restoRep, haber); haber -= q; restoRep -= q; }
+                    if (repCC && !(l.debe > 0) && !(haber > 0)) return;
                     ensure(l.cuenta);
                     resumen[l.cuenta].debe += l.debe;
-                    resumen[l.cuenta].haber += l.haber;
+                    resumen[l.cuenta].haber += haber;
                 });
             });
 
