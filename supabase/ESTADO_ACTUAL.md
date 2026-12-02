@@ -150,3 +150,8 @@ En `mypecar-mobile.js` (ahora también para el Libro Diario):
 - Líneas del asiento (cuenta, centro de costo, Debe, Haber) en tarjetas de 3 columnas con etiquetas.
 - Control de cierre en 2 columnas; exportar/imprimir plegados en «Herramientas»; textos largos de ayuda ocultos en celular.
 Probado en copia local (390 px y 1280 px). Pendiente: probar en teléfono real.
+
+## 2026-12-02 · Versión celular, Personal (05) y Gastos Reparados (04); ejemplo de trabajadores
+- Celular (solo pantallas ≤ 640 px y celular de lado): Personal con barra inferior (Panel · Ficha · Planilla · Más), todas sus listas como tarjetas con etiquetas (Planilla Mensual por trabajador con sus campos editables, CTS, Gratificación, Vacaciones, Renta 5ta, Contratos, Locadores, Recibos); Gastos Reparados (04) como tarjetas y con el aviso largo resumido.
+- Datos de ejemplo: los 2 trabajadores ingresan el primer día del primer mes de los 3 que cubre el ejemplo (antes ingresaban 8 meses atrás y la pestaña 5ta Categoría avisaba «sin planilla» por meses que el ejemplo no tiene). Comprobado con la prueba de coherencia entre módulos: 18/18 en OK (planilla neta 2,212.41; cargas 559.46; etc.).
+Computadora sin cambios (comprobado en copia local). Pendiente: probar en teléfono real.
