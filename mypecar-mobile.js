@@ -1,5 +1,5 @@
 /**
- * mypecar-mobile.js  (version 2026-11-13)
+ * mypecar-mobile.js  (version 2026-12-02)
  * ---------------------------------------------------------------------------
  * Capa movil COMPARTIDA para las apps de MYPECAR PLUS.
  *
@@ -12,6 +12,9 @@
  *    botones/listas con altura comoda para el dedo.
  *  - Tablas: se deslizan de lado dentro de su tarjeta, con una sombra que
  *    avisa que hay mas columnas.
+ *  - (2026-12-02) En Ventas, Compras y Caja y Bancos: las listas se ven como TARJETAS (sin deslizar de lado),
+ *    los números del Panel en 2 columnas, "Registrar" como 2.ª pestaña, herramientas (exportar/conciliar)
+ *    plegadas, y los avisos (prueba gratuita, datos de ejemplo) en una franja delgada que no tapa nada.
  *
  * Como instalarlo: copiar este archivo junto a mypecar-sync.js y
  * mypecar-login.js (mismo nombre exacto) y agregar UNA linea en cada app,
@@ -90,6 +93,60 @@
 
     /* 5. Aviso flotante de la nube: que no tape los botones de abajo */
     '  #mypecar-badge, .mypecar-badge { max-width: 70vw; }',
+    /* 6. (2026-12-02) Avisos en una franja delgada, dentro del flujo (antes quedaban fijos y tapaban títulos y filas) */
+    '  .mps-aviso-lic { position: static !important; transform: none !important; width: auto !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; border-width: 0 0 1px 0 !important; padding: 6px 12px !important; font-size: 12px !important; line-height: 1.3 !important; box-shadow: none !important; display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 8px !important; }',
+    '  .mps-aviso-lic .mps-acc { display: inline-block; background: #047857; color: #fff !important; border-radius: 8px; padding: 6px 10px; font-weight: 700; text-decoration: none !important; margin-left: 6px; }',
+    '  #mpdemo-aviso { position: static !important; padding: 6px 12px !important; flex-wrap: nowrap !important; gap: 8px !important; justify-content: space-between !important; text-align: left !important; }',
+    '  #mpdemo-aviso > span { font-size: 0 !important; flex: 1 1 auto; min-width: 0; }',
+    "  #mpdemo-aviso > span::before { content: '🎓 Datos de ejemplo'; font: 700 12px/1.3 system-ui, sans-serif; }",
+    '  #mpdemo-aviso > button { flex: none; font-size: 0 !important; padding: 7px 12px !important; min-height: 36px; }',
+    "  #mpdemo-aviso > button::before { content: 'Quitar ejemplos'; font: 700 12px system-ui, sans-serif; }",
+    /* zona segura: los botones flotantes (Asistente, gráfico) ya no tapan el pie de página */
+    '  body { padding-bottom: 80px !important; }',
+    '  footer { font-size: 11px !important; }',
+    /* casillas y botones de verificación con tamaño táctil */
+    '  input[type=checkbox]:not(table *), input[type=radio]:not(table *) { width: 22px; height: 22px; flex: none; }',
+    /* Panel: cifras en 2 columnas compactas */
+    '  .mpm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }',
+    '  .mpm-kpis > * { padding: 10px 12px !important; min-width: 0; }',
+    '  .mpm-kpis > :last-child:nth-child(odd) { grid-column: 1 / -1; }',
+    '  .mpm-kpis [class*="text-2xl"], .mpm-kpis [class*="text-3xl"], .mpm-kpis [class*="text-xl"] { font-size: 1.15rem !important; line-height: 1.3 !important; word-break: break-word; }',
+    '  .mpm-kpis [class*="text-xs"], .mpm-kpis [class*="text-[10px]"] { font-size: 10px !important; }',
+    /* Ventas, Compras y Caja: acción principal a mano y atajos compactos */
+    '  .mpm-aud #btn-tab-dashboard { order: -3; }',
+    '  .mpm-aud #btn-tab-shortcuts { order: -2; box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); font-weight: 800 !important; }',
+    '  .mpm-aud #tab-shortcuts .grid.grid-cols-1.gap-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }',
+    '  .mpm-aud #tab-shortcuts .grid.grid-cols-1.gap-2 > div { grid-column: 1 / -1; }',
+    '  .mpm-aud #tab-shortcuts .grid.grid-cols-1.gap-2 > button { min-height: 48px; }',
+    '  .mpm-ocultar-m { display: none !important; }',
+    /* Herramientas (exportar, imprimir, conciliar): plegadas */
+    '  .mpm-herr-toggle { display: flex !important; width: 100%; align-items: center; justify-content: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; font-weight: 700; font-size: 13px; border-radius: 10px; padding: 10px; min-height: 44px; }',
+    '  .mpm-aud #tab-registro:not(.mpm-herr-on) .mpm-herr { display: none !important; }',
+    /* Listas como tarjetas: nombre y monto arriba, detalles debajo, acciones al final */
+    '  table.mpm-cards, table.mpm-cards tbody, table.mpm-cards tfoot, table.mpm-cards tr, table.mpm-cards td, table.mpm-cards th { display: block !important; width: 100% !important; min-width: 0 !important; box-sizing: border-box; }',
+    '  table.mpm-cards { border: 0 !important; background: transparent !important; }',
+    '  table.mpm-cards thead { display: none !important; }',
+    '  table.mpm-cards td { border: 0 !important; padding: 0 !important; text-align: left !important; font-size: 12px; color: #475569; background: transparent !important; }',
+    '  table.mpm-cards tbody tr.mpm-card { display: flex !important; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; border: 1px solid #e2e8f0 !important; border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: #fff !important; }',
+    '  table.mpm-cards td[data-r=prim] { order: 1; flex: 1 1 calc(100% - 118px); width: auto !important; font-weight: 700; font-size: 14px; color: #0f172a; font-family: inherit; line-height: 1.3; }',
+    '  table.mpm-cards td[data-r=monto] { order: 2; flex: 0 0 auto; width: auto !important; text-align: right !important; font-weight: 800; font-size: 15px; color: #1e1b4b; white-space: nowrap; }',
+    '  table.mpm-cards td[data-r=sec] { order: 3; flex: 0 0 auto; width: auto !important; }',
+    '  table.mpm-cards td[data-r=concepto] { order: 4; flex: 1 1 100%; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }',
+    '  table.mpm-cards td[data-r=linea] { order: 5; flex: 0 0 auto; width: auto !important; font-size: 12px; }',
+    "  table.mpm-cards td[data-r=linea]::before { content: attr(data-l) ' '; color: #64748b; }",
+    '  table.mpm-cards td:empty, table.mpm-cards td[data-r=oculto] { display: none !important; }',
+    '  table.mpm-cards td[data-r=acc] { order: 6; flex: 1 1 100%; display: flex !important; justify-content: flex-end; gap: 12px; border-top: 1px dashed #e2e8f0 !important; padding-top: 6px !important; margin-top: 4px; }',
+    '  table.mpm-cards td[data-r=acc] button, table.mpm-cards td[data-r=acc] a { min-width: 44px !important; min-height: 44px !important; display: inline-flex; align-items: center; justify-content: center; }',
+    '  table.mpm-cards tbody tr.mpm-cont { display: flex !important; flex-wrap: wrap; gap: 3px 10px; background: #f8fafc !important; border: 1px solid #e2e8f0 !important; border-top: 0 !important; border-radius: 0 0 12px 12px; padding: 6px 12px; margin: 0 0 8px; }',
+    '  table.mpm-cards tbody tr.mpm-card:has(+ tr.mpm-cont) { margin-bottom: 0; border-radius: 12px 12px 0 0; }',
+    '  table.mpm-cards tbody tr.mpm-cont:has(+ tr.mpm-cont) { margin-bottom: 0; border-radius: 0; }',
+    '  table.mpm-cards tfoot tr { display: flex !important; flex-wrap: wrap; gap: 4px 14px; padding: 10px 12px; background: #eef2ff !important; border-radius: 12px; margin: 8px 0; }',
+    "  table.mpm-cards tfoot td[data-l]::before { content: attr(data-l) ': '; font-size: 10px; color: #64748b; font-weight: 600; }",
+    '  table.mpm-cards tfoot td, table.mpm-cards tfoot th { width: auto !important; font-weight: 800; color: #1e1b4b; font-size: 13px; padding: 0 !important; }',
+    '  .mpm-scroll:has(> table.mpm-cards) { overflow-x: visible !important; box-shadow: none !important; }',
+    /* encabezado un poco más bajo */
+    '  header .mps-derecha > * { min-height: 40px !important; padding: 3px 10px !important; }',
+    '  header .mps-derecha > select { min-height: 40px !important; }',
     '}'
   ].join('\n');
 
@@ -184,6 +241,124 @@
     }
   }
 
+
+  // ---------------------------------------------------------------------
+  // (2026-12-02) Ventas, Compras y Caja y Bancos: listas en tarjetas, cifras en 2 columnas, herramientas plegadas
+  // Todo lo visual está dentro de @media (max-width: 640px); aquí solo se ponen marcas (clases/atributos) que en
+  // computadora no cambian nada.
+  // ---------------------------------------------------------------------
+  var AUD = /Ventas|Compras|Caja y Bancos/i.test(document.title || '');
+  if (AUD) document.documentElement.classList.add('mpm-aud');
+
+  var LISTAS = [
+    /^correlativo\|fecha\|comprobante\|/,
+    /^(doc\.|ruc)\|(cliente|proveedor)\|n° comprobantes\|monto total/,
+    /^cuo\|f\. emisión\|comprobante\|/,
+    /^fecha de cobro\|comprobante cobrado\|/,
+    /^ruc\|razón social\|nombre comercial\|/,
+    /^fecha\|tipo\|concepto\|cuenta\|monto/,
+    /^n°\|fecha\|tipo\|categoría\|concepto\|cuenta\|cc\|debe\|haber/
+  ];
+  function rolDeColumna(th, conPersona) {
+    var t = (th || '').trim().toLowerCase();
+    if (!t || /^acciones/.test(t)) return 'acc';
+    if (/^(cliente|proveedor|razón social)$/.test(t)) return 'prim';
+    if (/^(total|monto|monto total)$/.test(t)) return 'monto';
+    if (t === 'concepto') return conPersona ? 'concepto' : 'prim';
+    if (/^(debe|haber)$/.test(t)) return 'linea';
+    if (/^(cuo|correlativo|pv|n°|cc|base|igv|no gravado|cuenta|referencia|pagó|nombre comercial|categoría|cuenta default|último periodo|estado sunat)/.test(t)) return t === 'categoría' && !conPersona ? 'sec' : 'oculto';
+    return 'sec';
+  }
+  function marcarListasEnTarjetas() {
+    if (!AUD) return;
+    var ts = document.querySelectorAll('table');
+    for (var i = 0; i < ts.length; i++) {
+      var t = ts[i], fila = t.querySelector('thead tr:last-child');
+      if (!fila) continue;
+      var ths = fila.children, nombres = [];
+      for (var k = 0; k < ths.length; k++) nombres.push((ths[k].textContent || '').trim().toLowerCase());
+      var sig = nombres.join('|'), ok = false;
+      for (var q = 0; q < LISTAS.length; q++) if (LISTAS[q].test(sig)) { ok = true; break; }
+      if (!ok) continue;
+      t.classList.add('mpm-cards');
+      var conPersona = /(cliente|proveedor|razón social)/.test(sig), esLibro = /debe\|haber/.test(sig);
+      var roles = [];
+      for (var c = 0; c < nombres.length; c++) roles.push(rolDeColumna(nombres[c], conPersona));
+      if (esLibro) { // Caja: Cuenta / CC / Debe / Haber van como "líneas" del movimiento
+        for (var c2 = 0; c2 < nombres.length; c2++) { if (nombres[c2] === 'cuenta' || nombres[c2] === 'cc') roles[c2] = 'linea'; if (nombres[c2] === 'n°') roles[c2] = 'oculto'; }
+      }
+      var filas = t.querySelectorAll('tbody > tr');
+      for (var r = 0; r < filas.length; r++) {
+        var tr = filas[r], tds = tr.children;
+        if (tds.length !== nombres.length) continue; // fila de "sin datos", etc.
+        var cont = esLibro && !(tds[0].textContent || '').trim();
+        tr.classList.toggle('mpm-cont', cont); tr.classList.toggle('mpm-card', !cont);
+        for (var d = 0; d < tds.length; d++) {
+          var rol = roles[d];
+          if (cont && /^(sec|prim|concepto|acc|monto)$/.test(rol)) rol = 'oculto';
+          tds[d].setAttribute('data-r', rol);
+          if (rol === 'linea') tds[d].setAttribute('data-l', ((ths[d].textContent || '').trim().replace(/^cc$/i, 'CC')).replace(/^cuenta$/i, 'Cuenta'));
+        }
+      }
+      var pies = t.querySelectorAll('tfoot td, tfoot th'), col = 0;
+      for (var f = 0; f < pies.length; f++) {
+        var span = parseInt(pies[f].getAttribute('colspan') || '1', 10) || 1;
+        var txt = (pies[f].textContent || '').trim();
+        if (txt && span === 1 && nombres[col] && !/acciones|^$/.test(nombres[col])) pies[f].setAttribute('data-l', (ths[col].textContent || '').trim().replace(/\(.*\)/, '').trim());
+        col += span;
+      }
+    }
+  }
+  function marcarCifras() {
+    if (!AUD) return;
+    var gs = document.querySelectorAll('#tab-dashboard .grid');
+    for (var i = 0; i < gs.length; i++) {
+      var g = gs[i];
+      if (g.classList.contains('mpm-kpis')) continue;
+      if (g.querySelector('canvas, table')) continue;
+      if (g.querySelector('[class*="text-2xl"], [class*="text-xl"], [class*="text-3xl"]')) g.classList.add('mpm-kpis');
+    }
+  }
+  function ocultarTutorialAtajos() {
+    if (!AUD) return;
+    var ds = document.querySelectorAll('#tab-shortcuts div');
+    for (var i = 0; i < ds.length; i++) {
+      var d = ds[i];
+      if (d.classList.contains('mpm-ocultar-m')) continue;
+      var h = d.firstElementChild;
+      if (h && h.tagName === 'P' && /¿Cómo creo un atajo nuevo\?/.test(h.textContent || '') && /rounded-xl/.test(d.className)) d.classList.add('mpm-ocultar-m');
+    }
+  }
+  function plegarHerramientas() {
+    if (!AUD) return;
+    var reg = document.getElementById('tab-registro');
+    if (!reg || reg.querySelector('.mpm-herr-toggle')) return;
+    var b = reg.querySelector('button[onclick*="exportToExcel"], button[onclick*="exportToCSV"]');
+    if (!b) return;
+    var fila = b.parentElement, elems = [fila];
+    var sire = document.getElementById('sire-panel'); if (sire && reg.contains(sire)) elems.push(sire);
+    var hs = reg.querySelectorAll('h4');
+    for (var i = 0; i < hs.length; i++) if (/Conciliar con la Propuesta/i.test(hs[i].textContent || '')) { var c = hs[i].closest('div.rounded-2xl'); if (c && elems.indexOf(c) < 0) elems.push(c); }
+    for (var j = 0; j < elems.length; j++) elems[j].classList.add('mpm-herr');
+    var t = document.createElement('button'); t.type = 'button'; t.className = 'mpm-herr-toggle no-print'; t.style.display = 'none';
+    var txtCerrado = '🛠 Herramientas: exportar, imprimir, conciliar ▾', txtAbierto = '🛠 Ocultar herramientas ▴';
+    t.textContent = txtCerrado; t.setAttribute('aria-expanded', 'false');
+    t.addEventListener('click', function () {
+      var on = !reg.classList.contains('mpm-herr-on');
+      reg.classList.toggle('mpm-herr-on', on); t.setAttribute('aria-expanded', on ? 'true' : 'false'); t.textContent = on ? txtAbierto : txtCerrado;
+    });
+    fila.parentNode.insertBefore(t, fila);
+  }
+  // Avisos arriba y en orden: primero prueba gratuita / licencia, luego datos de ejemplo (sin tapar títulos ni filas)
+  function ordenarAvisos() {
+    if (!window.matchMedia(MQ).matches) return;
+    var lic = document.getElementById('mps-aviso-lic'), demo = document.getElementById('mpdemo-aviso'), b = document.body;
+    if (lic) {
+      var tope = demo && b.firstChild === demo ? demo : b.firstChild;
+      if (lic !== tope) b.insertBefore(lic, tope);
+    }
+  }
+
   function centrarActiva() {
     if (!window.matchMedia(MQ).matches) return;
     var bar = document.querySelector('.mpm-tabs');
@@ -208,13 +383,14 @@
     marcarTablas();
     marcarRecuadros();
     nombrarControles();
+    marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos();
 
     // Las tablas se dibujan con JavaScript: re-marcar cuando cambia el contenido.
     if (window.MutationObserver) {
       var pend = false;
       new MutationObserver(function () {
         if (pend) return; pend = true;
-        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); }, 200);
+        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); }, 120);
       }).observe(document.body, { childList: true, subtree: true });
     }
 
