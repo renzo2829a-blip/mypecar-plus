@@ -10131,7 +10131,7 @@ window.addEventListener('load', () => setTimeout(cargarBandejaGuardada, 1500));
    las facturas provisionadas; el mismo contenido que "Datos_Reportes_Compras.json"). */
 (function () {
     const FUENTES = [{ app: 'compras', tipo: 'reportes', nombre: 'compras' }, { app: 'caja', tipo: 'reportes', nombre: 'cajabancos' }]
-        .concat(['ventas', 'compras', 'caja', 'personal', 'activos'].map(a => ({ app: a, tipo: 'asientos', nombre: 'asientos_' + a })));
+        .concat(['ventas', 'compras', 'caja', 'personal', 'activos', 'produccion'].map(a => ({ app: a, tipo: 'asientos', nombre: 'asientos_' + a })));
     async function alRecibir(app, tipo, archivo) {
         if (tipo === 'asientos') { let p = null; try { p = JSON.parse(await archivo.text()); } catch (e) { return; } await recibirBandejaAsientos(app, p); return; }
         if (app === 'caja') {

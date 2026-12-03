@@ -1553,6 +1553,10 @@
             }
         }
 
+        // (2026-12-02) Con la app 10, un movimiento puede venir de Ventas, Compras o Producción.
+        function etiquetaOrigen(o) { return o === 'venta' ? 'Ventas' : (o === 'compra' ? 'Compras' : (o === 'produccion' ? 'Producción' : 'Ajustes')); }
+        function iconoOrigen(o) { return o === 'venta' ? 'fa-cart-shopping text-emerald-500' : (o === 'compra' ? 'fa-truck-ramp-box text-blue-500' : 'fa-industry text-cyan-600'); }
+
         async function handleImportFile(event, origenEsperado) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1601,7 +1605,7 @@
                     empresa: payload.empresa ? payload.empresa.nombreComercial : ''
                 });
 
-                if (!event._auto) registrarBitacora('importacion', `Importados ${(payload.movimientos || []).length} movimientos de ${origenEsperado === 'venta' ? 'Ventas' : 'Compras'}`);
+                if (!event._auto) registrarBitacora('importacion', `Importados ${(payload.movimientos || []).length} movimientos de ${etiquetaOrigen(origenEsperado)}`);
                 const gruposAsignados = inferirGruposContables();
                 if (gruposAsignados > 0) registrarBitacora('catalogo', `Grupo contable deducido de las compras para ${gruposAsignados} producto(s)`);
                 await persistAll();
@@ -1609,7 +1613,7 @@
                 renderImportar();
                 renderDashboard();
                 actualizarBadgeAlertas();
-                if (!event._auto) showToast(`Se importaron ${(payload.movimientos || []).length} movimientos de ${origenEsperado === 'venta' ? 'Ventas' : 'Compras'}.`);
+                if (!event._auto) showToast(`Se importaron ${(payload.movimientos || []).length} movimientos de ${etiquetaOrigen(origenEsperado)}.`);
             } catch (e) {
                 showToast('No se pudo leer el archivo. Verifica que sea un JSON válido exportado desde Ventas o Compras.', 'error');
             } finally {
@@ -1635,7 +1639,7 @@
             historialImportaciones.slice().sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach(h => {
                 const div = document.createElement('div');
                 div.className = 'flex justify-between items-center border-b border-slate-100 py-1.5';
-                div.innerHTML = `<span><i class="fa-solid ${h.origen === 'venta' ? 'fa-cart-shopping text-emerald-500' : 'fa-truck-ramp-box text-blue-500'}"></i> ${h.origen === 'venta' ? 'Ventas' : 'Compras'} — ${h.cantidadMovimientos} movimiento(s)</span><span class="text-slate-400">${new Date(h.fecha).toLocaleString('es-PE')}</span>`;
+                div.innerHTML = `<span><i class="fa-solid ${iconoOrigen(h.origen)}"></i> ${etiquetaOrigen(h.origen)} — ${h.cantidadMovimientos} movimiento(s)</span><span class="text-slate-400">${new Date(h.fecha).toLocaleString('es-PE')}</span>`;
                 cont.appendChild(div);
             });
         }
@@ -2649,7 +2653,7 @@
 window.mypecarConstruirSnapshots = function () {
     try {
         if (typeof calcularStockActual !== 'function' || typeof config === 'undefined') return {};
-        const items = calcularStockActual(config.metodoValorizacion || 'PROMEDIO').map(g => ({ productoCodigo: g.productoCodigo, puntoVenta: g.puntoVenta, cantidad: g.cantidad }));
+        const items = calcularStockActual(config.metodoValorizacion || 'PROMEDIO').map(g => ({ productoCodigo: g.productoCodigo, puntoVenta: g.puntoVenta, cantidad: g.cantidad, costoProm: g.costoProm }));
         // (2026-11-25) Resumen para el Asistente: valor del inventario y productos bajo su stock mínimo.
         let resumen = null;
         try {
@@ -2659,7 +2663,7 @@ window.mypecarConstruirSnapshots = function () {
             const bajos = (config.productos || []).filter(p => p.controlaStock !== false && (p.stockMinimo || 0) > 0 && (porProd[p.codigo] || 0) < p.stockMinimo).slice(0, 15).map(p => ({ nombre: p.nombre, unidad: p.unidad || '', stock: Math.round((porProd[p.codigo] || 0) * 100) / 100, minimo: p.stockMinimo }));
             resumen = { tipo: 'inventario_resumen', generadoEl: new Date().toISOString(), metodo: config.metodoValorizacion || 'PROMEDIO', productos: (config.productos || []).length, valorTotal: Math.round(valorTotal * 100) / 100, bajoMinimo: bajos };
         } catch (e) { console.warn('Enlace: no se pudo armar el resumen de Inventario:', e); }
-        return Object.assign({ stock: { tipo: 'stock_actual', origen: 'inventario', generadoEl: new Date().toISOString(), items } }, resumen ? { resumen } : {});
+        return Object.assign({ stock: { tipo: 'stock_actual', origen: 'inventario', generadoEl: new Date().toISOString(), items, productos: (config.productos || []) } }, resumen ? { resumen } : {});
     } catch (e) { console.warn('Enlace: no se pudo armar la foto de stock:', e); return {}; }
 };
 </script>
@@ -2668,11 +2672,12 @@ window.mypecarConstruirSnapshots = function () {
 /* Enlace automático (2026-11-20): los movimientos de Ventas y Compras llegan solos desde la nube
    (el mismo contenido que los archivos "Movimientos_Inventario_*.json"; reemplazan los anteriores del mismo origen, no se duplican). */
 (function () {
-    const FUENTES = [{ app: 'ventas', tipo: 'inventario', nombre: 'movimientos_ventas' }, { app: 'compras', tipo: 'inventario', nombre: 'movimientos_compras' }];
+    const FUENTES = [{ app: 'ventas', tipo: 'inventario', nombre: 'movimientos_ventas' }, { app: 'compras', tipo: 'inventario', nombre: 'movimientos_compras' }, { app: 'produccion', tipo: 'inventario', nombre: 'movimientos_produccion' }];
     async function alRecibir(app, tipo, archivo) {
-        await handleImportFile({ target: { files: [archivo], value: '' }, _auto: true }, app === 'ventas' ? 'venta' : 'compra');
+        const origen = app === 'ventas' ? 'venta' : (app === 'compras' ? 'compra' : 'produccion');
+        await handleImportFile({ target: { files: [archivo], value: '' }, _auto: true }, origen);
     }
-    function alTerminar() { if (typeof showToast === 'function') showToast('Movimientos de inventario actualizados desde Ventas/Compras.'); }
+    function alTerminar() { if (typeof showToast === 'function') showToast('Movimientos de inventario actualizados desde Ventas, Compras y Producción.'); }
     function iniciar() {
         if (!window.MypecarSync || !window.MypecarSync.enlace) return setTimeout(iniciar, 1500);
         window.MypecarSync.enlace.automatico(FUENTES, alRecibir, alTerminar);

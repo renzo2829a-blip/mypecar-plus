@@ -648,6 +648,9 @@ const MypecarPEVista = (function () {
                 <button id="btn-tab-existencias" onclick="switchTab('existencias')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all whitespace-nowrap">
                     <i class="fa-solid fa-warehouse"></i> Existencias
                 </button>
+                <button id="btn-tab-produccion" onclick="switchTab('produccion')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all whitespace-nowrap">
+                    <i class="fa-solid fa-industry"></i> Producción
+                </button>
                 <button id="btn-tab-notaseeff" onclick="switchTab('notaseeff')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all whitespace-nowrap">
                     <i class="fa-solid fa-note-sticky"></i> Notas a los EEFF
                 </button>
@@ -1406,6 +1409,75 @@ const MypecarPEVista = (function () {
         </section>
 
         <!-- ================= PESTAÑA: NOTAS A LOS ESTADOS FINANCIEROS ================= -->
+        <!-- ================= PESTAÑA: PRODUCCIÓN (desde 10 Producción) ================= -->
+        <section id="tab-produccion" class="tab-content hidden space-y-6">
+            <div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-4 flex items-start gap-3 max-w-5xl mx-auto">
+                <i class="fa-solid fa-circle-info text-cyan-600 mt-0.5"></i>
+                <p class="text-xs text-cyan-900">Costo de producción del mes según <b>10 Producción</b>. Los datos llegan solos desde ese módulo; si no ves nada, ábrelo al menos una vez con esta empresa.</p>
+            </div>
+
+            <div id="produccion-sin-datos" class="max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-200 text-center text-slate-400 text-sm">
+                Todavía no se han recibido datos de 10 Producción.
+            </div>
+
+            <div id="produccion-contenido" class="hidden space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 max-w-5xl mx-auto">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <p class="text-xs text-slate-500 font-semibold uppercase">Costo de producción</p>
+                        <p class="text-xl font-black text-emerald-600 mt-1" id="prod-kpi-costo">S/ 0.00</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <p class="text-xs text-slate-500 font-semibold uppercase">Unidades producidas</p>
+                        <p class="text-xl font-black text-slate-800 mt-1" id="prod-kpi-unidades">0</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <p class="text-xs text-slate-500 font-semibold uppercase">Producción en proceso</p>
+                        <p class="text-xl font-black text-amber-600 mt-1" id="prod-kpi-pep">S/ 0.00</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <p class="text-xs text-slate-500 font-semibold uppercase">Merma anormal</p>
+                        <p class="text-xl font-black text-rose-600 mt-1" id="prod-kpi-merma">S/ 0.00</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden max-w-5xl mx-auto">
+                    <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+                        <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-layer-group text-cyan-600"></i> Composición del costo — <span id="prod-periodo"></span></h4>
+                        <button onclick="window.print()" class="no-print bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fa-solid fa-print"></i> Imprimir</button>
+                    </div>
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 font-semibold"><tr><th class="p-2">Concepto</th><th class="p-2 text-right">Importe S/</th><th class="p-2 text-right">%</th></tr></thead>
+                        <tbody id="prod-composicion" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden max-w-5xl mx-auto">
+                    <div class="p-4 border-b border-slate-100"><h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-box text-cyan-600"></i> Costo unitario por producto</h4></div>
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 font-semibold"><tr><th class="p-2">Producto</th><th class="p-2 text-right">Unidades</th><th class="p-2 text-right">Costo total S/</th><th class="p-2 text-right">Costo unitario S/</th></tr></thead>
+                        <tbody id="prod-por-producto" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden max-w-5xl mx-auto">
+                    <div class="p-4 border-b border-slate-100"><h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-file-lines text-cyan-600"></i> Hoja de costos por orden</h4></div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 font-semibold"><tr>
+                                <th class="p-2">Orden</th><th class="p-2">Producto</th><th class="p-2">Estado</th>
+                                <th class="p-2 text-right">Mat. prima</th><th class="p-2 text-right">Mano de obra</th>
+                                <th class="p-2 text-right">Indirectos</th><th class="p-2 text-right">Total</th>
+                                <th class="p-2 text-right">Unidades</th><th class="p-2 text-right">Costo unit.</th>
+                            </tr></thead>
+                            <tbody id="prod-ordenes" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="prod-aviso-cif" class="hidden max-w-5xl mx-auto bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900"></div>
+            </div>
+        </section>
+
         <section id="tab-notaseeff" class="tab-content hidden space-y-6">
             <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
                 <select id="notas-periodo" onchange="renderNotasEEFFReportes()" class="bg-slate-50 border border-slate-200 text-xs rounded-lg p-2"></select>
@@ -3262,6 +3334,7 @@ const MypecarPEVista = (function () {
         let diarioImport = null;   // { config, periodsData: {YYYY-MM:{asientos:[]}}, customAccounts, existenciasPorPeriodo }
         let cajaImport = null;     // (2026-10-24) desde 03 Caja y Bancos: { periodsData, prestamos: [...], pagosFacturas: [...] }
         let inventarioImport = null; // { fechaCorte, metodoValorizacion, valorTotal, productos: [...] } — desde 09 Inventario
+        let produccionImport = null; // { resumen, porProducto, ordenes } — desde 10 Producción
         let appConfig = { djAnual: {}, usuarioActivo: '' }; // config propia de este archivo (no depende de lo importado). djAnual: { '2026': { uit, adiciones:[{descripcion,monto}], deducciones:[...] } }
 
         function showToast(message, type = 'success') {
@@ -5707,6 +5780,7 @@ ${RGD_CSS}
             else if (tabId === 'resultados') renderEstadoResultados();
             else if (tabId === 'situacion') renderSituacionFinanciera();
             else if (tabId === 'existencias') renderExistencias();
+            else if (tabId === 'produccion') renderProduccionTab();
             else if (tabId === 'notaseeff') renderNotasEEFFReportes();
             else if (tabId === 'patrimonio') renderEstadoCambiosPatrimonioReportes();
             else if (tabId === 'informe') renderInformeGerencial();
@@ -5725,6 +5799,60 @@ ${RGD_CSS}
             else if (tabId === 'djmensual') { renderDJMensual(); }
             else if (tabId === 'djanual') { renderDJAnual(); }
             else if (tabId === 'seguridad') { renderSeguridad(); }
+        }
+
+        // ==================================================================
+        // PESTAÑA PRODUCCIÓN (datos recibidos de 10 Producción)
+        // ==================================================================
+        function renderProduccionTab() {
+            const sin = document.getElementById('produccion-sin-datos');
+            const cont = document.getElementById('produccion-contenido');
+            if (!produccionImport || !produccionImport.resumen) {
+                sin.classList.remove('hidden'); cont.classList.add('hidden'); return;
+            }
+            sin.classList.add('hidden'); cont.classList.remove('hidden');
+            const r = produccionImport.resumen;
+            const n = v => (Math.round(((+v || 0) + Number.EPSILON) * 100) / 100).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            document.getElementById('prod-kpi-costo').textContent = 'S/ ' + n(r.costoTotal);
+            document.getElementById('prod-kpi-unidades').textContent = (+r.unidades || 0).toLocaleString('es-PE');
+            document.getElementById('prod-kpi-pep').textContent = 'S/ ' + n(r.produccionEnProceso);
+            document.getElementById('prod-kpi-merma').textContent = 'S/ ' + n(r.mermaAnormal);
+            document.getElementById('prod-periodo').textContent = produccionImport.periodoActivo || '';
+
+            const total = +r.costoTotal || 0;
+            const filas = [['Materia prima e insumos', r.materiaPrima], ['Mano de obra directa', r.manoObra], ['Gastos indirectos', r.indirectos]];
+            document.getElementById('prod-composicion').innerHTML = filas.map(([t, v]) =>
+                `<tr><td class="p-2">${t}</td><td class="p-2 text-right font-semibold">${n(v)}</td><td class="p-2 text-right">${total > 0 ? n((+v || 0) / total * 100) : '0.00'}%</td></tr>`).join('')
+                + `<tr class="bg-slate-50 font-bold"><td class="p-2">Costo total de producción</td><td class="p-2 text-right">${n(total)}</td><td class="p-2 text-right">100.00%</td></tr>`;
+
+            const pp = produccionImport.porProducto || {};
+            const claves = Object.keys(pp);
+            document.getElementById('prod-por-producto').innerHTML = claves.length
+                ? claves.map(k => {
+                    const x = pp[k];
+                    const cu = (+x.unidades || 0) > 0 ? (+x.costo || 0) / (+x.unidades) : 0;
+                    return `<tr><td class="p-2">${x.nombre || k}</td><td class="p-2 text-right">${(+x.unidades || 0).toLocaleString('es-PE')} ${x.unidad || ''}</td><td class="p-2 text-right">${n(x.costo)}</td><td class="p-2 text-right font-bold text-cyan-700">${n(cu)}</td></tr>`;
+                }).join('')
+                : '<tr><td colspan="4" class="p-4 text-center text-slate-400">Sin órdenes cerradas en el periodo.</td></tr>';
+
+            const ords = produccionImport.ordenes || [];
+            document.getElementById('prod-ordenes').innerHTML = ords.length
+                ? ords.map(o => `<tr>
+                    <td class="p-2 font-semibold">${o.numero || ''}</td><td class="p-2">${o.producto || ''}</td>
+                    <td class="p-2">${o.estado === 'cerrada' ? 'Cerrada' : 'Abierta'}</td>
+                    <td class="p-2 text-right">${n(o.materiaPrima)}</td><td class="p-2 text-right">${n(o.manoObra)}</td>
+                    <td class="p-2 text-right">${n(o.indirectos)}</td><td class="p-2 text-right font-bold">${n(o.costoTotal)}</td>
+                    <td class="p-2 text-right">${o.estado === 'cerrada' ? (+o.unidadesBuenas || 0).toLocaleString('es-PE') : '—'}</td>
+                    <td class="p-2 text-right">${o.estado === 'cerrada' ? n(o.costoUnitario) : '—'}</td>
+                </tr>`).join('')
+                : '<tr><td colspan="9" class="p-4 text-center text-slate-400">Sin órdenes en el periodo.</td></tr>';
+
+            const aviso = document.getElementById('prod-aviso-cif');
+            if (produccionImport.modoCIF === 'tasa' && Math.abs(+r.variacionIndirectos || 0) > 0.5) {
+                aviso.classList.remove('hidden');
+                aviso.innerHTML = `<b>Gastos indirectos por regularizar.</b> A las órdenes se les aplicó S/ ${n(r.indirectos)} con la tasa predeterminada y el gasto real del mes fue S/ ${n(r.indirectosReales)}. La diferencia de S/ ${n(Math.abs(+r.variacionIndirectos))} se regulariza contra el costo de ventas.`;
+            } else { aviso.classList.add('hidden'); }
         }
 
         // ==================================================================
@@ -5870,13 +5998,13 @@ ${RGD_CSS}
             let cargados = [], noReconocidos = [];
             for (const file of archivos) {
                 const payload = await leerArchivoJSON(file);
-                if (!payload || !['ventas', 'compras', 'diario', 'valorizacion_inventario', 'cajabancos'].includes(payload.tipo)) {
+                if (!payload || !['ventas', 'compras', 'diario', 'valorizacion_inventario', 'cajabancos', 'produccion'].includes(payload.tipo)) {
                     noReconocidos.push(file.name);
                     continue;
                 }
                 const claveStorage = payload.tipo === 'valorizacion_inventario' ? 'inventario' : payload.tipo;
                 // Si ya había un archivo de este tipo importado, se guarda en la papelera antes de reemplazarlo.
-                const anterior = payload.tipo === 'ventas' ? ventasImport : payload.tipo === 'compras' ? comprasImport : payload.tipo === 'diario' ? diarioImport : payload.tipo === 'cajabancos' ? cajaImport : inventarioImport;
+                const anterior = payload.tipo === 'ventas' ? ventasImport : payload.tipo === 'compras' ? comprasImport : payload.tipo === 'diario' ? diarioImport : payload.tipo === 'cajabancos' ? cajaImport : payload.tipo === 'produccion' ? produccionImport : inventarioImport;
                 if (anterior && !_auto) {
                     papeleraImports.unshift({ tipo: claveStorage, payload: anterior, eliminadoPor: appConfig.usuarioActivo || 'Sin identificar', fecha: new Date().toISOString() });
                     if (papeleraImports.length > 20) papeleraImports = papeleraImports.slice(0, 20);
@@ -5887,6 +6015,7 @@ ${RGD_CSS}
                 if (payload.tipo === 'diario') diarioImport = payload;
                 if (payload.tipo === 'valorizacion_inventario') inventarioImport = payload;
                 if (payload.tipo === 'cajabancos') cajaImport = payload;
+                if (payload.tipo === 'produccion') produccionImport = payload;
                 payload._fechaImportacionLocal = new Date().toISOString();
                 localStorage.setItem('reportes_import_' + claveStorage, JSON.stringify(payload));
                 if (!_auto) registrarBitacora('importar', claveStorage, `Se importó el archivo de ${claveStorage} (${file.name})`);
@@ -5924,8 +6053,8 @@ ${RGD_CSS}
             if (papeleraImports.length > 20) papeleraImports = papeleraImports.slice(0, 20);
             localStorage.setItem('reportes_papelera_imports', JSON.stringify(papeleraImports));
             registrarBitacora('eliminar', 'imports', 'Se borraron los archivos importados (Ventas, Compras, Libro Diario, Inventario)');
-            ventasImport = null; comprasImport = null; diarioImport = null; inventarioImport = null; cajaImport = null;
-            ['ventas', 'compras', 'diario', 'inventario', 'cajabancos'].forEach(t => localStorage.removeItem('reportes_import_' + t));
+            ventasImport = null; comprasImport = null; diarioImport = null; inventarioImport = null; cajaImport = null; produccionImport = null;
+            ['ventas', 'compras', 'diario', 'inventario', 'cajabancos', 'produccion'].forEach(t => localStorage.removeItem('reportes_import_' + t));
             actualizarEstadoImportacion();
             showToast('Datos importados borrados.');
         }
@@ -10323,7 +10452,7 @@ function renderAnalisisCuenta() {
             try { pedirUsuarioSiNoExiste(); } catch (e) { console.error('Error al pedir usuario activo:', e); }
             try { aplicarMarcaDeAgua(); } catch (e) { console.error('Error al aplicar marca de agua:', e); }
             try { aplicarSelloMypecar(); } catch (e) { console.error('Error al aplicar el sello MYPECAR:', e); }
-            ['ventas', 'compras', 'diario', 'inventario', 'cajabancos'].forEach(tipo => {
+            ['ventas', 'compras', 'diario', 'inventario', 'cajabancos', 'produccion'].forEach(tipo => {
                 const raw = localStorage.getItem('reportes_import_' + tipo);
                 if (raw) {
                     try {
@@ -10333,6 +10462,7 @@ function renderAnalisisCuenta() {
                         if (tipo === 'diario') diarioImport = payload;
                         if (tipo === 'inventario') inventarioImport = payload;
                         if (tipo === 'cajabancos') cajaImport = payload;
+                        if (tipo === 'produccion') produccionImport = payload;
                     } catch (e) { /* ignorar archivo corrupto en localStorage */ }
                 }
             });
@@ -12960,8 +13090,8 @@ function renderAnalisisCuenta() {
    los recibe solo (al abrir, al volver a la pestaña y cada minuto), sin subir archivos. El botón "Actualizar ahora" fuerza la revisión.
    Los archivos subidos a mano siguen funcionando; solo se reemplaza un dato por otro MÁS NUEVO. */
 (function () {
-    const FUENTES = [{ app: 'ventas', tipo: 'reportes', nombre: 'ventas' }, { app: 'compras', tipo: 'reportes', nombre: 'compras' }, { app: 'diario', tipo: 'reportes', nombre: 'diario' }, { app: 'caja', tipo: 'reportes', nombre: 'cajabancos' }];
-    function importActual(app) { return ({ ventas: ventasImport, compras: comprasImport, diario: diarioImport, caja: cajaImport, inventario: inventarioImport })[app]; }
+    const FUENTES = [{ app: 'ventas', tipo: 'reportes', nombre: 'ventas' }, { app: 'compras', tipo: 'reportes', nombre: 'compras' }, { app: 'diario', tipo: 'reportes', nombre: 'diario' }, { app: 'caja', tipo: 'reportes', nombre: 'cajabancos' }, { app: 'produccion', tipo: 'reportes', nombre: 'produccion' }];
+    function importActual(app) { return ({ ventas: ventasImport, compras: comprasImport, diario: diarioImport, caja: cajaImport, inventario: inventarioImport, produccion: produccionImport })[app]; }
     async function alRecibir(app, tipo, archivo) {
         const actual = importActual(app);
         const nuevaFecha = Date.parse(archivo.generadoEl || '') || 0;

@@ -1549,7 +1549,7 @@
   // ---------------------------------------------------------------------
   // Panel "Gestionar accesos" (2026-09-16) — solo para el dueño (Contador
   // Jefe). Muestra la lista de miembros de la empresa activa y, para cada
-  // uno que no sea dueño, una casilla por cada una de las 9 apps para
+  // uno que no sea dueño, una casilla por cada una de las 10 apps para
   // decidir si puede entrar o no. El dueño siempre tiene acceso a todo, así
   // que no se le muestran casillas — no tendría efecto quitárselas.
   // ---------------------------------------------------------------------
@@ -1562,7 +1562,8 @@
     { app: 'activos', etiqueta: '06 Activos Fijos' },
     { app: 'reportes', etiqueta: '07 Reportes' },
     { app: 'auditoria', etiqueta: '08 Auditoría' },
-    { app: 'inventario', etiqueta: '09 Inventario' }
+    { app: 'inventario', etiqueta: '09 Inventario' },
+    { app: 'produccion', etiqueta: '10 Producción' }
   ];
 
   function renderGestionarAccesos(opciones, empresaId) {

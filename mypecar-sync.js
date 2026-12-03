@@ -2888,7 +2888,7 @@ var LZString = {
     // =====================================================================================================
     // RESTAURAR UN RESPALDO (2026-11-24) — solo el dueño, solo el respaldo de ESTA MISMA empresa.
     // =====================================================================================================
-    APPS_VALIDAS_RESPALDO: ['ventas', 'compras', 'caja', 'diario', 'personal', 'activos', 'reportes', 'auditoria', 'inventario'],
+    APPS_VALIDAS_RESPALDO: ['ventas', 'compras', 'caja', 'diario', 'personal', 'activos', 'reportes', 'auditoria', 'inventario', 'produccion'],
     // Revisa el contenido del archivo ANTES de tocar nada. Devuelve { ok:true, resumen } o { ok:false, motivo }.
     validarRespaldo(obj, empresaId, datosEmpresa) {
       const no = (motivo) => ({ ok: false, motivo });

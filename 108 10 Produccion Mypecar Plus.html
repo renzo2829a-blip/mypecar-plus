@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Producción — MYPECAR PLUS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+    <script>window.MYPECAR_APP_VERSION = '2026-12-02';</script>
+    <script src="mypecar-sync.js"></script>
+    <script src="mypecar-login.js"></script>
+<script src="mypecar-mobile.js"></script>
+<script src="mypecar-asistente.js"></script>
+<script src="mypecar-novedades.js"></script>
+<script src="mypecar-instalar.js"></script>
+<script>
+    // Blindaje (igual que en las otras 9 apps): si mypecar-sync.js o mypecar-login.js
+    // no cargaron, avisarlo en vez de dejar la pantalla en blanco sin ninguna pista.
+    (function () {
+        function avisarSiFaltaAlgo() {
+            var faltan = [];
+            if (typeof MypecarSync === 'undefined') faltan.push('mypecar-sync.js');
+            if (typeof MypecarLogin === 'undefined') faltan.push('mypecar-login.js');
+            if (faltan.length === 0) return;
+            var div = document.createElement('div');
+            div.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#b91c1c;color:#fff;padding:14px 18px;font:bold 14px/1.5 sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.3);';
+            div.innerHTML = '⚠️ No se pudo cargar: <u>' + faltan.join(', ') + '</u>. La aplicacion no puede iniciar.<br>'
+                + 'Verifica que ese archivo este en la MISMA CARPETA que este HTML, con ese nombre EXACTO.';
+            document.body.insertBefore(div, document.body.firstChild);
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', avisarSiFaltaAlgo);
+        else avisarSiFaltaAlgo();
+    })();
+</script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @media print {
+            .no-print { display: none !important; }
+            table { font-size: 9px !important; border-collapse: collapse !important; }
+            th, td { border: 1px solid #000 !important; padding: 3px !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <header class="bg-gradient-to-r from-cyan-700 via-sky-700 to-blue-800 text-white shadow-lg no-print">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div id="header-logo-circulo" class="bg-white p-2 rounded-full shadow-md border-2 border-cyan-300 flex items-center justify-center w-14 h-14 overflow-hidden">
+                    <i id="header-logo-generico" class="fa-solid fa-industry text-3xl text-cyan-700"></i>
+                    <img id="header-logo-cliente" class="hidden w-full h-full object-contain" alt="Logo del negocio">
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-tight">CONTROL DE PRODUCCIÓN</h1>
+                    <p class="text-xs text-cyan-100 flex items-center gap-1 font-medium">
+                        <i class="fa-solid fa-gears text-[10px]"></i> Órdenes y costo de producción — <span id="nav-empresa-name-sub">Sin datos de empresa</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 no-print">
+                <div class="bg-sky-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-cyan-500 text-right">
+                    <p class="text-[9px] text-cyan-200 font-bold uppercase">Sede Contable</p>
+                    <p class="text-xs font-bold truncate max-w-[200px]" id="nav-empresa-name">Sin configurar</p>
+                </div>
+                <div class="bg-sky-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-cyan-500 text-right">
+                    <p class="text-[9px] text-cyan-200 font-bold uppercase">RUC SUNAT</p>
+                    <p class="text-xs font-mono font-bold text-cyan-200" id="nav-empresa-ruc">-</p>
+                </div>
+                <div id="sync-status-cont" class="bg-sky-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-cyan-500 text-right">
+                    <p class="text-[9px] text-cyan-200 font-bold uppercase">Nube</p>
+                    <p class="text-xs font-bold" id="sync-status-badge">—</p>
+                </div>
+                <div class="bg-sky-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-cyan-500 text-right">
+                    <p class="text-[9px] text-cyan-200 font-bold uppercase">Periodo</p>
+                    <select id="selector-periodo" onchange="cambiarPeriodo(this.value)" class="bg-transparent text-xs font-bold text-white outline-none"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-sky-950 bg-opacity-30 border-t border-cyan-600">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap gap-1.5">
+                <button id="btn-tab-dashboard" onclick="switchTab('dashboard')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 bg-cyan-50 text-cyan-800 border border-cyan-100 transition-all">
+                    <i class="fa-solid fa-gauge-high"></i> Panel General
+                </button>
+                <button id="btn-tab-recetas" onclick="switchTab('recetas')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-flask"></i> Productos y Recetas
+                </button>
+                <button id="btn-tab-ordenes" onclick="switchTab('ordenes')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-clipboard-check"></i> Órdenes
+                </button>
+                <button id="btn-tab-manoobra" onclick="switchTab('manoobra')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-helmet-safety"></i> Mano de Obra
+                </button>
+                <button id="btn-tab-indirectos" onclick="switchTab('indirectos')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-bolt"></i> Gastos Indirectos
+                </button>
+                <button id="btn-tab-cierre" onclick="switchTab('cierre')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Cierre del Mes
+                </button>
+                <button id="btn-tab-reportes" onclick="switchTab('reportes')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-chart-column"></i> Reportes
+                </button>
+                <button id="btn-tab-alertas" onclick="switchTab('alertas')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-bell"></i> Alertas
+                    <span id="tab-alertas-badge" class="hidden bg-rose-600 text-white text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center animate-pulse">0</span>
+                </button>
+                <button id="btn-tab-seguridad" onclick="switchTab('seguridad')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-user-shield"></i> Seguridad
+                </button>
+                <button id="btn-tab-settings" onclick="switchTab('settings')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-gears"></i> Ajustes
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ================= PANEL GENERAL ================= -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Órdenes del mes</p>
+                    <p class="text-2xl font-black text-slate-800 mt-1" id="kpi-ordenes">0</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5" id="kpi-ordenes-abiertas">0 abiertas</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Unidades producidas</p>
+                    <p class="text-2xl font-black text-cyan-700 mt-1" id="kpi-unidades">0</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Solo órdenes cerradas</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Costo de producción</p>
+                    <p class="text-2xl font-black text-emerald-600 mt-1" id="kpi-costo">S/ 0.00</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Materia prima + mano de obra + indirectos</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Producción en proceso</p>
+                    <p class="text-2xl font-black text-amber-600 mt-1" id="kpi-pep">S/ 0.00</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Órdenes abiertas al cierre</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex justify-between items-center">
+                    <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-layer-group text-cyan-600"></i> Composición del costo del mes</h4>
+                    <span class="text-[11px] text-slate-500" id="dash-base-reparto"></span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 font-semibold"><tr>
+                            <th class="p-2">Concepto</th><th class="p-2 text-right">Importe S/</th><th class="p-2 text-right">% del costo</th>
+                        </tr></thead>
+                        <tbody id="dash-composicion" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100">
+                    <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-box text-cyan-600"></i> Costo unitario por producto</h4>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 font-semibold"><tr>
+                            <th class="p-2">Producto</th><th class="p-2 text-right">Unidades</th>
+                            <th class="p-2 text-right">Costo total S/</th><th class="p-2 text-right">Costo unitario S/</th>
+                        </tr></thead>
+                        <tbody id="dash-productos" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-4 flex items-start gap-3">
+                <i class="fa-solid fa-circle-info text-cyan-600 mt-0.5"></i>
+                <p class="text-xs text-cyan-900">
+                    El stock y el costo de los insumos llegan solos desde <b>09 Inventario</b>. Lo que se produce aquí vuelve a 09 como salida de insumos y entrada de producto terminado, y el asiento del mes se envía a <b>04 Libro Diario</b> al cerrar el periodo.
+                    <span id="estado-enlace-09" class="block mt-1 font-semibold"></span>
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= PRODUCTOS Y RECETAS ================= -->
+        <section id="tab-recetas" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-3">Agregar producto terminado</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Código</label>
+                        <input id="pt-codigo" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="PT001"></div>
+                    <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Nombre</label>
+                        <input id="pt-nombre" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Balde 10 L"></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Unidad</label>
+                        <input id="pt-unidad" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="UND"></div>
+                    <div class="flex items-end">
+                        <button onclick="agregarProductoTerminado()" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold px-3 py-2 rounded-lg">Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100">
+                    <h4 class="font-bold text-slate-800">Productos terminados y su receta</h4>
+                    <p class="text-[11px] text-slate-500 mt-1">La receta dice cuánto insumo lleva una unidad del producto. Sirve para precargar la orden; en la orden se corrige al consumo real.</p>
+                </div>
+                <div id="lista-productos" class="divide-y divide-slate-100"></div>
+                <p id="productos-vacio" class="text-center text-slate-400 text-sm py-6">Todavía no has registrado ningún producto terminado.</p>
+            </div>
+        </section>
+
+        <!-- ================= ÓRDENES ================= -->
+        <section id="tab-ordenes" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-3">Nueva orden de producción</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Fecha</label>
+                        <input type="date" id="op-fecha" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Producto</label>
+                        <select id="op-producto" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Cantidad programada</label>
+                        <input type="number" step="0.01" id="op-cantidad" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="0"></div>
+                    <div class="flex items-end">
+                        <button onclick="crearOrden()" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold px-3 py-2 rounded-lg">Crear orden</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="lista-ordenes" class="space-y-4"></div>
+            <p id="ordenes-vacio" class="text-center text-slate-400 text-sm py-6">No hay órdenes en este periodo.</p>
+        </section>
+
+        <!-- ================= MANO DE OBRA ================= -->
+        <section id="tab-manoobra" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-3">Operarios de producción</h4>
+                <p class="text-[11px] text-slate-500 mb-3">La tarifa por hora se usa para valorizar las horas que se cargan a cada orden. Puedes calcularla dividiendo el sueldo mensual entre las horas del mes.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Nombre</label>
+                        <input id="op-operario-nombre" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Nombre del operario"></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tarifa por hora S/</label>
+                        <input type="number" step="0.01" id="op-operario-tarifa" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="0.00"></div>
+                    <div class="flex items-end">
+                        <button onclick="agregarOperario()" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold px-3 py-2 rounded-lg">Agregar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-100 font-semibold"><tr>
+                        <th class="p-2">Operario</th><th class="p-2 text-right">Tarifa S/ hora</th>
+                        <th class="p-2 text-right">Horas en el mes</th><th class="p-2 text-right">Importe S/</th><th class="p-2"></th>
+                    </tr></thead>
+                    <tbody id="lista-operarios" class="divide-y divide-slate-100"></tbody>
+                </table>
+                <p id="operarios-vacio" class="text-center text-slate-400 text-sm py-6">Todavía no has registrado operarios.</p>
+            </div>
+        </section>
+
+        <!-- ================= GASTOS INDIRECTOS ================= -->
+        <section id="tab-indirectos" class="tab-content hidden space-y-6">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+                <p class="text-xs text-amber-900">
+                    Estos gastos <b>ya están registrados</b> en 02 Compras, 05 Personal o 06 Activos Fijos. Aquí solo se anotan para repartirlos entre las órdenes del mes y calcular el costo. <b>No se vuelven a contabilizar</b>, así que no se duplica ningún gasto.
+                </p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-3">Agregar gasto indirecto del mes</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Concepto</label>
+                        <input id="gi-concepto" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Energía eléctrica de planta"></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Importe S/</label>
+                        <input type="number" step="0.01" id="gi-importe" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="0.00"></div>
+                    <div class="flex items-end">
+                        <button onclick="agregarIndirecto()" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold px-3 py-2 rounded-lg">Agregar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-100 font-semibold"><tr>
+                        <th class="p-2">Concepto</th><th class="p-2 text-right">Importe S/</th><th class="p-2"></th>
+                    </tr></thead>
+                    <tbody id="lista-indirectos" class="divide-y divide-slate-100"></tbody>
+                    <tfoot class="bg-slate-50 font-bold"><tr>
+                        <td class="p-2">Total de gastos indirectos del mes</td>
+                        <td class="p-2 text-right" id="total-indirectos">S/ 0.00</td><td></td>
+                    </tr></tfoot>
+                </table>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-2">Tasa aplicada a las órdenes</h4>
+                <div id="info-tasa" class="text-xs text-slate-600 space-y-1"></div>
+            </div>
+        </section>
+
+        <!-- ================= CIERRE DEL MES ================= -->
+        <section id="tab-cierre" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-2">Cierre de producción del mes</h4>
+                <p class="text-xs text-slate-600">Reparte los gastos indirectos entre las órdenes, valoriza la producción en proceso y arma el asiento resumen para 04 Libro Diario.</p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button onclick="renderCierre()" class="bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-rotate"></i> Recalcular</button>
+                    <button onclick="enviarAsientoAlDiario()" class="bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-paper-plane"></i> Enviar asiento a 04 Libro Diario</button>
+                    <button onclick="window.print()" class="bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 no-print"><i class="fa-solid fa-print"></i> Imprimir</button>
+                    <button onclick="exportarCierreExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 no-print"><i class="fa-solid fa-file-excel"></i> Excel</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Producto terminado del mes</p>
+                    <p class="text-xl font-black text-emerald-600 mt-1" id="cierre-pt">S/ 0.00</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Producción en proceso</p>
+                    <p class="text-xl font-black text-amber-600 mt-1" id="cierre-pep">S/ 0.00</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-semibold uppercase">Merma anormal (a gasto)</p>
+                    <p class="text-xl font-black text-rose-600 mt-1" id="cierre-merma">S/ 0.00</p>
+                </div>
+            </div>
+
+            <div id="cierre-variacion-cif" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900"></div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100">
+                    <h4 class="font-bold text-slate-800">Asiento resumen del periodo <span id="cierre-periodo-label"></span></h4>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 font-semibold"><tr>
+                            <th class="p-2">Cuenta</th><th class="p-2">Denominación</th>
+                            <th class="p-2 text-right">Debe S/</th><th class="p-2 text-right">Haber S/</th>
+                        </tr></thead>
+                        <tbody id="cierre-asiento" class="divide-y divide-slate-100"></tbody>
+                        <tfoot class="bg-slate-50 font-bold"><tr>
+                            <td class="p-2" colspan="2">Totales</td>
+                            <td class="p-2 text-right" id="cierre-total-debe">0.00</td>
+                            <td class="p-2 text-right" id="cierre-total-haber">0.00</td>
+                        </tr></tfoot>
+                    </table>
+                </div>
+                <p class="text-[10px] text-slate-500 p-3 border-t border-slate-100">
+                    La mano de obra y los gastos indirectos no aparecen como cargo nuevo: ya fueron registrados por 05 Personal y 06 Activos Fijos. Para que lleguen al costo de producción, sus cuentas deben tener como destino la 92 o la 93 en el catálogo del 04.
+                </p>
+            </div>
+        </section>
+
+        <!-- ================= REPORTES ================= -->
+        <section id="tab-reportes" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+                    <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-file-lines text-cyan-600"></i> Hoja de costos por orden</h4>
+                    <div class="flex gap-2 no-print">
+                        <button onclick="window.print()" class="bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fa-solid fa-print"></i> Imprimir</button>
+                        <button onclick="exportarHojaCostosExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg"><i class="fa-solid fa-file-excel"></i> Excel</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 font-semibold"><tr>
+                            <th class="p-2">Orden</th><th class="p-2">Producto</th><th class="p-2">Estado</th>
+                            <th class="p-2 text-right">Mat. prima</th><th class="p-2 text-right">Mano de obra</th>
+                            <th class="p-2 text-right">Indirectos</th><th class="p-2 text-right">Costo total</th>
+                            <th class="p-2 text-right">Unid. buenas</th><th class="p-2 text-right">Costo unit.</th>
+                        </tr></thead>
+                        <tbody id="rep-hoja-costos" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100">
+                    <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-cyan-600"></i> Consumo real contra receta</h4>
+                    <p class="text-[11px] text-slate-500 mt-1">Diferencias entre lo que la receta indica y lo que de verdad se consumió, en las órdenes cerradas del mes.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 font-semibold"><tr>
+                            <th class="p-2">Orden</th><th class="p-2">Insumo</th>
+                            <th class="p-2 text-right">Según receta</th><th class="p-2 text-right">Consumo real</th>
+                            <th class="p-2 text-right">Diferencia</th><th class="p-2 text-right">%</th>
+                        </tr></thead>
+                        <tbody id="rep-desviaciones" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                    <p id="rep-desviaciones-vacio" class="text-center text-slate-400 text-sm py-6 hidden">Sin diferencias que mostrar.</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100">
+                    <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-trash-can text-rose-500"></i> Mermas del mes</h4>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 font-semibold"><tr>
+                            <th class="p-2">Orden</th><th class="p-2">Producto</th>
+                            <th class="p-2 text-right">Merma normal</th><th class="p-2 text-right">Merma anormal</th>
+                            <th class="p-2 text-right">Valor merma anormal S/</th><th class="p-2">Motivo</th>
+                        </tr></thead>
+                        <tbody id="rep-mermas" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                    <p id="rep-mermas-vacio" class="text-center text-slate-400 text-sm py-6 hidden">No se registraron mermas en el mes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ALERTAS ================= -->
+        <section id="tab-alertas" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100">
+                    <h4 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-bell text-rose-500"></i> Avisos de producción</h4>
+                    <p class="text-[11px] text-slate-500 mt-1">Se calculan en vivo. Si corriges la situación de fondo, el aviso desaparece solo.</p>
+                </div>
+                <div id="lista-alertas" class="divide-y divide-slate-100"></div>
+                <p id="alertas-vacio" class="text-center text-slate-400 text-sm py-6">No hay avisos pendientes.</p>
+            </div>
+        </section>
+
+        <!-- ================= SEGURIDAD ================= -->
+        <section id="tab-seguridad" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-2">Usuario activo</h4>
+                <p class="text-[11px] text-slate-500 mb-3">Queda asociado a todo lo que registres en esta sesión. No es una contraseña.</p>
+                <div class="flex gap-2">
+                    <input id="seg-usuario-activo" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="Tu nombre">
+                    <button onclick="guardarUsuarioActivo()" class="bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold px-4 py-2 rounded-lg">Guardar</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-4 border-b border-slate-100"><h4 class="font-bold text-slate-800">Bitácora</h4></div>
+                <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 font-semibold sticky top-0"><tr>
+                            <th class="p-2">Fecha</th><th class="p-2">Usuario</th><th class="p-2">Acción</th><th class="p-2">Detalle</th>
+                        </tr></thead>
+                        <tbody id="lista-bitacora" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                    <p id="bitacora-vacia" class="text-center text-slate-400 text-sm py-6">Sin movimientos registrados.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= AJUSTES ================= -->
+        <section id="tab-settings" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-3">Cómo se reparten los gastos indirectos</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Base de reparto</label>
+                        <select id="set-base-reparto" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            <option value="horas">Horas de mano de obra</option>
+                            <option value="unidades">Unidades producidas</option>
+                            <option value="materiaPrima">Costo de materia prima</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Momento de aplicación</label>
+                        <select id="set-modo-cif" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                            <option value="tasa">Tasa predeterminada (recomendado)</option>
+                            <option value="real">Solo al cerrar el mes</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tasa S/ por unidad de base</label>
+                        <input type="number" step="0.0001" id="set-tasa-cif" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">
+                    Con la tasa predeterminada, la orden queda valorizada completa el mismo día que se cierra, y al cerrar el mes el sistema muestra la diferencia contra el gasto real. Si la dejas en cero, se usa automáticamente la tasa del mes anterior.
+                </p>
+                <div class="mt-3">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Merma normal tolerada (%)</label>
+                    <input type="number" step="0.1" id="set-merma-normal" class="w-40 border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-3">Cuentas contables</h4>
+                <p class="text-[11px] text-slate-500 mb-3">Las del Plan Contable General Empresarial. Cámbialas si tu empresa usa otras subdivisionarias.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs" id="grid-cuentas"></div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-3">Unidades de los insumos</h4>
+                <p class="text-[11px] text-slate-500 mb-3">Si compras en una unidad y consumes en otra, define aquí el factor. Ejemplo: el insumo se controla en kilos y se compra en sacos de 25 kg, entonces la unidad "SACO" tiene factor 25.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Insumo</label>
+                        <select id="conv-insumo" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></select></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Unidad alternativa</label>
+                        <input id="conv-unidad" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="SACO"></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Equivale a (unidad base)</label>
+                        <input type="number" step="0.0001" id="conv-factor" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" placeholder="25"></div>
+                    <div class="flex items-end"><button onclick="agregarConversion()" class="w-full bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold px-3 py-2 rounded-lg">Agregar</button></div>
+                </div>
+                <div class="mt-3 overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 font-semibold"><tr>
+                            <th class="p-2">Insumo</th><th class="p-2">Unidad</th><th class="p-2 text-right">Factor</th><th class="p-2"></th>
+                        </tr></thead>
+                        <tbody id="lista-conversiones" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-3">Logo del negocio</h4>
+                <div class="flex items-center gap-3">
+                    <input type="file" id="set-logo-input" accept="image/*" onchange="subirLogoCliente(event)" class="text-xs">
+                    <span id="set-logo-preview-wrap" class="hidden"><img id="set-logo-preview" class="h-10"></span>
+                    <button id="btn-quitar-logo" onclick="quitarLogoCliente()" class="hidden bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-lg">Quitar</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <h4 class="font-bold text-slate-800 mb-3">Guardar</h4>
+                <button onclick="guardarAjustes()" class="bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold px-5 py-2 rounded-lg">Guardar ajustes</button>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast" class="hidden"></div>
+
+    <script>
+        // ==================================================================
+        // ALMACENAMIENTO (mismo patrón que las otras 9 apps)
+        // ==================================================================
+        async function storageGet(key, fallback) {
+            const valor = await MypecarSync.storageGet(key, fallback);
+            if (valor === null) return fallback;
+            if (Array.isArray(fallback) && !Array.isArray(valor)) return fallback;
+            if (fallback !== null && typeof fallback === 'object' && !Array.isArray(fallback) && (typeof valor !== 'object' || Array.isArray(valor))) return fallback;
+            return valor;
+        }
+        async function storageSet(key, value) { return MypecarSync.storageSet(key, value); }
+
+        // ==================================================================
+        // ESTADO
+        // ==================================================================
+        const CUENTAS_DEFAULT = {
+            mpDebe: '612', mpHaber: '241',
+            auxDebe: '613', auxHaber: '252',
+            ptDebe: '211', ptHaber: '711',
+            pepDebe: '231', pepHaber: '713',
+            mermaDebe: '65913',
+            ccProduccion: '92', ccMerma: '94', cargas: '791'
+        };
+        const NOMBRES_CUENTA = {
+            '612': 'Variación de materias primas',
+            '241': 'Materias primas',
+            '613': 'Variación de materiales auxiliares, suministros y repuestos',
+            '252': 'Suministros',
+            '211': 'Productos manufacturados',
+            '711': 'Variación de productos terminados',
+            '231': 'Productos en proceso de manufactura',
+            '713': 'Variación de productos en proceso',
+            '65913': 'Otros gastos de gestión',
+            '92': 'Costo de producción',
+            '93': 'Gastos indirectos de fabricación',
+            '94': 'Gastos de administración',
+            '791': 'Cargas imputables a cuenta de costos y gastos'
+        };
+        const ETIQUETAS_CUENTA = {
+            mpDebe: 'Consumo de materia prima (debe)', mpHaber: 'Almacén de materia prima (haber)',
+            auxDebe: 'Consumo de materiales auxiliares (debe)', auxHaber: 'Almacén de auxiliares (haber)',
+            ptDebe: 'Producto terminado (debe)', ptHaber: 'Variación de producto terminado (haber)',
+            pepDebe: 'Producción en proceso (debe)', pepHaber: 'Variación de producción en proceso (haber)',
+            mermaDebe: 'Merma anormal (gasto)',
+            ccProduccion: 'Centro de costo de producción', ccMerma: 'Centro de costo de la merma',
+            cargas: 'Cargas imputables'
+        };
+
+        let config = {
+            razonSocial: '', nombreComercial: '', ruc: '', usuarioActivo: '', logoBase64: '',
+            periodoActivo: '',
+            baseReparto: 'horas',
+            modoCIF: 'tasa',
+            tasaCIF: 0,
+            mermaNormalPct: 5,
+            cuentas: Object.assign({}, CUENTAS_DEFAULT),
+            productos: [],      // { codigo, nombre, unidad }
+            recetas: {},        // codigoPT -> [ { codigo, nombre, unidad, cantidad, grupo } ]
+            operarios: [],      // { nombre, tarifa }
+            conversiones: []    // { insumo, unidad, factor }
+        };
+
+        let periodsData = {};   // 'AAAA-MM' -> { ordenes: [], indirectos: [] }
+        let ordenes = [];
+        let indirectos = [];
+        let bitacora = [];
+        let catalogoInsumos = [];   // desde 09: { codigo, nombre, unidad }
+        let stockInsumos = {};      // desde 09: codigo -> { cantidad, costoProm }
+        let fechaDatos09 = null;
+
+        function round2(n) { return Math.round(((+n || 0) + Number.EPSILON) * 100) / 100; }
+        function round4(n) { return Math.round(((+n || 0) + Number.EPSILON) * 10000) / 10000; }
+        function fmt(n) { return (round2(n)).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        // hoyPeru() y mesPeru() las define mypecar-sync.js y son las mismas para las 10 apps:
+        // la fecha en hora de Perú, no en UTC. No se redefinen aquí a propósito.
+        function formatPeriodoLabel(p) {
+            if (!/^\d{4}-\d{2}$/.test(p || '')) return p || '';
+            const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            const [y, m] = p.split('-');
+            return meses[+m - 1] + ' ' + y;
+        }
+        function ultimoDiaDelMes(p) {
+            const [y, m] = String(p).split('-');
+            return `${y}-${m}-${String(new Date(+y, +m, 0).getDate()).padStart(2, '0')}`;
+        }
+        function nombreCuenta(c) { return NOMBRES_CUENTA[c] || ''; }
+        function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+        // ==================================================================
+        // CÁLCULO DEL COSTO DE PRODUCCIÓN
+        // ==================================================================
+        // Base de reparto de una orden, según lo configurado en Ajustes.
+        function baseDeReparto(o) {
+            if (config.baseReparto === 'unidades') return (+o.cantidadBuena || 0) + (+o.mermaAnormal || 0) || (+o.cantidadProgramada || 0);
+            if (config.baseReparto === 'materiaPrima') return costoMateriaPrima(o);
+            return horasDeOrden(o);
+        }
+        function horasDeOrden(o) { return (o.horas || []).reduce((s, h) => s + (+h.horas || 0), 0); }
+        function costoMateriaPrima(o) { return round2((o.insumos || []).reduce((s, i) => s + (+i.importe || 0), 0)); }
+        function costoManoObra(o) { return round2((o.horas || []).reduce((s, h) => s + (+h.importe || 0), 0)); }
+
+        // Total de gastos indirectos anotados en el mes.
+        function totalIndirectos() { return round2(indirectos.reduce((s, g) => s + (+g.importe || 0), 0)); }
+
+        // Tasa que se aplica a cada unidad de base. Con modo "tasa" manda la configurada
+        // (y si está en cero, la del mes anterior). Con modo "real" se calcula al cierre
+        // repartiendo el gasto efectivo del mes entre la base total de las órdenes.
+        function tasaVigente() {
+            if (config.modoCIF === 'real') {
+                const base = ordenes.reduce((s, o) => s + baseDeReparto(o), 0);
+                return base > 0 ? totalIndirectos() / base : 0;
+            }
+            if (+config.tasaCIF > 0) return +config.tasaCIF;
+            return tasaDelMesAnterior();
+        }
+        function tasaDelMesAnterior() {
+            const periodos = Object.keys(periodsData).filter(p => p < config.periodoActivo).sort();
+            for (let i = periodos.length - 1; i >= 0; i--) {
+                const d = periodsData[periodos[i]] || {};
+                const ords = d.ordenes || [];
+                const gi = (d.indirectos || []).reduce((s, g) => s + (+g.importe || 0), 0);
+                const base = ords.reduce((s, o) => s + baseDeReparto(o), 0);
+                if (base > 0 && gi > 0) return gi / base;
+            }
+            return 0;
+        }
+
+        // Costos completos de una orden. Devuelve todo lo que necesitan el panel,
+        // los reportes y el asiento, calculado siempre de la misma forma.
+        function costosDeOrden(o, tasa) {
+            const mp = costoMateriaPrima(o);
+            const mo = costoManoObra(o);
+            const cif = round2(baseDeReparto(o) * (tasa === undefined ? tasaVigente() : tasa));
+            const total = round2(mp + mo + cif);
+            const buenas = +o.cantidadBuena || 0;
+            const anormal = +o.mermaAnormal || 0;
+            // La merma normal se absorbe en el costo (no entra al divisor); la anormal sí,
+            // porque su costo se separa como gasto y no debe encarecer al producto bueno.
+            const divisor = buenas + anormal;
+            const costoUnitario = divisor > 0 ? round4(total / divisor) : 0;
+            const valorPT = round2(costoUnitario * buenas);
+            const valorMermaAnormal = round2(total - valorPT);
+            return { mp, mo, cif, total, buenas, anormal, costoUnitario, valorPT, valorMermaAnormal: o.estado === 'cerrada' ? valorMermaAnormal : 0 };
+        }
+
+        function ordenesCerradas() { return ordenes.filter(o => o.estado === 'cerrada'); }
+        function ordenesAbiertas() { return ordenes.filter(o => o.estado !== 'cerrada'); }
+
+        // Resumen del mes: lo que alimenta el Panel, el Cierre y los reportes.
+        function resumenDelMes() {
+            const tasa = tasaVigente();
+            let mp = 0, mo = 0, cif = 0, pt = 0, merma = 0, pep = 0, unidades = 0;
+            const porProducto = {};
+            ordenes.forEach(o => {
+                const c = costosDeOrden(o, tasa);
+                mp += c.mp; mo += c.mo; cif += c.cif;
+                if (o.estado === 'cerrada') {
+                    pt += c.valorPT; merma += c.valorMermaAnormal; unidades += c.buenas;
+                    const k = o.productoCodigo;
+                    if (!porProducto[k]) porProducto[k] = { nombre: o.productoNombre, unidad: o.unidad, unidades: 0, costo: 0 };
+                    porProducto[k].unidades += c.buenas;
+                    porProducto[k].costo += c.valorPT;
+                } else {
+                    pep += c.total;
+                }
+            });
+            return {
+                tasa, mp: round2(mp), mo: round2(mo), cif: round2(cif),
+                total: round2(mp + mo + cif), pt: round2(pt), merma: round2(merma),
+                pep: round2(pep), unidades, porProducto,
+                cifReal: totalIndirectos(), variacionCIF: round2(totalIndirectos() - cif)
+            };
+        }
+
+        // Producción en proceso con la que cerró el mes anterior (saldo de apertura).
+        function pepDelMesAnterior() {
+            const periodos = Object.keys(periodsData).filter(p => p < config.periodoActivo).sort();
+            if (!periodos.length) return 0;
+            const anterior = periodsData[periodos[periodos.length - 1]] || {};
+            const ords = (anterior.ordenes || []).filter(o => o.estado !== 'cerrada');
+            if (!ords.length) return 0;
+            const guardadas = ordenes, guardadosGI = indirectos;
+            ordenes = anterior.ordenes || []; indirectos = anterior.indirectos || [];
+            const tasa = tasaVigente();
+            const valor = ords.reduce((s, o) => s + costosDeOrden(o, tasa).total, 0);
+            ordenes = guardadas; indirectos = guardadosGI;
+            return round2(valor);
+        }
+    </script>
+
+    <script>
+        // ==================================================================
+        // INICIALIZACIÓN
+        // ==================================================================
+        function actualizarBadgeSincronizacion(estado) {
+            const el = document.getElementById('sync-status-badge');
+            const cont = document.getElementById('sync-status-cont');
+            if (!el || !estado) return;
+            if (!estado.online) {
+                el.innerHTML = '<i class="fa-solid fa-wifi text-amber-300"></i> Guardado en este equipo';
+                if (cont) cont.title = 'No hay conexión a internet. Todo se guarda en este equipo y se respalda solo cuando vuelva la señal.';
+            } else if (!estado.conectadoASupabase) {
+                el.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-300"></i> Sin conexión con el servidor';
+                if (cont) cont.title = 'No se pudo conectar con la nube. Tus datos siguen guardados en este equipo.';
+            } else if (estado.atascado) {
+                el.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-300"></i> Cambios sin respaldar';
+                if (cont) cont.title = 'Llevamos varios minutos intentando respaldar ' + estado.pendientesEnCola + ' cambio(s). Tus datos no se han perdido.';
+            } else if (estado.pendientesEnCola > 0) {
+                el.innerHTML = '<i class="fa-solid fa-arrows-rotate text-yellow-300"></i> Guardando…';
+                if (cont) cont.title = 'Se están respaldando tus últimos cambios.';
+            } else {
+                el.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-300"></i> Todo guardado';
+                if (cont) cont.title = 'Toda tu información está guardada y respaldada en la nube.';
+            }
+        }
+
+        async function inicializarApp() {
+            MypecarSync.init({
+                url: 'https://byucdwgerwpoqicklycf.supabase.co',
+                anonKey: 'sb_publishable_hmEycJi0F0OoEn9cE6S_aA_XS60thr8',
+                app: 'produccion'
+            });
+            MypecarSync.onEstadoCambio(actualizarBadgeSincronizacion);
+            actualizarBadgeSincronizacion(MypecarSync.getEstado());
+            await MypecarLogin.asegurarAcceso({ tituloApp: 'Producción' });
+            let resultadoPull = null;
+            try { resultadoPull = await MypecarSync.pullAll(); }
+            catch (e) { console.error('No se pudo sincronizar al iniciar (se sigue con los datos locales):', e); }
+
+            const guardado = await storageGet('produccion_config', null);
+            if (guardado) config = Object.assign(config, guardado);
+            if (!config.periodoActivo) config.periodoActivo = mesPeru();
+            if (!config.cuentas) config.cuentas = Object.assign({}, CUENTAS_DEFAULT);
+            Object.keys(CUENTAS_DEFAULT).forEach(k => { if (!config.cuentas[k]) config.cuentas[k] = CUENTAS_DEFAULT[k]; });
+            if (!Array.isArray(config.productos)) config.productos = [];
+            if (!config.recetas || typeof config.recetas !== 'object') config.recetas = {};
+            if (!Array.isArray(config.operarios)) config.operarios = [];
+            if (!Array.isArray(config.conversiones)) config.conversiones = [];
+
+            // Datos legales de la empresa: la fuente oficial es Supabase (mismo criterio
+            // que en las otras 9 apps, para que un config viejo de otra empresa no quede).
+            try {
+                const empresaId = MypecarSync.empresas.activaId();
+                if (empresaId) {
+                    const datos = await MypecarSync.empresas.obtenerDatos(empresaId);
+                    if (datos) {
+                        const rucLocal = String(config.ruc || '').trim();
+                        const rucNube = String(datos.ruc || '').trim();
+                        const enBlanco = !config.ruc && !config.razonSocial;
+                        const deOtraEmpresa = !!rucLocal && !!rucNube && rucLocal !== rucNube;
+                        if (enBlanco || deOtraEmpresa) {
+                            if (deOtraEmpresa) config.logoBase64 = '';
+                            config.ruc = datos.ruc || '';
+                            config.razonSocial = datos.razonSocial || '';
+                            config.nombreComercial = datos.nombreComercial || '';
+                            await storageSet('produccion_config', config);
+                        }
+                    }
+                }
+            } catch (e) { console.error('No se pudo verificar los datos de la empresa:', e); }
+
+            periodsData = await storageGet('produccion_periods__' + config.periodoActivo, null) || {};
+            await cargarPeriodosGuardados();
+            bitacora = await storageGet('produccion_bitacora', []);
+
+            config.usuarioActivo = '';
+            try { pedirUsuarioSiNoExiste(); } catch (e) { console.error(e); }
+            try { aplicarSelloMypecar(); } catch (e) { console.error(e); }
+            try { aplicarLogoCliente(); } catch (e) { console.error(e); }
+
+            document.getElementById('op-fecha').value = hoyPeru();
+            syncEncabezado();
+            renderSelectorPeriodo();
+            switchTab('dashboard');
+            actualizarBadgeAlertas();
+        }
+
+        // Los periodos se guardan uno por clave (igual que en 01-05), para que un mes
+        // grande no haga crecer sin control una sola clave y para no pisar meses viejos.
+        async function cargarPeriodosGuardados() {
+            const lista = await storageGet('produccion_lista_periodos', []);
+            periodsData = {};
+            for (const p of lista) {
+                const d = await storageGet('produccion_periods__' + p, null);
+                if (d) periodsData[p] = d;
+            }
+            if (!periodsData[config.periodoActivo]) periodsData[config.periodoActivo] = { ordenes: [], indirectos: [] };
+            ordenes = periodsData[config.periodoActivo].ordenes || [];
+            indirectos = periodsData[config.periodoActivo].indirectos || [];
+        }
+
+        async function persistAll() {
+            periodsData[config.periodoActivo] = { ordenes, indirectos };
+            await storageSet('produccion_config', config);
+            await storageSet('produccion_periods__' + config.periodoActivo, periodsData[config.periodoActivo]);
+            await storageSet('produccion_lista_periodos', Object.keys(periodsData).sort());
+            await storageSet('produccion_bitacora', bitacora);
+        }
+
+        function registrarBitacora(accion, detalle) {
+            bitacora.unshift({ accion, detalle, usuario: config.usuarioActivo || 'Sin identificar', fecha: new Date().toISOString() });
+            if (bitacora.length > 300) bitacora = bitacora.slice(0, 300);
+        }
+
+        function syncEncabezado() {
+            const n = config.nombreComercial || config.razonSocial || 'Sin configurar';
+            const el1 = document.getElementById('nav-empresa-name'); if (el1) el1.textContent = n;
+            const el2 = document.getElementById('nav-empresa-name-sub'); if (el2) el2.textContent = n;
+            const el3 = document.getElementById('nav-empresa-ruc'); if (el3) el3.textContent = config.ruc || '-';
+        }
+
+        function renderSelectorPeriodo() {
+            const sel = document.getElementById('selector-periodo');
+            if (!sel) return;
+            const periodos = new Set(Object.keys(periodsData));
+            periodos.add(config.periodoActivo);
+            periodos.add(mesPeru());
+            const orden = Array.from(periodos).sort().reverse();
+            sel.innerHTML = orden.map(p => `<option value="${p}" ${p === config.periodoActivo ? 'selected' : ''}>${formatPeriodoLabel(p)}</option>`).join('');
+        }
+
+        async function cambiarPeriodo(p) {
+            if (!p || p === config.periodoActivo) return;
+            await persistAll();
+            config.periodoActivo = p;
+            if (!periodsData[p]) periodsData[p] = { ordenes: [], indirectos: [] };
+            ordenes = periodsData[p].ordenes || [];
+            indirectos = periodsData[p].indirectos || [];
+            await persistAll();
+            renderSelectorPeriodo();
+            switchTab('dashboard');
+            actualizarBadgeAlertas();
+            showToast('Periodo activo: ' + formatPeriodoLabel(p));
+        }
+
+        function pedirUsuarioSiNoExiste() {
+            if (config.usuarioActivo) return;
+            const nombre = prompt('¿Cuál es tu nombre? Quedará asociado a lo que registres en esta sesión.');
+            if (nombre && nombre.trim()) {
+                config.usuarioActivo = nombre.trim();
+                showToast('Bienvenido/a, ' + config.usuarioActivo + '.');
+            }
+        }
+
+        async function guardarUsuarioActivo() {
+            config.usuarioActivo = document.getElementById('seg-usuario-activo').value.trim();
+            await persistAll();
+            showToast(config.usuarioActivo ? 'Usuario activo: ' + config.usuarioActivo : 'Usuario activo borrado.');
+        }
+
+        function aplicarSelloMypecar() {
+            if (document.getElementById('sello-mypecar')) return;
+            const sello = document.createElement('div');
+            sello.id = 'sello-mypecar';
+            sello.style.cssText = 'position:fixed;bottom:8px;right:8px;z-index:9998;opacity:0.55;background:rgba(255,255,255,0.85);border-radius:6px;padding:3px 5px;box-shadow:0 1px 4px rgba(0,0,0,0.15);display:flex;align-items:center;pointer-events:none;';
+            sello.innerHTML = '<img src="data:image/png;base64,' + MYPECAR_ICONO_B64 + '" style="height:14px;width:auto;display:block;" alt="MYPECAR CONTABLE">';
+            document.body.appendChild(sello);
+        }
+
+        function subirLogoCliente(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'].includes(file.type)) {
+                showToast('El archivo debe ser una imagen (PNG, JPG, WEBP o SVG).', 'error'); event.target.value = ''; return;
+            }
+            if (file.size > 300 * 1024) { showToast('El logo es muy grande (máximo 300 KB).', 'error'); event.target.value = ''; return; }
+            const reader = new FileReader();
+            reader.onload = function (e) { config.logoBase64 = e.target.result; persistAll(); aplicarLogoCliente(); showToast('Logo actualizado.'); };
+            reader.onerror = function () { showToast('No se pudo leer el archivo.', 'error'); };
+            reader.readAsDataURL(file);
+        }
+        function quitarLogoCliente() {
+            if (!confirm('¿Quitar el logo actual?')) return;
+            config.logoBase64 = ''; persistAll(); aplicarLogoCliente();
+            const i = document.getElementById('set-logo-input'); if (i) i.value = '';
+            showToast('Logo eliminado.');
+        }
+        function aplicarLogoCliente() {
+            const generico = document.getElementById('header-logo-generico');
+            const img = document.getElementById('header-logo-cliente');
+            const wrap = document.getElementById('set-logo-preview-wrap');
+            const prev = document.getElementById('set-logo-preview');
+            const btn = document.getElementById('btn-quitar-logo');
+            if (config.logoBase64) {
+                if (generico) generico.classList.add('hidden');
+                if (img) { img.src = config.logoBase64; img.classList.remove('hidden'); }
+                if (prev) prev.src = config.logoBase64;
+                if (wrap) wrap.classList.remove('hidden');
+                if (btn) btn.classList.remove('hidden');
+            } else {
+                if (generico) generico.classList.remove('hidden');
+                if (img) img.classList.add('hidden');
+                if (wrap) wrap.classList.add('hidden');
+                if (btn) btn.classList.add('hidden');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const color = type === 'success' ? 'border-emerald-500' : 'border-rose-500';
+            const icon = type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-exclamation text-rose-400';
+            toast.className = `fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 border ${color}`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${esc(message)}</span>`;
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => { toast.className = 'hidden'; }, 3500);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.className = 'tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all';
+            });
+            const sec = document.getElementById('tab-' + tabId); if (sec) sec.classList.remove('hidden');
+            const btn = document.getElementById('btn-tab-' + tabId);
+            if (btn) btn.className = 'tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 bg-cyan-50 text-cyan-800 border border-cyan-100 transition-all';
+            if (tabId === 'dashboard') renderDashboard();
+            else if (tabId === 'recetas') renderRecetas();
+            else if (tabId === 'ordenes') renderOrdenes();
+            else if (tabId === 'manoobra') renderManoObra();
+            else if (tabId === 'indirectos') renderIndirectos();
+            else if (tabId === 'cierre') renderCierre();
+            else if (tabId === 'reportes') renderReportes();
+            else if (tabId === 'alertas') renderAlertas();
+            else if (tabId === 'seguridad') renderSeguridad();
+            else if (tabId === 'settings') renderSettings();
+        }
+
+        window.addEventListener('beforeunload', function () {
+            config.usuarioActivo = '';
+            try { localStorage.setItem('produccion_config', JSON.stringify(config)); } catch (e) { }
+        });
+    </script>
+
+    <script>
+        // ==================================================================
+        // PANEL GENERAL
+        // ==================================================================
+        function renderDashboard() {
+            const r = resumenDelMes();
+            document.getElementById('kpi-ordenes').textContent = ordenes.length;
+            document.getElementById('kpi-ordenes-abiertas').textContent = ordenesAbiertas().length + ' abiertas';
+            document.getElementById('kpi-unidades').textContent = round2(r.unidades).toLocaleString('es-PE');
+            document.getElementById('kpi-costo').textContent = 'S/ ' + fmt(r.total);
+            document.getElementById('kpi-pep').textContent = 'S/ ' + fmt(r.pep);
+
+            const etiquetaBase = { horas: 'horas de mano de obra', unidades: 'unidades producidas', materiaPrima: 'costo de materia prima' }[config.baseReparto];
+            document.getElementById('dash-base-reparto').textContent = 'Indirectos repartidos por ' + etiquetaBase;
+
+            const filas = [
+                ['Materia prima e insumos', r.mp],
+                ['Mano de obra directa', r.mo],
+                ['Gastos indirectos', r.cif]
+            ];
+            const cuerpo = document.getElementById('dash-composicion');
+            cuerpo.innerHTML = filas.map(([n, v]) => `<tr><td class="p-2">${n}</td><td class="p-2 text-right font-semibold">${fmt(v)}</td><td class="p-2 text-right">${r.total > 0 ? fmt(v / r.total * 100) : '0.00'}%</td></tr>`).join('')
+                + `<tr class="bg-slate-50 font-bold"><td class="p-2">Costo total de producción</td><td class="p-2 text-right">${fmt(r.total)}</td><td class="p-2 text-right">100.00%</td></tr>`;
+
+            const prods = Object.keys(r.porProducto);
+            document.getElementById('dash-productos').innerHTML = prods.length
+                ? prods.map(k => {
+                    const p = r.porProducto[k];
+                    const cu = p.unidades > 0 ? p.costo / p.unidades : 0;
+                    return `<tr><td class="p-2">${esc(p.nombre)}</td><td class="p-2 text-right">${round2(p.unidades).toLocaleString('es-PE')} ${esc(p.unidad || '')}</td><td class="p-2 text-right">${fmt(p.costo)}</td><td class="p-2 text-right font-bold text-cyan-700">${fmt(cu)}</td></tr>`;
+                }).join('')
+                : '<tr><td colspan="4" class="p-4 text-center text-slate-400">Todavía no hay órdenes cerradas en este periodo.</td></tr>';
+
+            const est = document.getElementById('estado-enlace-09');
+            if (est) est.textContent = fechaDatos09
+                ? 'Datos de 09 Inventario recibidos: ' + new Date(fechaDatos09).toLocaleString('es-PE') + ' (' + catalogoInsumos.length + ' insumos).'
+                : 'Todavía no se han recibido datos de 09 Inventario. Abre esa app al menos una vez con esta empresa.';
+        }
+
+        // ==================================================================
+        // PRODUCTOS Y RECETAS
+        // ==================================================================
+        async function agregarProductoTerminado() {
+            const codigo = document.getElementById('pt-codigo').value.trim().toUpperCase();
+            const nombre = document.getElementById('pt-nombre').value.trim();
+            const unidad = document.getElementById('pt-unidad').value.trim().toUpperCase() || 'UND';
+            if (!codigo || !nombre) { showToast('Falta el código o el nombre del producto.', 'error'); return; }
+            if (config.productos.some(p => p.codigo === codigo)) { showToast('Ya existe un producto con ese código.', 'error'); return; }
+            config.productos.push({ codigo, nombre, unidad });
+            if (!config.recetas[codigo]) config.recetas[codigo] = [];
+            registrarBitacora('producto', 'Producto terminado agregado: ' + codigo + ' — ' + nombre);
+            await persistAll();
+            document.getElementById('pt-codigo').value = '';
+            document.getElementById('pt-nombre').value = '';
+            document.getElementById('pt-unidad').value = '';
+            renderRecetas();
+            showToast('Producto agregado.');
+        }
+
+        async function eliminarProductoTerminado(codigo) {
+            if (ordenes.some(o => o.productoCodigo === codigo)) { showToast('No se puede quitar: hay órdenes de este producto en el periodo.', 'error'); return; }
+            if (!confirm('¿Quitar el producto ' + codigo + ' y su receta?')) return;
+            config.productos = config.productos.filter(p => p.codigo !== codigo);
+            delete config.recetas[codigo];
+            registrarBitacora('producto', 'Producto terminado eliminado: ' + codigo);
+            await persistAll();
+            renderRecetas();
+            showToast('Producto eliminado.');
+        }
+
+        // Lista de insumos disponibles: los que llegan de 09 Inventario, más los que ya
+        // se usaron en alguna receta (para no perderlos si 09 todavía no respondió).
+        function insumosDisponibles() {
+            const mapa = {};
+            catalogoInsumos.forEach(i => { mapa[i.codigo] = { codigo: i.codigo, nombre: i.nombre, unidad: i.unidad }; });
+            Object.values(config.recetas).forEach(lista => (lista || []).forEach(i => {
+                if (!mapa[i.codigo]) mapa[i.codigo] = { codigo: i.codigo, nombre: i.nombre, unidad: i.unidad };
+            }));
+            return Object.values(mapa).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre)));
+        }
+
+        function renderRecetas() {
+            const cont = document.getElementById('lista-productos');
+            const vacio = document.getElementById('productos-vacio');
+            if (!config.productos.length) { cont.innerHTML = ''; vacio.classList.remove('hidden'); return; }
+            vacio.classList.add('hidden');
+            const insumos = insumosDisponibles();
+            const opciones = insumos.map(i => `<option value="${esc(i.codigo)}">${esc(i.nombre)} (${esc(i.unidad || '')})</option>`).join('');
+            cont.innerHTML = config.productos.map(p => {
+                const receta = config.recetas[p.codigo] || [];
+                const filas = receta.length ? receta.map((i, idx) => `
+                    <tr>
+                        <td class="p-2">${esc(i.nombre)}</td>
+                        <td class="p-2">${esc(i.unidad || '')}</td>
+                        <td class="p-2 text-right">${round4(i.cantidad)}</td>
+                        <td class="p-2">${i.grupo === 'aux' ? 'Auxiliar' : 'Materia prima'}</td>
+                        <td class="p-2 text-right"><button onclick="quitarInsumoReceta('${esc(p.codigo)}',${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button></td>
+                    </tr>`).join('')
+                    : '<tr><td colspan="5" class="p-3 text-center text-slate-400">Sin receta todavía.</td></tr>';
+                return `
+                <div class="p-4">
+                    <div class="flex justify-between items-start gap-2 mb-3">
+                        <div>
+                            <p class="font-bold text-slate-800">${esc(p.codigo)} — ${esc(p.nombre)}</p>
+                            <p class="text-[11px] text-slate-500">Unidad: ${esc(p.unidad)} · Receta por 1 ${esc(p.unidad)}</p>
+                        </div>
+                        <button onclick="eliminarProductoTerminado('${esc(p.codigo)}')" class="text-rose-600 hover:text-rose-800 text-xs"><i class="fa-solid fa-trash"></i> Quitar producto</button>
+                    </div>
+                    <table class="w-full text-left text-xs mb-3">
+                        <thead class="bg-slate-100 font-semibold"><tr>
+                            <th class="p-2">Insumo</th><th class="p-2">Unidad</th><th class="p-2 text-right">Cantidad por unidad</th><th class="p-2">Grupo</th><th class="p-2"></th>
+                        </tr></thead>
+                        <tbody class="divide-y divide-slate-100">${filas}</tbody>
+                    </table>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <select id="rec-insumo-${esc(p.codigo)}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs">${opciones || '<option value="">Sin insumos en 09</option>'}</select>
+                        <input type="number" step="0.0001" id="rec-cant-${esc(p.codigo)}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs" placeholder="Cantidad">
+                        <select id="rec-grupo-${esc(p.codigo)}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
+                            <option value="mp">Materia prima</option><option value="aux">Material auxiliar</option>
+                        </select>
+                        <button onclick="agregarInsumoReceta('${esc(p.codigo)}')" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Agregar a la receta</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function agregarInsumoReceta(codigoPT) {
+            const sel = document.getElementById('rec-insumo-' + codigoPT);
+            const cant = parseFloat(document.getElementById('rec-cant-' + codigoPT).value);
+            const grupo = document.getElementById('rec-grupo-' + codigoPT).value;
+            if (!sel || !sel.value) { showToast('Elige un insumo.', 'error'); return; }
+            if (!(cant > 0)) { showToast('La cantidad debe ser mayor que cero.', 'error'); return; }
+            const insumo = insumosDisponibles().find(i => i.codigo === sel.value);
+            if (!config.recetas[codigoPT]) config.recetas[codigoPT] = [];
+            const yaEsta = config.recetas[codigoPT].find(i => i.codigo === insumo.codigo);
+            if (yaEsta) yaEsta.cantidad = cant;
+            else config.recetas[codigoPT].push({ codigo: insumo.codigo, nombre: insumo.nombre, unidad: insumo.unidad, cantidad: cant, grupo });
+            registrarBitacora('receta', 'Receta de ' + codigoPT + ': ' + insumo.nombre + ' ' + cant + ' ' + (insumo.unidad || ''));
+            await persistAll();
+            renderRecetas();
+            showToast('Receta actualizada.');
+        }
+
+        async function quitarInsumoReceta(codigoPT, idx) {
+            config.recetas[codigoPT].splice(idx, 1);
+            await persistAll();
+            renderRecetas();
+        }
+
+        // ==================================================================
+        // MANO DE OBRA
+        // ==================================================================
+        async function agregarOperario() {
+            const nombre = document.getElementById('op-operario-nombre').value.trim();
+            const tarifa = parseFloat(document.getElementById('op-operario-tarifa').value);
+            if (!nombre) { showToast('Falta el nombre del operario.', 'error'); return; }
+            if (!(tarifa > 0)) { showToast('La tarifa por hora debe ser mayor que cero.', 'error'); return; }
+            if (config.operarios.some(o => o.nombre.toLowerCase() === nombre.toLowerCase())) { showToast('Ya existe un operario con ese nombre.', 'error'); return; }
+            config.operarios.push({ nombre, tarifa });
+            registrarBitacora('operario', 'Operario agregado: ' + nombre + ' (S/ ' + tarifa + '/hora)');
+            await persistAll();
+            document.getElementById('op-operario-nombre').value = '';
+            document.getElementById('op-operario-tarifa').value = '';
+            renderManoObra();
+            showToast('Operario agregado.');
+        }
+
+        async function eliminarOperario(nombre) {
+            if (!confirm('¿Quitar al operario ' + nombre + '?')) return;
+            config.operarios = config.operarios.filter(o => o.nombre !== nombre);
+            await persistAll();
+            renderManoObra();
+        }
+
+        function renderManoObra() {
+            const cuerpo = document.getElementById('lista-operarios');
+            const vacio = document.getElementById('operarios-vacio');
+            if (!config.operarios.length) { cuerpo.innerHTML = ''; vacio.classList.remove('hidden'); return; }
+            vacio.classList.add('hidden');
+            cuerpo.innerHTML = config.operarios.map(op => {
+                let horas = 0, importe = 0;
+                ordenes.forEach(o => (o.horas || []).forEach(h => { if (h.operario === op.nombre) { horas += +h.horas || 0; importe += +h.importe || 0; } }));
+                return `<tr>
+                    <td class="p-2 font-semibold">${esc(op.nombre)}</td>
+                    <td class="p-2 text-right">${fmt(op.tarifa)}</td>
+                    <td class="p-2 text-right">${round2(horas)}</td>
+                    <td class="p-2 text-right">${fmt(importe)}</td>
+                    <td class="p-2 text-right"><button onclick="eliminarOperario('${esc(op.nombre)}')" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ==================================================================
+        // GASTOS INDIRECTOS
+        // ==================================================================
+        async function agregarIndirecto() {
+            const concepto = document.getElementById('gi-concepto').value.trim();
+            const importe = parseFloat(document.getElementById('gi-importe').value);
+            if (!concepto) { showToast('Falta el concepto.', 'error'); return; }
+            if (!(importe > 0)) { showToast('El importe debe ser mayor que cero.', 'error'); return; }
+            indirectos.push({ concepto, importe: round2(importe) });
+            registrarBitacora('indirecto', 'Gasto indirecto: ' + concepto + ' S/ ' + fmt(importe));
+            await persistAll();
+            document.getElementById('gi-concepto').value = '';
+            document.getElementById('gi-importe').value = '';
+            renderIndirectos();
+            showToast('Gasto indirecto agregado.');
+        }
+
+        async function eliminarIndirecto(idx) {
+            if (!confirm('¿Quitar este gasto indirecto?')) return;
+            indirectos.splice(idx, 1);
+            await persistAll();
+            renderIndirectos();
+        }
+
+        function renderIndirectos() {
+            const cuerpo = document.getElementById('lista-indirectos');
+            cuerpo.innerHTML = indirectos.length
+                ? indirectos.map((g, i) => `<tr>
+                    <td class="p-2">${esc(g.concepto)}</td>
+                    <td class="p-2 text-right">${fmt(g.importe)}</td>
+                    <td class="p-2 text-right"><button onclick="eliminarIndirecto(${i})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>`).join('')
+                : '<tr><td colspan="3" class="p-4 text-center text-slate-400">Sin gastos indirectos anotados en este mes.</td></tr>';
+            document.getElementById('total-indirectos').textContent = 'S/ ' + fmt(totalIndirectos());
+
+            const tasa = tasaVigente();
+            const baseTotal = ordenes.reduce((s, o) => s + baseDeReparto(o), 0);
+            const etiqueta = { horas: 'hora de mano de obra', unidades: 'unidad producida', materiaPrima: 'sol de materia prima' }[config.baseReparto];
+            const aplicado = round2(baseTotal * tasa);
+            document.getElementById('info-tasa').innerHTML = `
+                <p>Modo: <b>${config.modoCIF === 'tasa' ? 'tasa predeterminada' : 'solo al cerrar el mes'}</b>.</p>
+                <p>Tasa vigente: <b>S/ ${fmt(tasa)}</b> por ${etiqueta}.</p>
+                <p>Base acumulada del mes: <b>${round2(baseTotal).toLocaleString('es-PE')}</b>.</p>
+                <p>Indirectos aplicados a las órdenes: <b>S/ ${fmt(aplicado)}</b> · Gasto real anotado: <b>S/ ${fmt(totalIndirectos())}</b>.</p>
+                ${config.modoCIF === 'tasa' ? `<p class="${Math.abs(totalIndirectos() - aplicado) > 0.5 ? 'text-amber-700 font-semibold' : 'text-slate-500'}">Diferencia por regularizar al cierre: S/ ${fmt(totalIndirectos() - aplicado)}.</p>` : ''}`;
+        }
+
+        // ==================================================================
+        // SEGURIDAD
+        // ==================================================================
+        function renderSeguridad() {
+            const i = document.getElementById('seg-usuario-activo');
+            if (i) i.value = config.usuarioActivo || '';
+            renderBitacora();
+        }
+        function renderBitacora() {
+            const cuerpo = document.getElementById('lista-bitacora');
+            const vacio = document.getElementById('bitacora-vacia');
+            if (!bitacora.length) { cuerpo.innerHTML = ''; vacio.classList.remove('hidden'); return; }
+            vacio.classList.add('hidden');
+            cuerpo.innerHTML = bitacora.slice(0, 200).map(b => `<tr>
+                <td class="p-2 whitespace-nowrap">${new Date(b.fecha).toLocaleString('es-PE')}</td>
+                <td class="p-2">${esc(b.usuario)}</td><td class="p-2">${esc(b.accion)}</td><td class="p-2">${esc(b.detalle)}</td>
+            </tr>`).join('');
+        }
+
+        // ==================================================================
+        // AJUSTES
+        // ==================================================================
+        function renderSettings() {
+            document.getElementById('set-base-reparto').value = config.baseReparto;
+            document.getElementById('set-modo-cif').value = config.modoCIF;
+            document.getElementById('set-tasa-cif').value = config.tasaCIF || '';
+            document.getElementById('set-merma-normal').value = config.mermaNormalPct;
+            document.getElementById('grid-cuentas').innerHTML = Object.keys(CUENTAS_DEFAULT).map(k => `
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">${ETIQUETAS_CUENTA[k]}</label>
+                    <input id="cta-${k}" value="${esc(config.cuentas[k] || '')}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs">
+                    <p class="text-[10px] text-slate-400 mt-0.5">${esc(nombreCuenta(config.cuentas[k]))}</p>
+                </div>`).join('');
+            const sel = document.getElementById('conv-insumo');
+            sel.innerHTML = insumosDisponibles().map(i => `<option value="${esc(i.codigo)}">${esc(i.nombre)} (${esc(i.unidad || '')})</option>`).join('');
+            renderConversiones();
+        }
+
+        function renderConversiones() {
+            document.getElementById('lista-conversiones').innerHTML = config.conversiones.length
+                ? config.conversiones.map((c, i) => {
+                    const ins = insumosDisponibles().find(x => x.codigo === c.insumo);
+                    return `<tr><td class="p-2">${esc(ins ? ins.nombre : c.insumo)}</td><td class="p-2">${esc(c.unidad)}</td>
+                        <td class="p-2 text-right">${round4(c.factor)} ${esc(ins ? ins.unidad : '')}</td>
+                        <td class="p-2 text-right"><button onclick="eliminarConversion(${i})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+                }).join('')
+                : '<tr><td colspan="4" class="p-3 text-center text-slate-400">Sin conversiones definidas.</td></tr>';
+        }
+
+        async function agregarConversion() {
+            const insumo = document.getElementById('conv-insumo').value;
+            const unidad = document.getElementById('conv-unidad').value.trim().toUpperCase();
+            const factor = parseFloat(document.getElementById('conv-factor').value);
+            if (!insumo || !unidad || !(factor > 0)) { showToast('Completa insumo, unidad y factor.', 'error'); return; }
+            config.conversiones = config.conversiones.filter(c => !(c.insumo === insumo && c.unidad === unidad));
+            config.conversiones.push({ insumo, unidad, factor });
+            await persistAll();
+            document.getElementById('conv-unidad').value = '';
+            document.getElementById('conv-factor').value = '';
+            renderConversiones();
+            showToast('Conversión guardada.');
+        }
+        async function eliminarConversion(i) { config.conversiones.splice(i, 1); await persistAll(); renderConversiones(); }
+
+        async function guardarAjustes() {
+            config.baseReparto = document.getElementById('set-base-reparto').value;
+            config.modoCIF = document.getElementById('set-modo-cif').value;
+            config.tasaCIF = parseFloat(document.getElementById('set-tasa-cif').value) || 0;
+            config.mermaNormalPct = parseFloat(document.getElementById('set-merma-normal').value) || 0;
+            Object.keys(CUENTAS_DEFAULT).forEach(k => {
+                const el = document.getElementById('cta-' + k);
+                if (el && el.value.trim()) config.cuentas[k] = el.value.trim();
+            });
+            registrarBitacora('ajustes', 'Ajustes de producción actualizados');
+            await persistAll();
+            renderSettings();
+            showToast('Ajustes guardados.');
+        }
+    </script>
+
+    <script>
+        // ==================================================================
+        // ÓRDENES DE PRODUCCIÓN
+        // ==================================================================
+        function siguienteNumeroOrden() {
+            let max = 0;
+            Object.values(periodsData).forEach(d => (d.ordenes || []).forEach(o => {
+                const n = parseInt(String(o.numero || '').replace(/\D/g, ''), 10);
+                if (n > max) max = n;
+            }));
+            return 'OP-' + String(max + 1).padStart(4, '0');
+        }
+
+        function costoVigenteInsumo(codigo) {
+            const s = stockInsumos[codigo];
+            return s && s.costoProm > 0 ? +s.costoProm : 0;
+        }
+
+        async function crearOrden() {
+            const fecha = document.getElementById('op-fecha').value;
+            const codigo = document.getElementById('op-producto').value;
+            const cantidad = parseFloat(document.getElementById('op-cantidad').value);
+            if (!fecha) { showToast('Falta la fecha.', 'error'); return; }
+            if (!codigo) { showToast('Elige un producto. Si no hay ninguno, créalo en Productos y Recetas.', 'error'); return; }
+            if (!(cantidad > 0)) { showToast('La cantidad programada debe ser mayor que cero.', 'error'); return; }
+            if (fecha.slice(0, 7) !== config.periodoActivo) { showToast('La fecha no corresponde al periodo activo (' + formatPeriodoLabel(config.periodoActivo) + ').', 'error'); return; }
+            const prod = config.productos.find(p => p.codigo === codigo);
+            const receta = config.recetas[codigo] || [];
+            const insumos = receta.map(i => {
+                const cant = round4((+i.cantidad || 0) * cantidad);
+                const costo = costoVigenteInsumo(i.codigo);
+                return {
+                    codigo: i.codigo, nombre: i.nombre, unidad: i.unidad, grupo: i.grupo || 'mp',
+                    cantidadReceta: cant, cantidad: cant, unidadIngreso: i.unidad, factor: 1,
+                    costoUnitario: costo, importe: round2(cant * costo)
+                };
+            });
+            ordenes.push({
+                id: Date.now(), numero: siguienteNumeroOrden(), fecha, estado: 'abierta',
+                productoCodigo: codigo, productoNombre: prod.nombre, unidad: prod.unidad,
+                cantidadProgramada: cantidad, cantidadBuena: 0, mermaNormal: 0, mermaAnormal: 0, motivoMerma: '',
+                insumos, horas: [],
+                registradoPor: config.usuarioActivo || 'Sin identificar', fechaRegistro: new Date().toISOString()
+            });
+            registrarBitacora('orden', 'Orden creada para ' + cantidad + ' ' + prod.unidad + ' de ' + prod.nombre);
+            await persistAll();
+            document.getElementById('op-cantidad').value = '';
+            renderOrdenes();
+            actualizarBadgeAlertas();
+            showToast('Orden creada.');
+        }
+
+        function renderOrdenes() {
+            const sel = document.getElementById('op-producto');
+            sel.innerHTML = config.productos.length
+                ? config.productos.map(p => `<option value="${esc(p.codigo)}">${esc(p.nombre)}</option>`).join('')
+                : '<option value="">Primero crea un producto</option>';
+
+            const cont = document.getElementById('lista-ordenes');
+            const vacio = document.getElementById('ordenes-vacio');
+            if (!ordenes.length) { cont.innerHTML = ''; vacio.classList.remove('hidden'); return; }
+            vacio.classList.add('hidden');
+            const tasa = tasaVigente();
+            const insumosOpc = insumosDisponibles().map(i => `<option value="${esc(i.codigo)}">${esc(i.nombre)} (${esc(i.unidad || '')})</option>`).join('');
+            const operariosOpc = config.operarios.map(o => `<option value="${esc(o.nombre)}">${esc(o.nombre)} — S/ ${fmt(o.tarifa)}/h</option>`).join('');
+
+            cont.innerHTML = ordenes.slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).map(o => {
+                const c = costosDeOrden(o, tasa);
+                const cerrada = o.estado === 'cerrada';
+                const filasInsumos = (o.insumos || []).map((i, idx) => `
+                    <tr>
+                        <td class="p-2">${esc(i.nombre)}</td>
+                        <td class="p-2 text-right text-slate-400">${round4(i.cantidadReceta || 0)}</td>
+                        <td class="p-2 text-right">
+                            ${cerrada ? round4(i.cantidad) : `<input type="number" step="0.0001" value="${round4(i.cantidad)}" onchange="cambiarCantidadInsumo(${o.id},${idx},this.value)" class="w-24 border border-slate-300 rounded px-1 py-0.5 text-right text-xs">`}
+                        </td>
+                        <td class="p-2">${esc(i.unidad || '')}</td>
+                        <td class="p-2 text-right">${fmt(i.costoUnitario)}</td>
+                        <td class="p-2 text-right font-semibold">${fmt(i.importe)}</td>
+                        <td class="p-2 text-right">${cerrada ? '' : `<button onclick="quitarInsumoOrden(${o.id},${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>`}</td>
+                    </tr>`).join('') || '<tr><td colspan="7" class="p-3 text-center text-slate-400">Sin insumos cargados.</td></tr>';
+
+                const filasHoras = (o.horas || []).map((h, idx) => `
+                    <tr>
+                        <td class="p-2">${esc(h.operario)}</td>
+                        <td class="p-2 text-right">${round2(h.horas)}</td>
+                        <td class="p-2 text-right">${fmt(h.tarifa)}</td>
+                        <td class="p-2 text-right font-semibold">${fmt(h.importe)}</td>
+                        <td class="p-2 text-right">${cerrada ? '' : `<button onclick="quitarHoraOrden(${o.id},${idx})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash"></i></button>`}</td>
+                    </tr>`).join('') || '<tr><td colspan="5" class="p-3 text-center text-slate-400">Sin horas registradas.</td></tr>';
+
+                return `
+                <div class="bg-white rounded-2xl shadow-sm border ${cerrada ? 'border-slate-200' : 'border-cyan-300'} overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+                        <div>
+                            <p class="font-bold text-slate-800">${esc(o.numero)} — ${esc(o.productoNombre)}
+                                <span class="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${cerrada ? 'bg-slate-200 text-slate-700' : 'bg-cyan-100 text-cyan-800'}">${cerrada ? 'CERRADA' : 'ABIERTA'}</span>
+                            </p>
+                            <p class="text-[11px] text-slate-500">${esc(o.fecha)} · Programado: ${round2(o.cantidadProgramada)} ${esc(o.unidad)}${cerrada ? ' · Buenas: ' + round2(o.cantidadBuena) + ' ' + esc(o.unidad) : ''}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] text-slate-500 uppercase font-bold">Costo total</p>
+                            <p class="text-lg font-black text-emerald-600">S/ ${fmt(c.total)}</p>
+                            ${cerrada ? `<p class="text-[11px] text-slate-500">Unitario: S/ ${fmt(c.costoUnitario)}</p>` : ''}
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-4">
+                        <div>
+                            <p class="text-xs font-bold text-slate-700 mb-1">Materia prima e insumos</p>
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 font-semibold"><tr>
+                                    <th class="p-2">Insumo</th><th class="p-2 text-right">Receta</th><th class="p-2 text-right">Consumo real</th>
+                                    <th class="p-2">Unidad</th><th class="p-2 text-right">Costo unit.</th><th class="p-2 text-right">Importe</th><th class="p-2"></th>
+                                </tr></thead>
+                                <tbody class="divide-y divide-slate-100">${filasInsumos}</tbody>
+                            </table>
+                            ${cerrada ? '' : `
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mt-2">
+                                <select id="add-ins-cod-${o.id}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs">${insumosOpc || '<option value="">Sin insumos en 09</option>'}</select>
+                                <input type="number" step="0.0001" id="add-ins-cant-${o.id}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs" placeholder="Cantidad">
+                                <select id="add-ins-grupo-${o.id}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs"><option value="mp">Materia prima</option><option value="aux">Material auxiliar</option></select>
+                                <button onclick="agregarInsumoOrden(${o.id})" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Agregar insumo</button>
+                            </div>`}
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-bold text-slate-700 mb-1">Mano de obra directa</p>
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-100 font-semibold"><tr>
+                                    <th class="p-2">Operario</th><th class="p-2 text-right">Horas</th><th class="p-2 text-right">Tarifa S/</th><th class="p-2 text-right">Importe</th><th class="p-2"></th>
+                                </tr></thead>
+                                <tbody class="divide-y divide-slate-100">${filasHoras}</tbody>
+                            </table>
+                            ${cerrada ? '' : `
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
+                                <select id="add-h-op-${o.id}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs">${operariosOpc || '<option value="">Registra operarios primero</option>'}</select>
+                                <input type="number" step="0.25" id="add-h-horas-${o.id}" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs" placeholder="Horas">
+                                <button onclick="agregarHoraOrden(${o.id})" class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Agregar horas</button>
+                            </div>`}
+                        </div>
+
+                        <div class="bg-slate-50 rounded-xl p-3 text-xs grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div><span class="text-slate-500">Materia prima:</span> <b>S/ ${fmt(c.mp)}</b></div>
+                            <div><span class="text-slate-500">Mano de obra:</span> <b>S/ ${fmt(c.mo)}</b></div>
+                            <div><span class="text-slate-500">Indirectos:</span> <b>S/ ${fmt(c.cif)}</b></div>
+                            <div><span class="text-slate-500">Total:</span> <b class="text-emerald-700">S/ ${fmt(c.total)}</b></div>
+                        </div>
+
+                        ${cerrada ? `
+                        <div class="flex flex-wrap gap-3 items-center text-xs">
+                            <span class="text-slate-500">Merma normal: <b>${round2(o.mermaNormal)}</b></span>
+                            <span class="text-slate-500">Merma anormal: <b>${round2(o.mermaAnormal)}</b> (S/ ${fmt(c.valorMermaAnormal)})</span>
+                            ${o.motivoMerma ? `<span class="text-slate-500">Motivo: ${esc(o.motivoMerma)}</span>` : ''}
+                            <button onclick="reabrirOrden(${o.id})" class="ml-auto text-amber-700 hover:text-amber-900 font-semibold"><i class="fa-solid fa-lock-open"></i> Reabrir</button>
+                        </div>` : `
+                        <div class="border-t border-slate-100 pt-3">
+                            <p class="text-xs font-bold text-slate-700 mb-2">Cerrar la orden</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+                                <div><label class="block text-[10px] font-semibold text-slate-600">Unidades buenas</label>
+                                    <input type="number" step="0.01" id="cierre-buenas-${o.id}" value="${o.cantidadProgramada}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs"></div>
+                                <div><label class="block text-[10px] font-semibold text-slate-600">Merma normal</label>
+                                    <input type="number" step="0.01" id="cierre-mnorm-${o.id}" value="0" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs"></div>
+                                <div><label class="block text-[10px] font-semibold text-slate-600">Merma anormal</label>
+                                    <input type="number" step="0.01" id="cierre-manorm-${o.id}" value="0" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs"></div>
+                                <div><label class="block text-[10px] font-semibold text-slate-600">Motivo de la merma anormal</label>
+                                    <input id="cierre-motivo-${o.id}" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs" placeholder="Opcional"></div>
+                                <div class="flex items-end gap-1">
+                                    <button onclick="cerrarOrden(${o.id})" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Cerrar orden</button>
+                                    <button onclick="eliminarOrden(${o.id})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-2 py-1.5 rounded-lg" title="Eliminar orden"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>`}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function buscarOrden(id) { return ordenes.find(o => o.id === id); }
+
+        async function cambiarCantidadInsumo(id, idx, valor) {
+            const o = buscarOrden(id); if (!o) return;
+            const cant = parseFloat(valor);
+            if (!(cant >= 0)) { showToast('Cantidad no válida.', 'error'); renderOrdenes(); return; }
+            o.insumos[idx].cantidad = round4(cant);
+            o.insumos[idx].importe = round2(cant * (+o.insumos[idx].costoUnitario || 0));
+            await persistAll();
+            renderOrdenes();
+            actualizarBadgeAlertas();
+        }
+
+        async function agregarInsumoOrden(id) {
+            const o = buscarOrden(id); if (!o) return;
+            const cod = document.getElementById('add-ins-cod-' + id).value;
+            const cant = parseFloat(document.getElementById('add-ins-cant-' + id).value);
+            const grupo = document.getElementById('add-ins-grupo-' + id).value;
+            if (!cod) { showToast('Elige un insumo.', 'error'); return; }
+            if (!(cant > 0)) { showToast('La cantidad debe ser mayor que cero.', 'error'); return; }
+            const ins = insumosDisponibles().find(i => i.codigo === cod);
+            const costo = costoVigenteInsumo(cod);
+            const ya = o.insumos.find(i => i.codigo === cod);
+            if (ya) { ya.cantidad = round4(cant); ya.importe = round2(cant * costo); }
+            else o.insumos.push({ codigo: cod, nombre: ins.nombre, unidad: ins.unidad, grupo, cantidadReceta: 0, cantidad: round4(cant), unidadIngreso: ins.unidad, factor: 1, costoUnitario: costo, importe: round2(cant * costo) });
+            await persistAll();
+            renderOrdenes();
+        }
+
+        async function quitarInsumoOrden(id, idx) {
+            const o = buscarOrden(id); if (!o) return;
+            o.insumos.splice(idx, 1);
+            await persistAll();
+            renderOrdenes();
+        }
+
+        async function agregarHoraOrden(id) {
+            const o = buscarOrden(id); if (!o) return;
+            const nombre = document.getElementById('add-h-op-' + id).value;
+            const horas = parseFloat(document.getElementById('add-h-horas-' + id).value);
+            if (!nombre) { showToast('Registra primero a los operarios en la pestaña Mano de Obra.', 'error'); return; }
+            if (!(horas > 0)) { showToast('Las horas deben ser mayores que cero.', 'error'); return; }
+            const op = config.operarios.find(x => x.nombre === nombre);
+            const ya = (o.horas || []).find(h => h.operario === nombre);
+            if (ya) { ya.horas = round2(+ya.horas + horas); ya.importe = round2(ya.horas * op.tarifa); }
+            else o.horas.push({ operario: nombre, horas: round2(horas), tarifa: op.tarifa, importe: round2(horas * op.tarifa) });
+            await persistAll();
+            renderOrdenes();
+            actualizarBadgeAlertas();
+        }
+
+        async function quitarHoraOrden(id, idx) {
+            const o = buscarOrden(id); if (!o) return;
+            o.horas.splice(idx, 1);
+            await persistAll();
+            renderOrdenes();
+        }
+
+        async function cerrarOrden(id) {
+            const o = buscarOrden(id); if (!o) return;
+            const buenas = parseFloat(document.getElementById('cierre-buenas-' + id).value);
+            const mnorm = parseFloat(document.getElementById('cierre-mnorm-' + id).value) || 0;
+            const manorm = parseFloat(document.getElementById('cierre-manorm-' + id).value) || 0;
+            const motivo = document.getElementById('cierre-motivo-' + id).value.trim();
+            if (!(buenas > 0)) { showToast('Indica cuántas unidades buenas salieron.', 'error'); return; }
+            if (!(o.insumos || []).length) { showToast('La orden no tiene insumos cargados.', 'error'); return; }
+            if (manorm > 0 && !motivo) { showToast('Indica el motivo de la merma anormal.', 'error'); return; }
+            o.cantidadBuena = round2(buenas);
+            o.mermaNormal = round2(mnorm);
+            o.mermaAnormal = round2(manorm);
+            o.motivoMerma = motivo;
+            o.estado = 'cerrada';
+            o.fechaCierre = hoyPeru();
+            registrarBitacora('orden', 'Orden ' + o.numero + ' cerrada con ' + round2(buenas) + ' ' + o.unidad + ' de ' + o.productoNombre);
+            await persistAll();
+            renderOrdenes();
+            actualizarBadgeAlertas();
+            showToast('Orden cerrada. El producto terminado entrará a 09 Inventario.');
+        }
+
+        async function reabrirOrden(id) {
+            const o = buscarOrden(id); if (!o) return;
+            if (!confirm('¿Reabrir la orden ' + o.numero + '? Volverá a contar como producción en proceso.')) return;
+            o.estado = 'abierta'; o.fechaCierre = '';
+            registrarBitacora('orden', 'Orden ' + o.numero + ' reabierta');
+            await persistAll();
+            renderOrdenes();
+            actualizarBadgeAlertas();
+        }
+
+        async function eliminarOrden(id) {
+            const o = buscarOrden(id); if (!o) return;
+            if (!confirm('¿Eliminar la orden ' + o.numero + '?')) return;
+            ordenes = ordenes.filter(x => x.id !== id);
+            registrarBitacora('orden', 'Orden ' + o.numero + ' eliminada');
+            await persistAll();
+            renderOrdenes();
+            actualizarBadgeAlertas();
+        }
+    </script>
+
+    <script>
+        // ==================================================================
+        // CIERRE DEL MES Y ASIENTO PARA 04 LIBRO DIARIO
+        // ==================================================================
+        // Arma el asiento resumen del periodo. La mano de obra y los gastos indirectos
+        // NO se cargan aquí: ya los registraron 05 Personal y 06 Activos Fijos, y llegan
+        // al costo de producción por el destino de Clase 9 configurado en el 04. Lo que
+        // este asiento aporta es el consumo de almacén y el ingreso de lo producido.
+        function construirAsiento() {
+            const r = resumenDelMes();
+            const ct = config.cuentas;
+            const lineas = [];
+            let consumoMP = 0, consumoAux = 0;
+            ordenes.forEach(o => (o.insumos || []).forEach(i => {
+                if ((i.grupo || 'mp') === 'aux') consumoAux += (+i.importe || 0); else consumoMP += (+i.importe || 0);
+            }));
+            consumoMP = round2(consumoMP); consumoAux = round2(consumoAux);
+
+            if (consumoMP > 0) {
+                lineas.push({ cuenta: ct.mpDebe, debe: consumoMP, haber: 0 });
+                lineas.push({ cuenta: ct.mpHaber, debe: 0, haber: consumoMP });
+            }
+            if (consumoAux > 0) {
+                lineas.push({ cuenta: ct.auxDebe, debe: consumoAux, haber: 0 });
+                lineas.push({ cuenta: ct.auxHaber, debe: 0, haber: consumoAux });
+            }
+            const consumoTotal = round2(consumoMP + consumoAux);
+            if (consumoTotal > 0) {
+                lineas.push({ cuenta: ct.ccProduccion, debe: consumoTotal, haber: 0 });
+                lineas.push({ cuenta: ct.cargas, debe: 0, haber: consumoTotal });
+            }
+            const produccionDelMes = round2(r.pt + r.merma);
+            if (produccionDelMes > 0) {
+                if (r.pt > 0) lineas.push({ cuenta: ct.ptDebe, debe: r.pt, haber: 0 });
+                if (r.merma > 0) lineas.push({ cuenta: ct.mermaDebe, debe: r.merma, haber: 0 });
+                lineas.push({ cuenta: ct.ptHaber, debe: 0, haber: produccionDelMes });
+            }
+            if (r.merma > 0) {
+                lineas.push({ cuenta: ct.ccMerma, debe: r.merma, haber: 0 });
+                lineas.push({ cuenta: ct.cargas, debe: 0, haber: r.merma });
+            }
+            const pepAnterior = pepDelMesAnterior();
+            const variacionPEP = round2(r.pep - pepAnterior);
+            if (variacionPEP > 0) {
+                lineas.push({ cuenta: ct.pepDebe, debe: variacionPEP, haber: 0 });
+                lineas.push({ cuenta: ct.pepHaber, debe: 0, haber: variacionPEP });
+            } else if (variacionPEP < 0) {
+                lineas.push({ cuenta: ct.pepHaber, debe: -variacionPEP, haber: 0 });
+                lineas.push({ cuenta: ct.pepDebe, debe: 0, haber: -variacionPEP });
+            }
+            return { lineas, resumen: r, consumoMP, consumoAux, pepAnterior, variacionPEP };
+        }
+
+        function renderCierre() {
+            const a = construirAsiento();
+            const r = a.resumen;
+            document.getElementById('cierre-periodo-label').textContent = formatPeriodoLabel(config.periodoActivo);
+            document.getElementById('cierre-pt').textContent = 'S/ ' + fmt(r.pt);
+            document.getElementById('cierre-pep').textContent = 'S/ ' + fmt(r.pep);
+            document.getElementById('cierre-merma').textContent = 'S/ ' + fmt(r.merma);
+
+            const avisoCIF = document.getElementById('cierre-variacion-cif');
+            if (config.modoCIF === 'tasa' && Math.abs(r.variacionCIF) > 0.5) {
+                avisoCIF.classList.remove('hidden');
+                const signo = r.variacionCIF > 0 ? 'por debajo' : 'por encima';
+                avisoCIF.innerHTML = `<b>Diferencia en los gastos indirectos.</b> A las órdenes se les aplicó S/ ${fmt(r.cif)} con la tasa predeterminada, y el gasto real del mes fue S/ ${fmt(r.cifReal)}. La producción quedó valorizada S/ ${fmt(Math.abs(r.variacionCIF))} ${signo} del costo real. Esa diferencia se regulariza contra el costo de ventas; si prefieres que quede incorporada al costo de cada orden, cambia el modo a "solo al cerrar el mes" en Ajustes y vuelve a enviar el asiento.`;
+            } else { avisoCIF.classList.add('hidden'); }
+
+            const cuerpo = document.getElementById('cierre-asiento');
+            cuerpo.innerHTML = a.lineas.length
+                ? a.lineas.map(l => `<tr>
+                    <td class="p-2 font-mono">${esc(l.cuenta)}</td>
+                    <td class="p-2">${esc(nombreCuenta(l.cuenta))}</td>
+                    <td class="p-2 text-right">${l.debe ? fmt(l.debe) : ''}</td>
+                    <td class="p-2 text-right">${l.haber ? fmt(l.haber) : ''}</td>
+                </tr>`).join('')
+                : '<tr><td colspan="4" class="p-4 text-center text-slate-400">No hay movimientos de producción en este periodo.</td></tr>';
+            const td = a.lineas.reduce((s, l) => s + (+l.debe || 0), 0);
+            const th = a.lineas.reduce((s, l) => s + (+l.haber || 0), 0);
+            document.getElementById('cierre-total-debe').textContent = fmt(td);
+            document.getElementById('cierre-total-haber').textContent = fmt(th);
+        }
+
+        async function enviarAsientoAlDiario() {
+            const a = construirAsiento();
+            if (!a.lineas.length) { showToast('No hay nada que enviar en este periodo.', 'error'); return; }
+            const B = window.MypecarSync && MypecarSync.bandejaAsientos;
+            if (!B) { showToast('No se pudo preparar el envío. Revisa la conexión.', 'error'); return; }
+            if (!B.listo()) { await B.cargar(); }
+            if (!B.listo()) { showToast('Todavía no se pudo leer lo enviado antes. Inténtalo en unos segundos.', 'error'); return; }
+            B.poner({
+                origen: 'Resumen Producción', periodo: config.periodoActivo, fecha: ultimoDiaDelMes(config.periodoActivo),
+                glosa: 'Por el costo de producción del periodo ' + formatPeriodoLabel(config.periodoActivo),
+                preparadoPor: config.usuarioActivo || null,
+                nombres: Object.fromEntries(a.lineas.map(l => [l.cuenta, nombreCuenta(l.cuenta)])),
+                lineas: a.lineas
+            });
+            if (MypecarSync.enlace && MypecarSync.enlace.publicarTodo) await MypecarSync.enlace.publicarTodo();
+            registrarBitacora('cierre', 'Asiento de producción enviado al Libro Diario (' + formatPeriodoLabel(config.periodoActivo) + ')');
+            await persistAll();
+            showToast('Asiento enviado. Aparecerá en 04 Libro Diario, en "Asientos por recibir".');
+        }
+
+        // ==================================================================
+        // REPORTES
+        // ==================================================================
+        function renderReportes() {
+            const tasa = tasaVigente();
+            const cuerpo = document.getElementById('rep-hoja-costos');
+            cuerpo.innerHTML = ordenes.length
+                ? ordenes.slice().sort((a, b) => String(a.numero).localeCompare(String(b.numero))).map(o => {
+                    const c = costosDeOrden(o, tasa);
+                    return `<tr>
+                        <td class="p-2 font-semibold">${esc(o.numero)}</td>
+                        <td class="p-2">${esc(o.productoNombre)}</td>
+                        <td class="p-2">${o.estado === 'cerrada' ? 'Cerrada' : 'Abierta'}</td>
+                        <td class="p-2 text-right">${fmt(c.mp)}</td>
+                        <td class="p-2 text-right">${fmt(c.mo)}</td>
+                        <td class="p-2 text-right">${fmt(c.cif)}</td>
+                        <td class="p-2 text-right font-bold">${fmt(c.total)}</td>
+                        <td class="p-2 text-right">${o.estado === 'cerrada' ? round2(c.buenas) : '—'}</td>
+                        <td class="p-2 text-right">${o.estado === 'cerrada' ? fmt(c.costoUnitario) : '—'}</td>
+                    </tr>`;
+                }).join('')
+                : '<tr><td colspan="9" class="p-4 text-center text-slate-400">Sin órdenes en este periodo.</td></tr>';
+
+            const desv = [];
+            ordenesCerradas().forEach(o => (o.insumos || []).forEach(i => {
+                const receta = +i.cantidadReceta || 0;
+                const real = +i.cantidad || 0;
+                if (receta > 0 && Math.abs(real - receta) > 0.0001) {
+                    desv.push({ orden: o.numero, insumo: i.nombre, receta, real, dif: real - receta, pct: (real - receta) / receta * 100 });
+                }
+            }));
+            const cDesv = document.getElementById('rep-desviaciones');
+            const vDesv = document.getElementById('rep-desviaciones-vacio');
+            if (!desv.length) { cDesv.innerHTML = ''; vDesv.classList.remove('hidden'); }
+            else {
+                vDesv.classList.add('hidden');
+                cDesv.innerHTML = desv.map(d => `<tr>
+                    <td class="p-2">${esc(d.orden)}</td><td class="p-2">${esc(d.insumo)}</td>
+                    <td class="p-2 text-right">${round4(d.receta)}</td><td class="p-2 text-right">${round4(d.real)}</td>
+                    <td class="p-2 text-right ${d.dif > 0 ? 'text-rose-600' : 'text-emerald-600'}">${round4(d.dif)}</td>
+                    <td class="p-2 text-right ${Math.abs(d.pct) > 10 ? 'font-bold text-rose-600' : ''}">${fmt(d.pct)}%</td>
+                </tr>`).join('');
+            }
+
+            const conMerma = ordenesCerradas().filter(o => (+o.mermaNormal || 0) > 0 || (+o.mermaAnormal || 0) > 0);
+            const cMer = document.getElementById('rep-mermas');
+            const vMer = document.getElementById('rep-mermas-vacio');
+            if (!conMerma.length) { cMer.innerHTML = ''; vMer.classList.remove('hidden'); }
+            else {
+                vMer.classList.add('hidden');
+                cMer.innerHTML = conMerma.map(o => {
+                    const c = costosDeOrden(o, tasa);
+                    return `<tr>
+                        <td class="p-2">${esc(o.numero)}</td><td class="p-2">${esc(o.productoNombre)}</td>
+                        <td class="p-2 text-right">${round2(o.mermaNormal)}</td>
+                        <td class="p-2 text-right">${round2(o.mermaAnormal)}</td>
+                        <td class="p-2 text-right">${fmt(c.valorMermaAnormal)}</td>
+                        <td class="p-2">${esc(o.motivoMerma || '')}</td>
+                    </tr>`;
+                }).join('');
+            }
+        }
+
+        async function exportarHojaCostosExcel() {
+            const tasa = tasaVigente();
+            const wb = new ExcelJS.Workbook();
+            const ws = wb.addWorksheet('Hoja de costos');
+            ws.addRow([config.razonSocial || config.nombreComercial || '']);
+            ws.addRow(['Hoja de costos por orden — ' + formatPeriodoLabel(config.periodoActivo)]);
+            ws.addRow([]);
+            ws.addRow(['Orden', 'Producto', 'Estado', 'Materia prima', 'Mano de obra', 'Indirectos', 'Costo total', 'Unid. buenas', 'Costo unitario']);
+            ordenes.forEach(o => {
+                const c = costosDeOrden(o, tasa);
+                ws.addRow([o.numero, o.productoNombre, o.estado === 'cerrada' ? 'Cerrada' : 'Abierta', c.mp, c.mo, c.cif, c.total, o.estado === 'cerrada' ? c.buenas : '', o.estado === 'cerrada' ? c.costoUnitario : '']);
+            });
+            const buf = await wb.xlsx.writeBuffer();
+            descargar(new Blob([buf]), 'Hoja_Costos_Produccion_' + config.periodoActivo + '.xlsx');
+        }
+
+        async function exportarCierreExcel() {
+            const a = construirAsiento();
+            const wb = new ExcelJS.Workbook();
+            const ws = wb.addWorksheet('Cierre');
+            ws.addRow([config.razonSocial || config.nombreComercial || '']);
+            ws.addRow(['Asiento resumen de producción — ' + formatPeriodoLabel(config.periodoActivo)]);
+            ws.addRow([]);
+            ws.addRow(['Cuenta', 'Denominación', 'Debe', 'Haber']);
+            a.lineas.forEach(l => ws.addRow([l.cuenta, nombreCuenta(l.cuenta), l.debe || '', l.haber || '']));
+            const buf = await wb.xlsx.writeBuffer();
+            descargar(new Blob([buf]), 'Cierre_Produccion_' + config.periodoActivo + '.xlsx');
+        }
+
+        function descargar(blob, nombre) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = nombre; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // ==================================================================
+        // ALERTAS (se calculan en vivo, igual que en las otras apps)
+        // ==================================================================
+        function calcularAlertas() {
+            const avisos = [];
+            const hoy = hoyPeru();
+            ordenesAbiertas().forEach(o => {
+                const dias = Math.round((new Date(hoy) - new Date(o.fecha)) / 86400000);
+                if (dias > 15) avisos.push({ nivel: 'media', texto: 'La orden ' + o.numero + ' (' + o.productoNombre + ') lleva ' + dias + ' días abierta.' });
+                if (!(o.insumos || []).length) avisos.push({ nivel: 'alta', texto: 'La orden ' + o.numero + ' no tiene insumos cargados.' });
+            });
+            ordenesCerradas().forEach(o => {
+                if (!(o.horas || []).length) avisos.push({ nivel: 'media', texto: 'La orden ' + o.numero + ' se cerró sin horas de mano de obra registradas.' });
+                const tope = (+config.mermaNormalPct || 0) / 100;
+                const total = (+o.cantidadBuena || 0) + (+o.mermaNormal || 0) + (+o.mermaAnormal || 0);
+                if (tope > 0 && total > 0 && ((+o.mermaNormal || 0) / total) > tope) {
+                    avisos.push({ nivel: 'media', texto: 'La merma de la orden ' + o.numero + ' supera el ' + config.mermaNormalPct + '% tolerado.' });
+                }
+                (o.insumos || []).forEach(i => {
+                    const receta = +i.cantidadReceta || 0;
+                    if (receta > 0 && Math.abs((+i.cantidad - receta) / receta) > 0.1) {
+                        avisos.push({ nivel: 'baja', texto: 'En la orden ' + o.numero + ', el consumo de ' + i.nombre + ' se aparta más de 10% de la receta.' });
+                    }
+                });
+            });
+            ordenesAbiertas().forEach(o => (o.insumos || []).forEach(i => {
+                const s = stockInsumos[i.codigo];
+                if (s && (+s.cantidad || 0) < (+i.cantidad || 0)) {
+                    avisos.push({ nivel: 'alta', texto: 'No alcanza el stock de ' + i.nombre + ' para la orden ' + o.numero + ' (hay ' + round2(s.cantidad) + ', se necesitan ' + round2(i.cantidad) + ').' });
+                }
+            }));
+            if (config.modoCIF === 'tasa' && tasaVigente() === 0 && totalIndirectos() > 0) {
+                avisos.push({ nivel: 'media', texto: 'No hay tasa de gastos indirectos configurada ni mes anterior de referencia: las órdenes se están valorizando sin indirectos.' });
+            }
+            return avisos;
+        }
+
+        function renderAlertas() {
+            const avisos = calcularAlertas();
+            const cont = document.getElementById('lista-alertas');
+            const vacio = document.getElementById('alertas-vacio');
+            if (!avisos.length) { cont.innerHTML = ''; vacio.classList.remove('hidden'); return; }
+            vacio.classList.add('hidden');
+            const color = { alta: 'text-rose-600', media: 'text-amber-600', baja: 'text-slate-500' };
+            cont.innerHTML = avisos.map(a => `<div class="p-3 flex items-start gap-3">
+                <i class="fa-solid fa-circle-exclamation ${color[a.nivel]} mt-0.5"></i>
+                <p class="text-xs text-slate-700">${esc(a.texto)}</p>
+            </div>`).join('');
+        }
+
+        function actualizarBadgeAlertas() {
+            const n = calcularAlertas().length;
+            const b = document.getElementById('tab-alertas-badge');
+            if (!b) return;
+            b.textContent = n;
+            b.classList.toggle('hidden', n === 0);
+        }
+    </script>
+
+    <script>
+        // Sello MYPECAR (mismo icono que las otras 9 apps).
+        const MYPECAR_ICONO_B64 = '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';
+    </script>
+
+    <script>
+        // ==================================================================
+        // ENLACE CON LAS DEMÁS APPS
+        // ==================================================================
+        // Movimientos que se le entregan a 09 Inventario: la salida de los insumos que
+        // consumió cada orden y la entrada del producto terminado de las órdenes cerradas.
+        // La salida va sin costo unitario a propósito: el kardex de 09 la valoriza con su
+        // propio método (promedio ponderado o PEPS), que es el oficial del inventario.
+        function movimientosParaInventario() {
+            const movs = [];
+            const guardadasOrd = ordenes, guardadosGI = indirectos;
+            Object.keys(periodsData).sort().forEach(per => {
+                const d = periodsData[per] || {};
+                ordenes = d.ordenes || []; indirectos = d.indirectos || [];
+                const tasa = tasaVigente();
+                (d.ordenes || []).forEach(o => {
+                    (o.insumos || []).forEach(i => {
+                        if (!((+i.cantidad || 0) > 0)) return;
+                        movs.push({
+                            fecha: o.fecha, tipo: 'salida', comprobante: o.numero, puntoVenta: 'PV1',
+                            productoCodigo: i.codigo, productoNombre: i.nombre, unidad: i.unidad,
+                            cantidad: +i.cantidad, costoUnitario: null, monto: null,
+                            registradoPor: o.registradoPor || 'Producción', fechaRegistro: o.fechaRegistro || ''
+                        });
+                    });
+                    if (o.estado === 'cerrada' && (+o.cantidadBuena || 0) > 0) {
+                        const c = costosDeOrden(o, tasa);
+                        movs.push({
+                            fecha: o.fechaCierre || o.fecha, tipo: 'entrada', comprobante: o.numero, puntoVenta: 'PV1',
+                            productoCodigo: o.productoCodigo, productoNombre: o.productoNombre, unidad: o.unidad,
+                            cantidad: +o.cantidadBuena, costoUnitario: c.costoUnitario, monto: c.valorPT,
+                            registradoPor: o.registradoPor || 'Producción', fechaRegistro: o.fechaRegistro || ''
+                        });
+                    }
+                });
+            });
+            ordenes = guardadasOrd; indirectos = guardadosGI;
+            return movs;
+        }
+
+        window.mypecarConstruirSnapshots = function () {
+            try {
+                if (typeof config === 'undefined' || !config.periodoActivo) return {};
+                const empresa = { ruc: config.ruc, razonSocial: config.razonSocial, nombreComercial: config.nombreComercial };
+                const r = resumenDelMes();
+
+                let fotoAsientos = null;
+                try {
+                    const B = window.MypecarSync && MypecarSync.bandejaAsientos;
+                    fotoAsientos = B ? B.foto() : null;
+                } catch (e) { console.warn('Enlace: no se pudo leer la bandeja de asientos:', e); }
+
+                // Catálogo de productos terminados, para que 09 los reconozca por nombre y unidad.
+                const productosPT = config.productos.map(p => ({ codigo: p.codigo, nombre: p.nombre, unidad: p.unidad, stockMinimo: 0, controlaStock: true }));
+
+                return {
+                    ...(fotoAsientos ? { asientos: fotoAsientos } : {}),
+                    inventario: {
+                        tipo: 'movimientos_inventario', origen: 'produccion', generadoEl: new Date().toISOString(),
+                        empresa, puntosVenta: [{ codigo: 'PV1', nombre: 'Principal' }],
+                        productos: productosPT, movimientos: movimientosParaInventario()
+                    },
+                    reportes: {
+                        tipo: 'produccion', generadoEl: new Date().toISOString(),
+                        empresa, periodoActivo: config.periodoActivo,
+                        baseReparto: config.baseReparto, modoCIF: config.modoCIF,
+                        resumen: {
+                            materiaPrima: r.mp, manoObra: r.mo, indirectos: r.cif, costoTotal: r.total,
+                            productoTerminado: r.pt, mermaAnormal: r.merma, produccionEnProceso: r.pep,
+                            unidades: r.unidades, indirectosReales: r.cifReal, variacionIndirectos: r.variacionCIF
+                        },
+                        porProducto: r.porProducto,
+                        ordenes: ordenes.map(o => {
+                            const c = costosDeOrden(o, r.tasa);
+                            return {
+                                numero: o.numero, fecha: o.fecha, estado: o.estado,
+                                producto: o.productoNombre, unidad: o.unidad,
+                                materiaPrima: c.mp, manoObra: c.mo, indirectos: c.cif,
+                                costoTotal: c.total, unidadesBuenas: c.buenas, costoUnitario: c.costoUnitario,
+                                mermaNormal: +o.mermaNormal || 0, mermaAnormal: +o.mermaAnormal || 0
+                            };
+                        })
+                    }
+                };
+            } catch (e) { console.warn('Enlace: no se pudo armar la foto de Producción:', e); return {}; }
+        };
+
+        // Stock y costo de los insumos: llegan solos desde 09 Inventario.
+        (function () {
+            const FUENTES = [{ app: 'inventario', tipo: 'stock', nombre: 'stock_inventario' }];
+            async function alRecibir(app, tipo, archivo) {
+                let p = null;
+                try { p = JSON.parse(await archivo.text()); } catch (e) { return; }
+                if (!p) return;
+                if (Array.isArray(p.productos)) {
+                    catalogoInsumos = p.productos.map(x => ({ codigo: x.codigo, nombre: x.nombre, unidad: x.unidad }));
+                }
+                const mapa = {};
+                (p.items || []).forEach(it => {
+                    if (!mapa[it.productoCodigo]) mapa[it.productoCodigo] = { cantidad: 0, valor: 0 };
+                    mapa[it.productoCodigo].cantidad += (+it.cantidad || 0);
+                    mapa[it.productoCodigo].valor += (+it.costoProm || 0) * (+it.cantidad || 0);
+                });
+                stockInsumos = {};
+                Object.keys(mapa).forEach(k => {
+                    const m = mapa[k];
+                    stockInsumos[k] = { cantidad: round4(m.cantidad), costoProm: m.cantidad > 0 ? round4(m.valor / m.cantidad) : 0 };
+                });
+                fechaDatos09 = p.generadoEl || new Date().toISOString();
+            }
+            function alTerminar() {
+                const activa = document.querySelector('.tab-content:not(.hidden)');
+                if (activa && activa.id === 'tab-dashboard') renderDashboard();
+                if (activa && activa.id === 'tab-ordenes') renderOrdenes();
+                actualizarBadgeAlertas();
+            }
+            function iniciar() {
+                if (!window.MypecarSync || !window.MypecarSync.enlace) return setTimeout(iniciar, 1500);
+                window.MypecarSync.enlace.automatico(FUENTES, alRecibir, alTerminar);
+                window.actualizarDesdeLosModulos = async function () {
+                    const r = await window.MypecarSync.enlace.sincronizar(FUENTES, alRecibir, alTerminar, true);
+                    showToast(r.length ? 'Insumos actualizados desde 09 Inventario.' : 'No se encontraron datos de 09 Inventario (o no tienes acceso a ese módulo).', r.length ? undefined : 'error');
+                };
+            }
+            window.addEventListener('load', () => setTimeout(iniciar, 2000));
+        })();
+
+        window.addEventListener('DOMContentLoaded', inicializarApp);
+    </script>
+</body>
+</html>
