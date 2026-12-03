@@ -1,6 +1,6 @@
 # MYPECAR PLUS — instrucciones para Claude Code
 
-Sistema contable en línea para MYPEs peruanas. Son 9 apps HTML estáticas (01 Ventas, 02 Compras, 03 Caja y Bancos, 04 Libro Diario, 05 Personal, 06 Activos Fijos, 07 Reportes, 08 Auditoría, 09 Inventario) más `index.html` (landing pública, es la página de inicio de mypecar.net.pe), `modulos.html` (pantalla de módulos de la aplicación, en mypecar.net.pe/modulos), `legal.html`, `mypecar-login.js`, `mypecar-sync.js`, `mypecar-mobile.js` y `mypecar-ruc-gratis.js`. Se publican en un Worker de Cloudflare en mypecar.net.pe. Los datos viven en Supabase (proyecto `byucdwgerwpoqicklycf`, plan Free, sin backups automáticos).
+Sistema contable en línea para MYPEs peruanas. Son 10 apps HTML estáticas (01 Ventas, 02 Compras, 03 Caja y Bancos, 04 Libro Diario, 05 Personal, 06 Activos Fijos, 07 Reportes, 08 Auditoría, 09 Inventario, 10 Producción) más `index.html` (landing pública, es la página de inicio de mypecar.net.pe), `modulos.html` (pantalla de módulos de la aplicación, en mypecar.net.pe/modulos), `legal.html`, `mypecar-login.js`, `mypecar-sync.js`, `mypecar-mobile.js` y `mypecar-ruc-gratis.js`. Se publican en un Worker de Cloudflare en mypecar.net.pe. Los datos viven en Supabase (proyecto `byucdwgerwpoqicklycf`, plan Free, sin backups automáticos).
 
 El dueño no programa. Explica todo en español, en lenguaje sencillo, y haz el trabajo técnico tú mismo.
 
@@ -14,7 +14,7 @@ El dueño no programa. Explica todo en español, en lenguaje sencillo, y haz el 
 - Nunca pongas claves privadas, `service_role` ni contraseñas en el código. En el frontend solo va la clave `sb_publishable_…`.
 - Cada empresa solo debe ver sus propios datos (`es_miembro_de_empresa(empresa_id)`). El login y el cambio de empresa no deben romperse.
 - No declares resuelto algo que no hayas probado. Distingue siempre: diagnosticado, corregido, pendiente.
-- Los archivos `mypecar-sync.js` y `mypecar-login.js` deben conservar exactamente ese nombre: las 9 apps los cargan por nombre.
+- Los archivos `mypecar-sync.js` y `mypecar-login.js` deben conservar exactamente ese nombre: las 10 apps los cargan por nombre.
 
 ## Forma de trabajar
 - **Norma del dueño (1-dic-2026), vale para todos los chats nuevos:** cada vez que Carlos pida una mejora, corrección o actualización de MYPECAR PLUS, Claude se conecta solo y de inmediato al repositorio de GitHub `renzo2829a-blip/mypecar-plus` (agrégalo con `add_repo` con acceso de escritura, clónalo y regístralo; no preguntes si hay conexión), hace el cambio y lo sube a `main`, que es la rama que despliega en Cloudflare. Esta cuenta de Claude también tiene conexión con Supabase (proyecto `byucdwgerwpoqicklycf`): los cambios de base de datos los hace Claude con esa conexión, siguiendo las reglas obligatorias de arriba (respaldo reciente confirmado, nada de borrar tablas o registros, RLS siempre activo).

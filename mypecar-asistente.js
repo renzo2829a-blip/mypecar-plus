@@ -1,5 +1,5 @@
 /* MYPECAR PLUS — Asistente (2026-11-25)
- * Un solo asistente para los 9 módulos: botón flotante "Asistente" en cada app.
+ * Un solo asistente para los 10 módulos: botón flotante "Asistente" en cada app.
  *  - Sabe dónde está cada cosa en TODO el sistema y abre la pestaña (o el módulo) con un botón.
  *  - Responde con los datos de la empresa activa (ventas, compras, IGV, por cobrar, por pagar), leyendo las
  *    fotos que cada módulo ya publica en la nube para los otros (MypecarSync.enlace.leer). Respeta RLS:
@@ -23,7 +23,8 @@
     { n: '06', app: 'activos', nombre: 'Activos Fijos', archivo: '108 06 Activos Fijos Mypecar Plus.html', claves: ['activos fijos', 'activo', 'depreciacion', 'equipos', 'maquinaria', 'muebles', 'vehiculos'], desc: 'registras tus equipos y el sistema calcula su depreciación' },
     { n: '07', app: 'reportes', nombre: 'Reportes', archivo: '108 07 Reportes Mypecar Plus.html', claves: ['reportes', 'reporte', 'estados financieros', 'dashboard', 'declaracion jurada', 'dj anual', 'detracciones'], desc: 'ves balance, estado de resultados, impuestos del mes y cuentas por cobrar y pagar' },
     { n: '08', app: 'auditoria', nombre: 'Auditoría', archivo: '108 08 Auditoria Mypecar Plus.html', claves: ['auditoria', 'auditar', 'revisar', 'hallazgos', 'diferencias', 'errores'], desc: 'revisas tus cifras y detectas diferencias antes de declarar' },
-    { n: '09', app: 'inventario', nombre: 'Inventario y Kardex', archivo: '108 09 Inventario Mypecar Plus.html', claves: ['inventario', 'kardex', 'stock', 'almacen', 'existencias', 'productos', 'mercaderia'], desc: 'controlas tu stock, lo valorizas y evitas vender más de lo que tienes' }
+    { n: '09', app: 'inventario', nombre: 'Inventario y Kardex', archivo: '108 09 Inventario Mypecar Plus.html', claves: ['inventario', 'kardex', 'stock', 'almacen', 'existencias', 'productos', 'mercaderia'], desc: 'controlas tu stock, lo valorizas y evitas vender más de lo que tienes' },
+    { n: '10', app: 'produccion', nombre: 'Producción', archivo: '108 10 Produccion Mypecar Plus.html', claves: ['produccion', 'producir', 'fabrica', 'fabricar', 'receta', 'recetas', 'orden de produccion', 'costo de produccion', 'materia prima', 'mano de obra', 'gastos indirectos', 'producto terminado', 'merma de produccion'], desc: 'fabricas productos con tus recetas y órdenes de producción, y calculas su costo real (materia prima, mano de obra y gastos indirectos)' }
   ];
   // [módulo, id de pestaña, nombre visible, frases extra, para qué sirve]
   const T = [
@@ -69,6 +70,10 @@
     ['09', 'dashboard', 'Panel General', [], 'el resumen de tu inventario'], ['09', 'kardex', 'Kardex', ['kardex valorizado', 'entradas y salidas'], 'las entradas y salidas de cada producto, valorizadas'],
     ['09', 'importar', 'Importar', ['importar productos'], 'importar movimientos y productos'], ['09', 'ajuste', 'Ajuste Manual', ['corregir stock', 'merma', 'ajustar inventario'], 'corregir el stock a mano'],
     ['09', 'cierre', 'Cierre Contable', ['valorizacion de inventario', 'exportar para contabilidad'], 'valorizar tu inventario al cierre del mes'], ['09', 'reportes', 'Reportes', ['reporte de stock'], 'reportes de inventario'],
+    ['10', 'dashboard', 'Panel General', [], 'el resumen de la producción del mes'], ['10', 'recetas', 'Productos y Recetas', ['recetas', 'formula', 'lista de materiales', 'productos terminados'], 'tus productos terminados y los insumos que lleva cada uno'],
+    ['10', 'ordenes', 'Órdenes de Producción', ['orden de produccion', 'nueva orden', 'cerrar orden', 'producir'], 'crear, registrar y cerrar tus órdenes de producción'], ['10', 'manoobra', 'Mano de Obra', ['operarios', 'horas', 'tarifa por hora'], 'tus operarios, su tarifa por hora y las horas de cada orden'],
+    ['10', 'indirectos', 'Gastos Indirectos', ['cif', 'gastos de fabrica', 'tasa de gastos indirectos'], 'los gastos indirectos del mes y cómo se reparten entre las órdenes'], ['10', 'cierre', 'Cierre del Mes', ['asiento de produccion', 'produccion en proceso', 'cierre de produccion'], 'cerrar el costo del mes, valorizar la producción en proceso y enviar el asiento al Libro Diario'],
+    ['10', 'reportes', 'Reportes', ['hoja de costos', 'costo unitario', 'mermas'], 'hoja de costos por orden, costo por producto, consumo contra receta y mermas'],
     ['01', 'settings', 'Ajustes', ['tipo de cambio', 'dolares', 'tc sunat', 'tipo de cambio automatico'], 'el tipo de cambio (puede ser automático de SUNAT), la tasa de IGV y los datos de la empresa'], ['02', 'settings', 'Ajustes', ['tipo de cambio', 'dolares'], 'el tipo de cambio y los datos de la empresa'], ['03', 'settings', 'Ajustes', ['tipo de cambio', 'dolares'], 'el tipo de cambio y los datos de la empresa'],
     ['*', 'seguridad', 'Seguridad', ['respaldo', 'copia de seguridad', 'backup', 'bitacora', 'quien cambio'], 'tu copia de respaldo y el historial de cambios'], ['*', 'alertas', 'Alertas', ['avisos', 'pendientes'], 'avisos de cosas por revisar'],
     ['*', 'settings', 'Ajustes', ['configuracion', 'regimen tributario', 'datos de la empresa', 'tasa de igv', 'plan de cuentas'], 'la configuración de la empresa y del módulo']
@@ -76,7 +81,7 @@
   const TABS = T.map(t => ({ m: t[0], id: t[1], nombre: t[2], claves: [t[2]].concat(t[3]), desc: t[4] }));
   const FAQ = [
     { k: ['como empiezo', 'por donde empiezo', 'primeros pasos', 'primera vez', 'no se usar'], r: 'Empieza por <b>01 Ventas</b> y <b>02 Compras</b>, sigue con <b>03 Caja y Bancos</b> y <b>04 Libro Diario</b>, y mira tu balance en <b>07 Reportes</b>. En el Libro Diario, "Asientos por recibir" trae solos los resúmenes de los otros módulos.', a: [{ mod: '01', label: 'Ir a Registro de Ventas' }] },
-    { k: ['que modulos hay', 'cuantos modulos', 'que puede hacer', 'para que sirve mypecar', 'que es mypecar'], r: 'MYPECAR PLUS tiene 9 módulos que trabajan juntos: <b>01 Ventas, 02 Compras, 03 Caja y Bancos, 04 Libro Diario, 05 Personal, 06 Activos Fijos, 07 Reportes, 08 Auditoría y 09 Inventario</b>. Registras una vez y la información fluye sola al Libro Diario y a los reportes. Dime qué quieres hacer y te llevo.' },
+    { k: ['que modulos hay', 'cuantos modulos', 'que puede hacer', 'para que sirve mypecar', 'que es mypecar'], r: 'MYPECAR PLUS tiene 10 módulos que trabajan juntos: <b>01 Ventas, 02 Compras, 03 Caja y Bancos, 04 Libro Diario, 05 Personal, 06 Activos Fijos, 07 Reportes, 08 Auditoría, 09 Inventario y 10 Producción</b> (este último es para empresas que fabrican y se activa por empresa). Registras una vez y la información fluye sola al Libro Diario y a los reportes. Dime qué quieres hacer y te llevo.' },
     { k: ['precio', 'cuanto cuesta', 'plan mensual', 'planes', 'cuanto pago', 'costo de mypecar'], r: 'El plan mensual cuesta <b>S/ 59 con IGV incluido</b>, y puedes probarlo 14 días gratis sin tarjeta. Los planes anual y para estudios contables están en la página principal.' },
     { k: ['soporte', 'ayuda humana', 'hablar con alguien', 'whatsapp', 'contacto', 'reclamo'], r: 'Puedes escribirnos por WhatsApp desde el botón verde de la página principal (mypecar.net.pe).' },
     { k: ['cambiar de empresa', 'otra empresa', 'cambiar empresa', 'agregar empresa'], r: 'Para cambiar de empresa, usa el nombre de la empresa en la parte de arriba (menú de empresa). Cada empresa ve solo sus propios datos.' },
@@ -100,7 +105,7 @@
 
   // ---------------------------------------------------------------- contexto: módulo actual, periodo
   function moduloActual() {
-    const m = decodeURIComponent(location.pathname).match(/108 (0\d)/);
+    const m = decodeURIComponent(location.pathname).match(/108 (\d\d)/);
     return m ? m[1] : null;
   }
   function periodoHoy() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Lima' })); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
@@ -319,7 +324,7 @@
     const cont = panel.querySelector('#mpa-sug'); sug.forEach(s => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.onclick = () => enviar(s); cont.appendChild(b); });
     btn.onclick = () => {
       const abierto = panel.style.display === 'flex'; panel.style.display = abierto ? 'none' : 'flex'; btn.setAttribute('aria-expanded', String(!abierto));
-      if (!abierto) { if (!lista.children.length) agregar('s', '¡Hola! Soy el asistente de MYPECAR PLUS. Te digo <b>dónde está cada cosa</b> en los 9 módulos y te respondo con los <b>números de tu empresa</b>. ¿Qué necesitas?'); setTimeout(() => input.focus(), 50); }
+      if (!abierto) { if (!lista.children.length) agregar('s', '¡Hola! Soy el asistente de MYPECAR PLUS. Te digo <b>dónde está cada cosa</b> en los 10 módulos y te respondo con los <b>números de tu empresa</b>. ¿Qué necesitas?'); setTimeout(() => input.focus(), 50); }
     };
     document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
   }

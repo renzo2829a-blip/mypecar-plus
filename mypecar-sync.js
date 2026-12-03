@@ -1,7 +1,7 @@
 /**
  * mypecar-sync.js
  * ============================================================================
- * Capa de sincronización COMPARTIDA por las 9 apps de MYPECAR CONTABLE.
+ * Capa de sincronización COMPARTIDA por las 10 apps de MYPECAR CONTABLE.
  * Un solo archivo, incluido igual en cada app — así la lógica de conexión,
  * autenticación, cola sin-internet y reintentos vive en UN SOLO lugar en vez
  * de repetirse 9 veces.
