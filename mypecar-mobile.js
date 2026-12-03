@@ -37,7 +37,9 @@
     '@media ' + MQ + ' {',
 
     /* 1. Nada debe ensanchar la pagina mas que la pantalla */
-    '  html, body { max-width: 100% !important; overflow-x: hidden !important; }',
+    '  html { max-width: 100% !important; overflow-x: hidden !important; }',
+    /* clip (y no hidden) para que el body NO se vuelva un contenedor de scroll y el encabezado pueda quedar fijo arriba */
+    '  body { max-width: 100% !important; overflow-x: clip !important; }',
     '  .flex:has(> button):not(.mpm-tabs), .flex:has(> a.btn):not(.mpm-tabs), .flex:has(> label > input[type=file]):not(.mpm-tabs) { flex-wrap: wrap !important; }',
     '  .flex:has(> button) > button { max-width: 100%; }',
     '  img, canvas, svg { max-width: 100%; }',
@@ -73,6 +75,8 @@
     '  header select { min-height: 34px; font-size: 14px !important; }',
     /* 4b-bis. (2026-11-25) ENCABEZADO IGUAL EN LOS 9 MÓDULOS: fila 1 = logo + título a la izquierda; debajo, recuadros del mismo tamaño en 2 columnas (Sede, RUC, Periodo, Nube); luego las pestañas. */
     '  header { position: static !important; }',
+    /* (2026-12-03) Encabezado que se recoge solo: al bajar, la parte de arriba (logo, recuadros) sale de la pantalla y queda fija la franja de pestañas; al volver arriba reaparece completo */
+    '  header.mpm-sticky { position: sticky !important; top: calc(-1 * var(--mpm-oculto, 0px)) !important; z-index: 40 !important; }',
     '  header .max-w-7xl > div:first-child, header > div > div:first-child { align-self: flex-start !important; width: 100% !important; justify-content: flex-start !important; text-align: left !important; }',
     '  header #header-logo-circulo { flex: none !important; }',
     '  header img:not(#header-logo-cliente), header svg:not(#header-logo-generico):not(i svg) { display: none !important; }',
@@ -747,6 +751,21 @@
   document.addEventListener('input', function () { try { barraAccion(); } catch (e) {} });
   setInterval(function () { if (document.visibilityState === 'visible') { try { barraAccion(); cuentaVenta(); } catch (e) {} } }, 700);
 
+
+  // (2026-12-03) Encabezado que se recoge al bajar (solo celular): queda fija la franja de pestañas; arriba vuelve a su tamaño normal
+  function fijarCabecera() {
+    var h = document.querySelector('header'); if (!h) return;
+    var nav = h.querySelector('.mpm-tabs');
+    if (!nav || !window.matchMedia(MQ).matches) { h.classList.remove('mpm-sticky'); h.style.removeProperty('--mpm-oculto'); return; }
+    var oculto = Math.max(0, Math.round(nav.getBoundingClientRect().top - h.getBoundingClientRect().top - 2));
+    if (h.style.getPropertyValue('--mpm-oculto') !== oculto + 'px') h.style.setProperty('--mpm-oculto', oculto + 'px');
+    h.classList.add('mpm-sticky');
+  }
+  window.addEventListener('resize', fijarCabecera);
+  window.addEventListener('orientationchange', function () { setTimeout(fijarCabecera, 300); });
+  window.addEventListener('load', function () { setTimeout(fijarCabecera, 400); setTimeout(fijarCabecera, 2500); });
+  setInterval(function () { if (document.visibilityState === 'visible') { try { fijarCabecera(); } catch (e) {} } }, 1500);
+
   function centrarActiva() {
     if (!window.matchMedia(MQ).matches) return;
     var bar = document.querySelector('.mpm-tabs');
@@ -767,6 +786,7 @@
   function init() {
     inject();
     marcarPestañas();
+    fijarCabecera();
     marcarCamposAnchos();
     marcarTablas();
     marcarRecuadros();
@@ -778,7 +798,7 @@
       var pend = false;
       new MutationObserver(function () {
         if (pend) return; pend = true;
-        setTimeout(function () { pend = false; marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarTablasPersonal(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion(); decorarLineasAsiento(); ocultarAyudasDiario(); ocultarAyudaGastosReparados(); }, 120);
+        setTimeout(function () { pend = false; fijarCabecera(); marcarTablas(); marcarCamposAnchos(); marcarRecuadros(); nombrarControles(); marcarListasEnTarjetas(); marcarTablasPersonal(); marcarCifras(); ocultarTutorialAtajos(); plegarHerramientas(); ordenarAvisos(); montarNavInferior(); maestros(); cuentaVenta(); acordeonAjustes(); ocultarAyudaSunat(); barraAccion(); decorarLineasAsiento(); ocultarAyudasDiario(); ocultarAyudaGastosReparados(); }, 120);
       }).observe(document.body, { childList: true, subtree: true });
     }
 
