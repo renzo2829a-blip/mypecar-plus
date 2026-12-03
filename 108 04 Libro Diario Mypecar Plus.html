@@ -6574,7 +6574,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
 
         function exportDiarioCSV() {
             let csv = "data:text/csv;charset=utf-8,\uFEFF";
-            csv += `LIBRO DIARIO - PIOS CHICKEN\nEMPRESA: ${config.razonSocial}\nRUC: ${config.ruc}\nPERIODO: ${formatPeriodoLabel(config.periodoActivo)}\n\n`;
+            csv += `LIBRO DIARIO\nEMPRESA: ${config.razonSocial}\nRUC: ${config.ruc}\nPERIODO: ${formatPeriodoLabel(config.periodoActivo)}\n\n`;
             csv += "N Asiento,Fecha,Glosa,Origen,Cuenta,Denominacion,Centro de Costo,Debe,Haber\n";
             asientos.slice().sort((a, b) => new Date(a.fecha) - new Date(b.fecha) || a.numero - b.numero).forEach(a => {
                 a.lineas.forEach(l => {
@@ -6590,7 +6590,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
         // usando la librería SheetJS cargada por CDN.
         function exportDiarioExcel() {
             const encabezado = [
-                ["LIBRO DIARIO - PIOS CHICKEN"],
+                ["LIBRO DIARIO"],
                 [`EMPRESA: ${config.razonSocial}`],
                 [`RUC: ${config.ruc}`],
                 [`PERIODO: ${formatPeriodoLabel(config.periodoActivo)}`],
@@ -8806,7 +8806,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `Libro_Contable_PiosChicken_${anioSel}_${MESES_NOMBRE[mesSel]}_Acumulado.xlsx`;
+            a.download = `Libro_Contable_${config.ruc || 'empresa'}_${anioSel}_${MESES_NOMBRE[mesSel]}_Acumulado.xlsx`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);

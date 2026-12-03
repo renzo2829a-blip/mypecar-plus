@@ -99,11 +99,11 @@
             <div class="flex items-center gap-3 no-print">
                 <div class="bg-emerald-900 bg-opacity-40 px-3 py-1.5 rounded-lg border border-emerald-500 text-right">
                     <p class="text-[9px] text-emerald-200 font-bold uppercase">Sede Contable</p>
-                    <p class="text-xs font-bold truncate max-w-[200px]" id="nav-empresa-name">PIOS CHICKEN SANTA CLARA</p>
+                    <p class="text-xs font-bold truncate max-w-[200px]" id="nav-empresa-name"></p>
                 </div>
                 <div class="bg-emerald-900 bg-opacity-40 px-3 py-1.5 rounded-lg border border-emerald-500 text-right">
                     <p class="text-[9px] text-emerald-200 font-bold uppercase">RUC SUNAT</p>
-                    <p class="text-xs font-mono font-bold text-yellow-300" id="nav-empresa-ruc">20612838845</p>
+                    <p class="text-xs font-mono font-bold text-yellow-300" id="nav-empresa-ruc"></p>
                 </div>
                 <div class="bg-emerald-900 bg-opacity-40 px-3 py-1.5 rounded-lg border border-emerald-500 text-right">
                     <p class="text-[9px] text-emerald-200 font-bold uppercase">Periodo Activo</p>
@@ -247,10 +247,10 @@
                     <div class="grid grid-cols-2 gap-4 mt-2 text-xs font-mono">
                         <div>
                             <p><b>PERIODO:</b> <span id="print-periodo">2026 - MAYO</span></p>
-                            <p><b>RUC:</b> <span id="print-ruc">20612838845</span></p>
+                            <p><b>RUC:</b> <span id="print-ruc"></span></p>
                         </div>
                         <div>
-                            <p><b>APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:</b> <span id="print-razon-social">NEGOCIO GOURMET RD SAC (PIOS CHICKEN SANTA CLARA)</span></p>
+                            <p><b>APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:</b> <span id="print-razon-social"></span></p>
                             <p><b>MONEDA:</b> SOLES (S/.) &nbsp; | &nbsp; <b>TASA IGV VENTAS:</b> <span id="print-tasa-igv">10.5%</span></p>
                         </div>
                     </div>
@@ -263,8 +263,6 @@
                         <label class="block text-[10px] font-bold text-slate-500 uppercase">Tipo de Venta</label>
                         <select id="filter-pv" onchange="applyFilters()" class="mt-1 bg-slate-50 border border-slate-200 text-xs rounded-lg p-2 focus:ring-emerald-500 focus:border-emerald-500">
                             <option value="all">-- Todos --</option>
-                            <option value="SALON">Salón</option>
-                            <option value="DELIVERY">Delivery</option>
                         </select>
                     </div>
                     <div>
@@ -431,7 +429,7 @@
                         </div>
                         <div>
                             <label class="block font-semibold text-slate-600 mb-1">Cuenta Contable por Defecto (opcional)</label>
-                            <input type="text" id="cli-cuenta-input" list="cuenta-datalist" autocomplete="off" placeholder="Ej: 70411 - Venta de alimentos" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-emerald-500 focus:border-emerald-500">
+                            <input type="text" id="cli-cuenta-input" list="cuenta-datalist" autocomplete="off" placeholder="Ej: 702 - Productos terminados" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-emerald-500 focus:border-emerald-500">
                         </div>
                         <div class="flex gap-2 pt-2">
                             <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition-all">
@@ -878,13 +876,11 @@
                             <div>
                                 <label class="block text-[10px] text-slate-500 mb-1">Tipo de Venta</label>
                                 <select id="imp-default-tipoventa" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs">
-                                    <option value="SALON">Salón</option>
-                                    <option value="DELIVERY">Delivery</option>
                                 </select>
                             </div>
                             <div>
                                 <label class="block text-[10px] text-slate-500 mb-1">Cuenta Contable (PCGE)</label>
-                                <input type="text" id="imp-default-cuenta" list="cuenta-datalist" value="70411 - Venta de alimentos - Restaurantes (Prestación de servicios)" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs">
+                                <input type="text" id="imp-default-cuenta" list="cuenta-datalist" value="702 - Productos terminados" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs">
                             </div>
                             <div>
                                 <label class="block text-[10px] text-slate-500 mb-1">Estado de Cobro</label>
@@ -1061,12 +1057,12 @@
                 <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-4"><i class="fa-solid fa-gears text-indigo-500"></i> Parámetros Legales del Contribuyente (SUNAT)</h4>
                 <div class="space-y-4 text-xs">
                     <div>
-                        <label class="block font-semibold text-slate-600 mb-1">Nombre o Razón Social del Restaurante</label>
-                        <input type="text" id="set-razon-social" value="NEGOCIO GOURMET RD SAC" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-emerald-500 focus:border-emerald-500">
+                        <label class="block font-semibold text-slate-600 mb-1">Razón social</label>
+                        <input type="text" id="set-razon-social" value="" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-emerald-500 focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-600 mb-1">Nombre Comercial</label>
-                        <input type="text" id="set-nombre-comercial" value="PIOS CHICKEN SANTA CLARA" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-emerald-500 focus:border-emerald-500">
+                        <input type="text" id="set-nombre-comercial" value="" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-emerald-500 focus:border-emerald-500">
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-600 mb-1">Logo del Negocio (opcional)</label>
@@ -1082,7 +1078,7 @@
                     <div>
                         <label class="block font-semibold text-slate-600 mb-1">RUC del Negocio (11 dígitos)</label>
                         <div class="flex gap-2">
-                            <input type="text" id="set-ruc" maxlength="11" value="20612838845" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-mono focus:ring-emerald-500 focus:border-emerald-500">
+                            <input type="text" id="set-ruc" maxlength="11" value="" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-mono focus:ring-emerald-500 focus:border-emerald-500">
                             <button type="button" onclick="verificarRucEnSunat('set-ruc')" title="Abre la consulta oficial de RUC en SUNAT en una pestaña nueva" class="shrink-0 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 rounded-lg transition-all"><i class="fa-solid fa-magnifying-glass"></i></button>
                         </div>
                     </div>
@@ -1121,7 +1117,7 @@
 
                     <div class="border-t pt-4">
                         <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-2"><i class="fa-solid fa-tags text-indigo-600"></i> Tipos de Venta</h4>
-                        <p class="text-xs text-slate-500 mb-3">Las categorías que aparecen en el campo "Tipo de Venta" del formulario, y en los reportes/gráficos del Dashboard. Vienen configuradas para una pollería (Salón/Delivery) — adáptalas al inicio de usar el sistema si es otro tipo de negocio (ej. "Tienda"/"Online", "Mostrador"/"Reparto").</p>
+                        <p class="text-xs text-slate-500 mb-3">Las categorías que aparecen en el campo "Tipo de Venta" del formulario, y en los reportes/gráficos del Dashboard. Vienen con dos categorías de ejemplo (Tienda / En línea). Cámbialas al empezar según tu negocio (ej. "Mostrador"/"Reparto", "Contado"/"Corporativo").</p>
                         <div id="tipos-venta-lista-container" class="space-y-1.5 mb-3"></div>
                         <div class="flex items-center gap-2">
                             <input type="text" id="tipo-venta-nuevo-nombre" placeholder="Nombre, ej. Tienda Física" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs">
@@ -3111,11 +3107,18 @@
         // Llena el <select> de Tipo de Venta con las categorías configuradas en Ajustes.
         // Se llama al cargar el sistema y cada vez que se agrega/elimina una categoría.
         function poblarSelectorTiposVenta() {
-            const sel = document.getElementById('venta-tipo-venta');
-            if (!sel) return;
-            const actual = sel.value;
-            sel.innerHTML = (config.tiposVenta || []).map(t => `<option value="${t.codigo}">${t.nombre}</option>`).join('');
-            if ((config.tiposVenta || []).some(t => t.codigo === actual)) sel.value = actual;
+            const lista = config.tiposVenta || [];
+            const opciones = lista.map(t => `<option value="${t.codigo}">${t.nombre}</option>`).join('');
+            // (H-02, 2026-12-03) El filtro del registro y el valor por defecto de la importación
+            // también salen de las categorías de la empresa; antes traían Salón/Delivery fijos.
+            [['venta-tipo-venta', ''], ['imp-default-tipoventa', ''], ['filter-pv', '<option value="all">-- Todos --</option>']].forEach(([id, prefijo]) => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                const actual = sel.value;
+                sel.innerHTML = prefijo + opciones;
+                if (actual === 'all' && prefijo) sel.value = 'all';
+                else if (lista.some(t => t.codigo === actual)) sel.value = actual;
+            });
         }
 
         // ==================================================================
@@ -4888,7 +4891,7 @@
         // ==================================================================
         function exportToCSV() {
             let csv = "data:text/csv;charset=utf-8,\uFEFF";
-            csv += `REGISTRO DE VENTAS - PIOS CHICKEN\n`;
+            csv += `REGISTRO DE VENTAS\n`;
             csv += `EMPRESA: ${config.razonSocial},,,,,,,,\n`;
             csv += `RUC: ${config.ruc},,,,,,,,\n`;
             csv += `PERIODO: ${formatPeriodoLabel(config.periodoActivo)},,,,,,,,\n\n`;
@@ -4909,7 +4912,7 @@
         // usando la librería SheetJS cargada por CDN.
         function exportToExcel() {
             const encabezado = [
-                ["REGISTRO DE VENTAS - PIOS CHICKEN"],
+                ["REGISTRO DE VENTAS"],
                 [`EMPRESA: ${config.razonSocial}`],
                 [`RUC: ${config.ruc}`],
                 [`PERIODO: ${formatPeriodoLabel(config.periodoActivo)}`],
@@ -6084,8 +6087,9 @@
             impState.headers = (impState.filasCrudas[idx] || []).map((h, i) => (h !== '' && h !== null && h !== undefined) ? String(h).replace(/\n/g, ' ').trim() : `Columna ${i + 1}`);
             buildMapeoUIImportacion(p.mapeo);
 
-            document.getElementById('imp-default-tipoventa').value = p.defaults.tipoVenta;
-            document.getElementById('imp-default-cuenta').value = p.defaults.cuenta;
+            if ((config.tiposVenta || []).some(t => t.codigo === p.defaults.tipoVenta)) document.getElementById('imp-default-tipoventa').value = p.defaults.tipoVenta;
+            // (H-02) Plantillas guardadas antes con la 70411 (no existe en el catálogo maestro) pasan a 702.
+            document.getElementById('imp-default-cuenta').value = /^\s*70411\b/.test(p.defaults.cuenta || '') ? '702 - Productos terminados' : p.defaults.cuenta;
             document.getElementById('imp-default-estadocobro').value = p.defaults.estadoCobro;
             showToast(`Plantilla "${p.nombre}" aplicada. Verifica el mapeo y previsualiza.`);
         }

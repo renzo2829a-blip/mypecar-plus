@@ -92,11 +92,11 @@
             <div class="flex items-center gap-3 no-print">
                 <div class="bg-rose-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-rose-400 text-right">
                     <p class="text-[9px] text-pink-200 font-bold uppercase">Sede Contable</p>
-                    <p class="text-xs font-bold truncate max-w-[200px]" id="nav-empresa-name">PIOS CHICKEN SANTA CLARA</p>
+                    <p class="text-xs font-bold truncate max-w-[200px]" id="nav-empresa-name"></p>
                 </div>
                 <div class="bg-rose-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-rose-400 text-right">
                     <p class="text-[9px] text-pink-200 font-bold uppercase">RUC SUNAT</p>
-                    <p class="text-xs font-mono font-bold text-yellow-300" id="nav-empresa-ruc">20612838845</p>
+                    <p class="text-xs font-mono font-bold text-yellow-300" id="nav-empresa-ruc"></p>
                 </div>
                 <div class="bg-rose-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-rose-400 text-right">
                     <p class="text-[9px] text-pink-200 font-bold uppercase">Periodo Activo</p>
@@ -229,8 +229,8 @@
                 <div class="border-b-2 border-slate-900 pb-4">
                     <h2 class="text-lg font-bold text-slate-900 uppercase">LIBRO DE CAJA Y BANCOS - DETALLE DE MOVIMIENTOS DEL PERIODO</h2>
                     <div class="grid grid-cols-2 gap-4 mt-2 text-xs font-mono">
-                        <div><p><b>PERIODO:</b> <span id="print-periodo">2026 - MAYO</span></p><p><b>RUC:</b> <span id="print-ruc">20612838845</span></p></div>
-                        <div><p><b>RAZÓN SOCIAL:</b> <span id="print-razon-social">NEGOCIO GOURMET RD SAC</span></p></div>
+                        <div><p><b>PERIODO:</b> <span id="print-periodo">2026 - MAYO</span></p><p><b>RUC:</b> <span id="print-ruc"></span></p></div>
+                        <div><p><b>RAZÓN SOCIAL:</b> <span id="print-razon-social"></span></p></div>
                     </div>
                 </div>
             </div>
@@ -801,12 +801,12 @@
                 <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-4"><i class="fa-solid fa-gears text-indigo-500"></i> Parámetros Legales del Contribuyente</h4>
                 <div class="space-y-4 text-xs">
                     <div>
-                        <label class="block font-semibold text-slate-600 mb-1">Nombre o Razón Social</label>
-                        <input type="text" id="set-razon-social" value="NEGOCIO GOURMET RD SAC" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-rose-500 focus:border-rose-500">
+                        <label class="block font-semibold text-slate-600 mb-1">Razón social</label>
+                        <input type="text" id="set-razon-social" value="" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-rose-500 focus:border-rose-500">
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-600 mb-1">Nombre Comercial</label>
-                        <input type="text" id="set-nombre-comercial" value="PIOS CHICKEN SANTA CLARA" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-rose-500 focus:border-rose-500">
+                        <input type="text" id="set-nombre-comercial" value="" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-rose-500 focus:border-rose-500">
                     </div>
                     <div>
                         <label class="block font-semibold text-slate-600 mb-1">Logo del Negocio (opcional)</label>
@@ -822,7 +822,7 @@
                     <div>
                         <label class="block font-semibold text-slate-600 mb-1">RUC (11 dígitos)</label>
                         <div class="flex gap-2">
-                            <input type="text" id="set-ruc" maxlength="11" value="20612838845" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-mono focus:ring-rose-500 focus:border-rose-500">
+                            <input type="text" id="set-ruc" maxlength="11" value="" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-mono focus:ring-rose-500 focus:border-rose-500">
                             <button type="button" onclick="verificarRucEnSunat('set-ruc')" title="Abre la consulta oficial de RUC en SUNAT en una pestaña nueva" class="shrink-0 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 rounded-lg transition-all"><i class="fa-solid fa-magnifying-glass"></i></button>
                         </div>
                     </div>
@@ -3720,7 +3720,7 @@
 
         function exportToCSV() {
             let csv = "data:text/csv;charset=utf-8,﻿";
-            csv += `LIBRO DE CAJA Y BANCOS - PIOS CHICKEN\nEMPRESA: ${config.razonSocial}\nRUC: ${config.ruc}\nPERIODO: ${formatPeriodoLabel(config.periodoActivo)}\n\n`;
+            csv += `LIBRO DE CAJA Y BANCOS\nEMPRESA: ${config.razonSocial}\nRUC: ${config.ruc}\nPERIODO: ${formatPeriodoLabel(config.periodoActivo)}\n\n`;
             csv += "N,Fecha,Tipo,Categoria,Concepto,Cuenta,CC,Denominacion,Debe,Haber\n";
             movimientos.forEach(m => {
                 const conceptoEsc = m.concepto.replace(/"/g, '""');
@@ -3734,7 +3734,7 @@
 
         function exportToExcel() {
             const encabezado = [
-                ["LIBRO DE CAJA Y BANCOS - PIOS CHICKEN"],
+                ["LIBRO DE CAJA Y BANCOS"],
                 [`EMPRESA: ${config.razonSocial}`],
                 [`RUC: ${config.ruc}`],
                 [`PERIODO: ${formatPeriodoLabel(config.periodoActivo)}`],
