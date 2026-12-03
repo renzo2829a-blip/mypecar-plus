@@ -264,11 +264,11 @@
                             <i class="fa-solid fa-file-excel"></i> Exportar Excel
                         </button>
                         <button onclick="generarAsientoDepreciacion()" title="Calcula el asiento con las cuentas y montos reales de la depreciación del mes, y descarga un archivo JSON para subir en el Libro Diario (04)." class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-file-export"></i> Exportar Asiento al Libro Diario
+                            <i class="fa-solid fa-paper-plane"></i> Enviar Asiento al Libro Diario
                         </button>
                     </div>
                 </div>
-                <p class="text-[10px] text-slate-500 -mt-2 mb-3"><i class="fa-solid fa-circle-info mr-1"></i> "Exportar Asiento al Libro Diario" calcula las cuentas (681/391) y los montos reales de la depreciación del mes, agrupados por centro de costo, y descarga un archivo JSON. Súbelo en <b>04 Libro Diario → Registrar Asiento → "Seleccionar archivo JSON"</b> y las cuentas y montos se cargan solos, sin que tengas que digitarlos.</p>
+                <p class="text-[10px] text-slate-500 -mt-2 mb-3"><i class="fa-solid fa-circle-info mr-1"></i> "Enviar Asiento al Libro Diario" calcula las cuentas (681/391) y los montos reales de la depreciación del mes, agrupados por centro de costo, y los deja en la bandeja <b>&laquo;Asientos por recibir&raquo;</b> del 04 Libro Diario para que el Contador los revise y los guarde. También viaja solo cada vez que la app se sincroniza.</p>
                 <div id="depre-sin-activos" class="hidden text-center text-slate-400 py-10">
                     <i class="fa-solid fa-inbox text-3xl mb-2"></i>
                     <p class="text-sm">No hay activos registrados. Ve a "Registro de Activos" para agregar el primero.</p>
@@ -479,6 +479,23 @@
                 </div>
             </div>
 
+            <!-- ===== AVANZADO · CONTINGENCIA DE ASIENTOS (H-03, 2026-12-03) ===== -->
+            <details class="bg-slate-50 p-2 rounded-2xl border border-slate-200 max-w-2xl mx-auto">
+                <summary class="cursor-pointer select-none font-bold text-slate-700 flex items-center gap-2 p-3 text-sm">
+                    <i class="fa-solid fa-sliders"></i> Avanzado · Respaldo manual y trabajo sin internet
+                </summary>
+                <div class="px-3 pb-3 space-y-4">
+                    <p class="text-xs text-slate-500">Normalmente <b>no necesitas este botón</b>: el asiento de depreciación llega solo a la bandeja <b>&laquo;Asientos por recibir&raquo;</b> del 04 Libro Diario. Descárgalo en archivo solo si trabajas sin conexión o si el asiento no llegó; se sube en el 04, en <b>&laquo;Contingencia&raquo;</b>.</p>
+                    <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-200">
+                        <h4 class="font-bold text-indigo-900 flex items-center gap-2 mb-2 text-sm"><i class="fa-solid fa-file-export"></i> Asiento de Depreciación en archivo (contingencia)</h4>
+                        <p class="text-xs text-indigo-800 mb-3">Descarga el asiento de depreciación del periodo activo en un archivo JSON.</p>
+                        <button onclick="generarAsientoDepreciacion(true)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-5 rounded-xl text-xs transition-all flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-download"></i> Exportar Asiento de Depreciación (.json)
+                        </button>
+                    </div>
+                </div>
+            </details>
+
             <div class="bg-amber-50 p-6 rounded-2xl shadow-sm border-2 border-amber-300 max-w-2xl mx-auto">
                 <h4 class="font-bold text-amber-900 flex items-center gap-2 mb-2"><i class="fa-solid fa-triangle-exclamation"></i> Zona de peligro · Vaciar Datos de Prueba y Empezar en Enero</h4>
                 <p class="text-xs text-amber-800 mb-4">Mantiene el RUC y los datos de la empresa, pero borra todos los activos, depreciaciones y bajas registradas, y crea un periodo de Enero limpio. Esta acción no se puede deshacer.</p>
@@ -554,7 +571,7 @@
             const d = new Date(anio, mes - 2, 1);
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         }
-        function exportarAsientoJSON(fecha, glosa, origen, lineas) {
+        function exportarAsientoJSON(fecha, glosa, origen, lineas, conArchivo) {
             const sumaDebe = lineas.reduce((s, l) => s + l.debe, 0), sumaHaber = lineas.reduce((s, l) => s + l.haber, 0);
             // (2026-11-24) Modo captura: la bandeja de asientos del Libro Diario pide el asiento sin descargar archivo.
             if (window.__capturaAsientos) { if (lineas.length && Math.abs(sumaDebe - sumaHaber) <= 0.02) window.__capturaAsientos.push({ fecha, glosa, origen, periodo: String(fecha || config.periodoActivo).slice(0, 7), lineas }); return; }
@@ -562,12 +579,22 @@
             if (Math.abs(sumaDebe - sumaHaber) > 0.02) { showToast(`⚠ El asiento no cuadra (Debe S/ ${sumaDebe.toFixed(2)} vs Haber S/ ${sumaHaber.toFixed(2)}).`, 'error'); return; }
             if (!confirm(`Este asiento resume todo lo calculado en ${formatPeriodoLabel(config.periodoActivo)} hasta hoy — no solo lo nuevo desde tu última exportación.\n\nSi ya habías exportado este mismo periodo antes y el Contador guardó ese asiento en el Libro Diario, exportar y guardar este de nuevo DUPLICARÍA el monto. Exporta solo cuando el mes esté completo, o avisa al Contador que reemplace el asiento anterior.\n\n¿Deseas continuar con la exportación?`)) return;
             const payload = { tipoDocumento: 'asiento_resumen_libro_diario', fecha, glosa, origen, preparadoPor: config.usuarioActivo || 'Sin identificar', fechaExportacion: new Date().toISOString(), lineas };
-            try { const B = window.MypecarSync && MypecarSync.bandejaAsientos; if (B && B.poner(Object.assign({}, payload, { periodo: String(fecha || config.periodoActivo).slice(0, 7) }))) MypecarSync.enlace.programar(1000); } catch (e) {}
+            // (2026-12-03, H-03) Un solo camino normal: el asiento se ENVÍA a la bandeja
+            // "Asientos por recibir" del 04. El archivo JSON es la contingencia (Ajustes → Avanzado),
+            // y se descarga también si la bandeja no está disponible (sin conexión).
+            let enBandeja = false;
+            try { const B = window.MypecarSync && MypecarSync.bandejaAsientos; if (B && B.poner(Object.assign({}, payload, { periodo: String(fecha || config.periodoActivo).slice(0, 7) }))) { enBandeja = true; MypecarSync.enlace.programar(1000); } } catch (e) {}
+            if (!conArchivo && enBandeja) {
+                showToast('Asiento de depreciación enviado al 04 Libro Diario. Quedó en la bandeja «Asientos por recibir» para que el Contador lo revise y lo guarde.');
+                return;
+            }
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a'); a.href = url; a.download = `Asiento_${origen.replace(/\s+/g, '_')}_${config.periodoActivo}.json`;
             document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-            showToast('Asiento exportado. Súbelo en el Libro Diario (04) con "Importar JSON".');
+            showToast(enBandeja
+                ? 'Archivo de contingencia descargado. El asiento también quedó en la bandeja del 04; sube el archivo solo si hiciera falta, en "Contingencia".'
+                : 'Sin conexión con la bandeja del 04: se descargó el archivo de contingencia. Súbelo en el 04 Libro Diario, en "Contingencia".', enBandeja ? 'success' : 'error');
         }
 
         function switchTab(tabId) {
@@ -816,7 +843,7 @@
             </tr>`;
         }
 
-        function generarAsientoDepreciacion() {
+        function generarAsientoDepreciacion(conArchivo) {
             const enUso = activosDepreciablesEnPeriodo(config.periodoActivo);
             if (enUso.length === 0) { showToast('No hay activos en uso.', 'error'); return; }
 
@@ -834,7 +861,7 @@
             Object.keys(porCC).forEach(cc => lineas.push({ cuenta: '681', cc, debe: round2(porCC[cc]), haber: 0 }));
             lineas.push({ cuenta: '391', cc: '', debe: 0, haber: round2(totalDepre) });
 
-            exportarAsientoJSON(ultimoDiaMes(config.periodoActivo), `Depreciación de activos fijos de ${formatPeriodoLabel(config.periodoActivo)}`, 'Depreciación', lineas);
+            exportarAsientoJSON(ultimoDiaMes(config.periodoActivo), `Depreciación de activos fijos de ${formatPeriodoLabel(config.periodoActivo)}`, 'Depreciación', lineas, conArchivo);
         }
 
         async function exportarDepreciacionExcel() {

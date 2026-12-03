@@ -648,11 +648,11 @@
                         </h4>
                         <p class="text-xs text-slate-500 mt-1">Todas las compras se abonan a la cuenta 421 Facturas, boletas y otros comprobantes por pagar, estén pagadas o no (la cancelación se registra aparte, en Tesorería: Cargo 421 / Abono 10). El IGV de compras (18%) se carga a la cuenta 40111 como crédito fiscal.</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-col items-start md:items-end gap-1.5">
                         <span id="asiento-estado" class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1 rounded font-bold text-xs">PARTIDA DOBLE CUADRADA</span>
-                        <button onclick="exportAsientoResumenJSON()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-file-export"></i> Exportar todos a LibroDiario (JSON)
-                        </button>
+                        <p class="text-[11px] text-emerald-700 flex items-center gap-1.5 font-semibold">
+                            <i class="fa-solid fa-paper-plane"></i> Estos asientos llegan solos a la bandeja «Asientos por recibir» del 04 Libro Diario
+                        </p>
                     </div>
                 </div>
 
@@ -1219,7 +1219,16 @@
                     <i class="fa-solid fa-sliders"></i> Avanzado · Respaldo manual y trabajo sin internet
                 </summary>
                 <div class="px-3 pb-3 space-y-4">
-                    <p class="text-xs text-slate-500">Normalmente <b>no necesitas estos botones</b>: tus compras llegan solas a <b>07 Reportes</b>, <b>08 Auditoría</b> y <b>09 Inventario</b>. Usa estas exportaciones solo como respaldo, o si trabajas sin conexión y quieres pasar la información a mano.</p>
+                    <p class="text-xs text-slate-500">Normalmente <b>no necesitas estos botones</b>: tus compras llegan solas a <b>04 Libro Diario</b>, <b>07 Reportes</b>, <b>08 Auditoría</b> y <b>09 Inventario</b>. Usa estas exportaciones solo como respaldo, o si trabajas sin conexión y quieres pasar la información a mano.</p>
+
+                    <!-- Contingencia: Asientos Resumen para el 04 Libro Diario -->
+                    <div class="bg-violet-50 p-4 rounded-xl border border-violet-200">
+                        <h4 class="font-bold text-violet-900 flex items-center gap-2 mb-2"><i class="fa-solid fa-file-export"></i> Asientos Resumen para 04 Libro Diario</h4>
+                        <p class="text-xs text-violet-800 mb-4">Los asientos del periodo activo (compras, notas de crédito y notas de débito) ya viajan solos a la bandeja <b>«Asientos por recibir»</b> del 04. Descarga este archivo únicamente si estás sin conexión o los asientos no llegaron: se sube en el 04, en <b>«Contingencia»</b>.</p>
+                        <button onclick="exportAsientoResumenJSON()" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-5 rounded-xl text-xs transition-all flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-download"></i> Exportar Asientos Resumen (.json)
+                        </button>
+                    </div>
                     <div class="bg-violet-50 p-4 rounded-xl border border-violet-200">
                         <h4 class="font-bold text-violet-900 flex items-center gap-2 mb-2"><i class="fa-solid fa-file-export"></i> Exportar Datos para REPORTES.html</h4>
                         <p class="text-xs text-violet-800 mb-4">Descarga un archivo con TODOS los periodos de Compras registrados (todos los meses, no solo el activo). Úsalo solo si necesitas subirlo a mano en <b>REPORTES.html</b> para generar el Registro de Compras consolidado del año.</p>
@@ -5590,7 +5599,6 @@
                 html += `<tr class="bg-slate-700 text-white"><td colspan="5" class="p-2.5 font-sans">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="font-bold text-[11px] uppercase tracking-wide">${a.titulo} <span class="font-normal normal-case text-slate-300">· ${a.nComprobantes} comprobante(s) · origen en 04: «${a.origen}»</span></span>
-                        <button onclick="exportAsientoResumenJSON('${a.clave}')" class="bg-violet-500 hover:bg-violet-400 text-white text-[10px] font-bold px-2 py-1 rounded"><i class="fa-solid fa-file-export"></i> Exportar este asiento</button>
                     </div></td></tr>`;
                 html += filasHtmlAsiento(a.lineas);
                 if (a.faltantesDestino.length) html += `<tr><td colspan="5" class="p-3 text-center text-rose-600 font-bold">⚠ Falta configurar el destino (Clase 9) de: ${a.faltantesDestino.map(c => `${c} (${getAccountName(c)})`).join(', ')}. Configúralo en 04 Libro Diario → Ajustes → Destinos por Cuenta.</td></tr>`;
@@ -5791,7 +5799,7 @@
                     document.body.removeChild(link);
                 }, i * 700);
             });
-            showToast(`${aExportar.length} asiento(s) exportado(s). Impórtalos en LibroDiario, uno por uno, desde "Registrar Asiento".`);
+            showToast(`${aExportar.length} archivo(s) de contingencia descargado(s). Súbelos en el 04 Libro Diario, en "Contingencia", solo si los asientos no llegaron solos a la bandeja.`);
         }
 
         // ==================================================================

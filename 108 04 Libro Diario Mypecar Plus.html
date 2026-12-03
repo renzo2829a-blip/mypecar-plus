@@ -809,12 +809,29 @@ const MypecarPEVista = (function () {
         <!-- ================= PESTAÑA: REGISTRAR ASIENTO ================= -->
         <section id="tab-shortcuts" class="tab-content hidden space-y-6">
 
+            <!-- (2026-11-24) Asientos que llegan solos desde los otros módulos -->
+            <div id="bandeja-asientos-card" class="bg-white border border-violet-200 rounded-2xl p-4 mb-4 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h4 class="font-bold text-violet-900 text-sm"><i class="fa-solid fa-inbox mr-1"></i> Asientos por recibir <span class="font-normal text-xs text-slate-500">— llegan solos desde Ventas, Compras, Caja, Personal y Activos Fijos</span></h4>
+                    <button type="button" onclick="actualizarBandejaAsientos()" class="text-xs font-bold text-violet-700 hover:underline"><i class="fa-solid fa-rotate"></i> Actualizar</button>
+                </div>
+
+                <div id="bandeja-asientos-lista" class="text-xs text-slate-600">Revisando…</div>
+                <p class="text-[10px] text-slate-400 mt-2">Pulsa <b>Cargar</b> para revisar el asiento en el formulario y guárdalo como siempre. Si el módulo de origen cambió después de que lo registraste, aparece <b>Actualizar</b>: se corrige el mismo asiento (no se duplica).</p>
+            </div>
+
+            <!-- ===== CONTINGENCIA · SUBIR EL ASIENTO EN ARCHIVO (camino alterno) ===== -->
+            <details class="bg-slate-50 rounded-2xl border border-slate-200 p-2">
+                <summary class="cursor-pointer select-none font-bold text-slate-700 flex items-center gap-2 p-3 text-sm">
+                    <i class="fa-solid fa-life-ring"></i> Contingencia · Subir el asiento en archivo (JSON)
+                </summary>
+                <div class="p-1">
             <div class="bg-violet-50 border-2 border-violet-300 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div class="flex items-start gap-3">
                     <i class="fa-solid fa-file-import text-violet-600 text-xl mt-0.5"></i>
                     <div>
-                        <h4 class="font-bold text-violet-900 text-sm">Importar Asiento Resumen (Integración Automática)</h4>
-                        <p class="text-xs text-violet-800 mt-0.5">Sube aquí el archivo JSON que ya exportaste desde cualquiera de estas apps (busca en ellas el botón "Exportar Asiento al Libro Diario" / "Generar Asiento Contable" / "Exportar a LibroDiario") y las cuentas y los montos se cargan solos en el formulario, listos para guardar — sin digitar nada:</p>
+                        <h4 class="font-bold text-violet-900 text-sm">Importar Asiento Resumen desde archivo (Contingencia)</h4>
+                        <p class="text-xs text-violet-800 mt-0.5">Camino alterno: <b>normalmente no lo necesitas</b>, porque los asientos llegan solos a la bandeja de arriba. Úsalo solo si el módulo de origen trabajó sin conexión y el asiento no llegó. El archivo se descarga en el módulo de origen, en <b>Ajustes → Avanzado</b>. Módulos que generan este archivo:</p>
                         <ul class="text-[11px] text-violet-800 mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5">
                             <li><i class="fa-solid fa-check text-violet-500 mr-1"></i> 01 Registro de Ventas — resumen del mes</li>
                             <li><i class="fa-solid fa-check text-violet-500 mr-1"></i> 02 Registro de Compras — resumen del mes</li>
@@ -835,41 +852,35 @@ const MypecarPEVista = (function () {
                     </button>
                 </div>
             </div>
-            <!-- (2026-11-24) Asientos que llegan solos desde los otros módulos -->
-            <div id="bandeja-asientos-card" class="bg-white border border-violet-200 rounded-2xl p-4 mb-4 shadow-sm">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <h4 class="font-bold text-violet-900 text-sm"><i class="fa-solid fa-inbox mr-1"></i> Asientos por recibir <span class="font-normal text-xs text-slate-500">— llegan solos desde Ventas, Compras, Caja, Personal y Activos Fijos</span></h4>
-                    <button type="button" onclick="actualizarBandejaAsientos()" class="text-xs font-bold text-violet-700 hover:underline"><i class="fa-solid fa-rotate"></i> Actualizar</button>
                 </div>
-                <div id="bandeja-asientos-lista" class="text-xs text-slate-600">Revisando…</div>
-                <p class="text-[10px] text-slate-400 mt-2">Pulsa <b>Cargar</b> para revisar el asiento en el formulario y guárdalo como siempre. Si el módulo de origen cambió después de que lo registraste, aparece <b>Actualizar</b>: se corrige el mismo asiento (no se duplica).</p>
-            </div>
+            </details>
+
 
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1">
                     <h4 class="font-bold text-slate-800 flex items-center gap-2 mb-1"><i class="fa-solid fa-bolt text-indigo-500"></i> Plantillas Manuales (Atajos)</h4>
-                    <p class="text-[10px] text-slate-500 mb-3">Solo precargan las cuentas contables típicas, con los montos en <b>0.00</b> — tú los escribes a mano. Úsalas cuando NO tengas todavía el archivo JSON del mes. Si ya lo generaste, mejor usa <b>"Seleccionar archivo JSON"</b> arriba: ese trae las cuentas Y los montos ya calculados, sin errores de digitación.</p>
+                    <p class="text-[10px] text-slate-500 mb-3">Solo precargan las cuentas contables típicas, con los montos en <b>0.00</b> — tú los escribes a mano. Úsalas para asientos propios del Diario (ajustes, provisiones, reclasificaciones). Para Ventas, Compras, Caja, Personal y Activos Fijos no hace falta: esos asientos llegan solos a <b>&laquo;Asientos por recibir&raquo;</b>, con cuentas y montos ya calculados.</p>
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1">Con reemplazo por importación automática</p>
                     <div class="grid grid-cols-1 gap-2 text-xs mb-3">
                         <button onclick="loadTemplate('resumen_ventas')" class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-semibold py-2 px-3 rounded-xl text-left transition-all">
                             <span class="block"><i class="fa-solid fa-cash-register mr-2"></i>Resumen del Registro de Ventas</span>
-                            <span class="block text-[9px] font-normal text-emerald-600 mt-0.5 ml-5">¿Ya tienes el JSON de Ventas? Mejor impórtalo arriba</span>
+                            <span class="block text-[9px] font-normal text-emerald-600 mt-0.5 ml-5">Mejor: espera el asiento de 01 Ventas en la bandeja de arriba</span>
                         </button>
                         <button onclick="loadTemplate('resumen_compras')" class="bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-semibold py-2 px-3 rounded-xl text-left transition-all">
                             <span class="block"><i class="fa-solid fa-truck-ramp-box mr-2"></i>Resumen del Registro de Compras</span>
-                            <span class="block text-[9px] font-normal text-amber-600 mt-0.5 ml-5">¿Ya tienes el JSON de Compras? Mejor impórtalo arriba</span>
+                            <span class="block text-[9px] font-normal text-amber-600 mt-0.5 ml-5">Mejor: espera el asiento de 02 Compras en la bandeja de arriba</span>
                         </button>
                         <button onclick="loadTemplate('depreciacion')" class="bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 font-semibold py-2 px-3 rounded-xl text-left transition-all">
                             <span class="block"><i class="fa-solid fa-chart-line mr-2"></i>Depreciación del Mes</span>
-                            <span class="block text-[9px] font-normal text-slate-500 mt-0.5 ml-5">Mejor: en 06 Activos Fijos pulsa "Exportar Asiento al Libro Diario" y súbelo arriba</span>
+                            <span class="block text-[9px] font-normal text-slate-500 mt-0.5 ml-5">Mejor: llega solo desde 06 Activos Fijos a la bandeja de arriba</span>
                         </button>
                         <button onclick="loadTemplate('planilla')" class="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-semibold py-2 px-3 rounded-xl text-left transition-all">
                             <span class="block"><i class="fa-solid fa-users mr-2"></i>Planilla del Mes</span>
-                            <span class="block text-[9px] font-normal text-indigo-600 mt-0.5 ml-5">Mejor: en 05 Personal (Planilla) pulsa "Exportar Asiento al Libro Diario" y súbelo arriba</span>
+                            <span class="block text-[9px] font-normal text-indigo-600 mt-0.5 ml-5">Mejor: llega solo desde 05 Personal (Planilla) a la bandeja de arriba</span>
                         </button>
                         <button onclick="loadTemplate('provision_cts_grati')" class="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-semibold py-2 px-3 rounded-xl text-left transition-all">
                             <span class="block"><i class="fa-solid fa-piggy-bank mr-2"></i>Provisión CTS / Gratificaciones</span>
-                            <span class="block text-[9px] font-normal text-indigo-600 mt-0.5 ml-5">Mejor: en 05 Personal (CTS o Gratificación) pulsa "Exportar Asiento al Libro Diario" y súbelo arriba</span>
+                            <span class="block text-[9px] font-normal text-indigo-600 mt-0.5 ml-5">Mejor: en 05 Personal (CTS o Gratificación) pulsa "Enviar Asiento al Libro Diario" y aparece en la bandeja de arriba</span>
                         </button>
                     </div>
                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wide mb-1">Sin integración automática todavía</p>
@@ -9273,7 +9284,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
             {
                 id: 'como_importar',
                 palabras: ['como importo', 'importar json', 'importar asiento', 'subir archivo desde'],
-                responder: () => `Los asientos resumen de Ventas, Compras, Caja-Bancos, Personal y Activos Fijos llegan solos: en "Registrar Asiento" mira el recuadro "Asientos por recibir" y pulsa "Cargar" (o "Actualizar" si cambió en el módulo de origen); luego guarda el asiento. Si no tienes internet, todavía puedes exportar el JSON en ese módulo y subirlo aquí con "Seleccionar archivo JSON".`
+                responder: () => `Los asientos resumen de Ventas, Compras, Caja-Bancos, Personal y Activos Fijos llegan solos: en "Registrar Asiento" mira el recuadro "Asientos por recibir" y pulsa "Cargar" (o "Actualizar" si cambió en el módulo de origen); luego guarda el asiento. Si no tienes internet, en el módulo de origen ve a Ajustes → Avanzado, descarga el archivo del asiento y súbelo aquí en "Contingencia".`
             },
             {
                 id: 'como_exportar_libro_completo',

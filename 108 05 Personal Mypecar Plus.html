@@ -411,11 +411,11 @@
                             <i class="fa-solid fa-file-excel"></i> Exportar Excel
                         </button>
                         <button onclick="generarAsientoPlanilla()" title="Calcula el asiento con las cuentas y montos reales de la planilla del mes, y descarga un archivo JSON para subir en el Libro Diario (04)." class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-file-export"></i> Exportar Asiento al Libro Diario
+                            <i class="fa-solid fa-paper-plane"></i> Enviar Asiento al Libro Diario
                         </button>
                     </div>
                 </div>
-                <p class="text-[10px] text-slate-500 -mt-2 mb-3"><i class="fa-solid fa-circle-info mr-1"></i> "Exportar Asiento al Libro Diario" calcula las cuentas (62111/62711/411/407/4032/4017/141/469/4031) y los montos reales de la planilla del mes y descarga un archivo JSON. Súbelo en <b>04 Libro Diario → Registrar Asiento → "Seleccionar archivo JSON"</b> y las cuentas y montos se cargan solos, sin que tengas que digitarlos.</p>
+                <p class="text-[10px] text-slate-500 -mt-2 mb-3"><i class="fa-solid fa-circle-info mr-1"></i> "Enviar Asiento al Libro Diario" calcula las cuentas (62111/62711/411/407/4032/4017/141/469/4031) y los montos reales de la planilla del mes, y los deja en la bandeja <b>&laquo;Asientos por recibir&raquo;</b> del 04 para que el Contador los revise y los guarde. Este asiento también viaja solo cada vez que la app se sincroniza, así que no tienes que acordarte de pulsarlo.</p>
 
                 <div id="planilla-sin-trabajadores" class="hidden text-center text-slate-400 py-10">
                     <i class="fa-solid fa-user-slash text-3xl mb-2"></i>
@@ -652,10 +652,10 @@
                         <button onclick="imprimirPlanillaRxH()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-print"></i> Imprimir / PDF</button>
                         <button onclick="compartirPlanillaRxHWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
                         <button onclick="compartirPlanillaRxHCorreo()" class="bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-envelope"></i> Correo</button>
-                        <button onclick="generarAsientoRxH()" title="Calcula el asiento con las cuentas y montos reales de la planilla del mes, y descarga un archivo JSON para subir en el Libro Diario (04)." class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-file-export"></i> Exportar Asiento al Libro Diario</button>
+                        <button onclick="generarAsientoRxH()" title="Calcula el asiento con las cuentas y montos reales de la planilla del mes, y descarga un archivo JSON para subir en el Libro Diario (04)." class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-paper-plane"></i> Enviar Asiento al Libro Diario</button>
                     </div>
                 </div>
-                <p class="text-[10px] text-slate-500 -mt-2 mb-3 no-print"><i class="fa-solid fa-circle-info mr-1"></i> "Exportar Asiento al Libro Diario" calcula las cuentas (62211/424/4017/161) con todos los recibos del mes y descarga un archivo JSON. Súbelo en <b>04 Libro Diario → Registrar Asiento → "Seleccionar archivo JSON"</b>.</p>
+                <p class="text-[10px] text-slate-500 -mt-2 mb-3 no-print"><i class="fa-solid fa-circle-info mr-1"></i> "Enviar Asiento al Libro Diario" calcula las cuentas (62211/424/4017/161) con todos los recibos del mes y los deja en la bandeja <b>&laquo;Asientos por recibir&raquo;</b> del 04. Este asiento también viaja solo cada vez que la app se sincroniza.</p>
 
                 <div id="rxh-sin-locadores" class="hidden text-center text-slate-400 py-10">
                     <i class="fa-solid fa-receipt text-3xl mb-2"></i>
@@ -824,10 +824,10 @@
                         <button onclick="imprimirCTS()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-print"></i> Imprimir / PDF</button>
                         <button onclick="compartirCTSWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
                         <button onclick="compartirCTSCorreo()" class="bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-envelope"></i> Correo</button>
-                        <button onclick="generarAsientoCTS()" title="Calcula el asiento con las cuentas y montos reales de la provisión de CTS del semestre, y descarga un archivo JSON para subir en el Libro Diario (04)." class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-file-export"></i> Exportar Asiento al Libro Diario</button>
+                        <button onclick="generarAsientoCTS()" title="Calcula el asiento con las cuentas y montos reales de la provisión de CTS del semestre, y descarga un archivo JSON para subir en el Libro Diario (04)." class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-paper-plane"></i> Enviar Asiento al Libro Diario</button>
                     </div>
                 </div>
-                <p class="text-[10px] text-slate-500 -mt-2 mb-3"><i class="fa-solid fa-circle-info mr-1"></i> "Exportar Asiento al Libro Diario" calcula las cuentas (6291/415) y el monto total a depositar en el semestre y descarga un archivo JSON. Súbelo en <b>04 Libro Diario → Registrar Asiento → "Seleccionar archivo JSON"</b> y las cuentas y montos se cargan solos, sin que tengas que digitarlos.</p>
+                <p class="text-[10px] text-slate-500 -mt-2 mb-3"><i class="fa-solid fa-circle-info mr-1"></i> "Enviar Asiento al Libro Diario" calcula las cuentas (6291/415) y el monto total a depositar en el semestre, y lo deja en la bandeja <b>&laquo;Asientos por recibir&raquo;</b> del 04 para que el Contador lo revise y lo guarde. La CTS es ocasional, así que este asiento se envía cuando pulsas el botón.</p>
                 <div id="cts-contenido" class="overflow-x-auto informe-print-area">
                     <div id="cts-print-header" class="print-header border-b-2 border-slate-900 pb-3 mb-4">
                         <h2 class="text-base font-bold text-slate-900 uppercase">Compensación por Tiempo de Servicios (CTS)</h2>
@@ -865,10 +865,10 @@
                         <button onclick="imprimirGratificacion()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-print"></i> Imprimir / PDF</button>
                         <button onclick="compartirGratificacionWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
                         <button onclick="compartirGratificacionCorreo()" class="bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-envelope"></i> Correo</button>
-                        <button onclick="generarAsientoGratificacion()" title="Calcula el asiento con las cuentas y montos reales de la provisión de Gratificación del semestre, y descarga un archivo JSON para subir en el Libro Diario (04)." class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-file-export"></i> Exportar Asiento al Libro Diario</button>
+                        <button onclick="generarAsientoGratificacion()" title="Calcula el asiento con las cuentas y montos reales de la provisión de Gratificación del semestre, y descarga un archivo JSON para subir en el Libro Diario (04)." class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all"><i class="fa-solid fa-paper-plane"></i> Enviar Asiento al Libro Diario</button>
                     </div>
                 </div>
-                <p class="text-[10px] text-slate-500 -mt-2 mb-3"><i class="fa-solid fa-circle-info mr-1"></i> "Exportar Asiento al Libro Diario" calcula las cuentas (6292/415) y el monto total (gratificación + bonificación extraordinaria) del semestre y descarga un archivo JSON. Súbelo en <b>04 Libro Diario → Registrar Asiento → "Seleccionar archivo JSON"</b> y las cuentas y montos se cargan solos, sin que tengas que digitarlos.</p>
+                <p class="text-[10px] text-slate-500 -mt-2 mb-3"><i class="fa-solid fa-circle-info mr-1"></i> "Enviar Asiento al Libro Diario" calcula las cuentas (6292/415) y el monto total (gratificación + bonificación extraordinaria) del semestre, y lo deja en la bandeja <b>&laquo;Asientos por recibir&raquo;</b> del 04. La gratificación es ocasional, así que este asiento se envía cuando pulsas el botón.</p>
                 <div id="gratificacion-contenido" class="overflow-x-auto informe-print-area">
                     <div id="gratificacion-print-header" class="print-header border-b-2 border-slate-900 pb-3 mb-4">
                         <h2 class="text-base font-bold text-slate-900 uppercase">Gratificación</h2>
@@ -916,13 +916,13 @@
                         <button onclick="compartirLiquidacionWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-all"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
                         <button onclick="compartirLiquidacionCorreo()" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-all"><i class="fa-solid fa-envelope"></i> Correo</button>
                         <button onclick="generarAsientoLiquidacion()" title="Calcula el asiento con las cuentas y montos reales de la liquidación, y descarga un archivo JSON para subir en el Libro Diario (04)." class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-xs transition-all">
-                            <i class="fa-solid fa-file-export"></i> Exportar Asiento al Libro Diario
+                            <i class="fa-solid fa-paper-plane"></i> Enviar Asiento al Libro Diario
                         </button>
                         <button onclick="marcarTrabajadorCesado()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-all">
                             <i class="fa-solid fa-user-xmark"></i> Marcar como Cesado
                         </button>
                     </div>
-                    <p class="text-[10px] text-slate-500 no-print"><i class="fa-solid fa-circle-info mr-1"></i> "Exportar Asiento al Libro Diario" calcula las cuentas (6291/6292/6293/415) y los montos reales de esta liquidación y descarga un archivo JSON. Súbelo en <b>04 Libro Diario → Registrar Asiento → "Seleccionar archivo JSON"</b> y las cuentas y montos se cargan solos, sin que tengas que digitarlos.</p>
+                    <p class="text-[10px] text-slate-500 no-print"><i class="fa-solid fa-circle-info mr-1"></i> "Enviar Asiento al Libro Diario" calcula las cuentas (6291/6292/6293/415) y los montos reales de esta liquidación, y los deja en la bandeja <b>&laquo;Asientos por recibir&raquo;</b> del 04. La liquidación es ocasional, así que este asiento se envía cuando pulsas el botón.</p>
                 </div>
                 <p class="text-[10px] text-slate-400 mt-3 no-print">Incluye: CTS truncada, vacaciones truncadas y pendientes, gratificación trunca (si el régimen aplica), según el tiempo trabajado en el periodo correspondiente. La renta de 5ta sobre la liquidación no se calcula automáticamente — verifícala con tu criterio.</p>
             </div>
@@ -1165,6 +1165,38 @@
                     <button onclick="borrarPlanillasDelPeriodo('ambas')" class="bg-rose-800 hover:bg-rose-900 text-white font-bold py-2 px-4 rounded-xl text-xs transition-all">Borrar ambas</button>
                 </div>
             </div>
+
+            <!-- ===== AVANZADO · CONTINGENCIA DE ASIENTOS (H-03, 2026-12-03) ===== -->
+            <details class="bg-slate-50 p-2 rounded-2xl border border-slate-200 max-w-2xl mx-auto">
+                <summary class="cursor-pointer select-none font-bold text-slate-700 flex items-center gap-2 p-3 text-sm">
+                    <i class="fa-solid fa-sliders"></i> Avanzado · Respaldo manual y trabajo sin internet
+                </summary>
+                <div class="px-3 pb-3 space-y-4">
+                    <p class="text-xs text-slate-500">Normalmente <b>no necesitas estos botones</b>: los asientos de Personal llegan solos a la bandeja <b>&laquo;Asientos por recibir&raquo;</b> del 04 Libro Diario. Descárgalos en archivo solo si trabajas sin conexión o si un asiento no llegó; el archivo se sube en el 04, en <b>&laquo;Contingencia&raquo;</b>.</p>
+
+                    <div class="bg-violet-50 p-4 rounded-xl border border-violet-200">
+                        <h4 class="font-bold text-violet-900 flex items-center gap-2 mb-2 text-sm"><i class="fa-solid fa-file-export"></i> Asientos en archivo (contingencia)</h4>
+                        <p class="text-xs text-violet-800 mb-3">Cada botón descarga el asiento del periodo activo en un archivo JSON. CTS y Gratificación usan el semestre que tengas elegido en su propia pestaña; la Liquidación necesita estar calculada en su pestaña antes de descargarla.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button onclick="generarAsientoPlanilla(true)" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-md">
+                                <i class="fa-solid fa-download"></i> Planilla Mensual (.json)
+                            </button>
+                            <button onclick="generarAsientoRxH(true)" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-md">
+                                <i class="fa-solid fa-download"></i> Recibos por Honorarios (.json)
+                            </button>
+                            <button onclick="generarAsientoCTS(true)" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-md">
+                                <i class="fa-solid fa-download"></i> CTS del semestre (.json)
+                            </button>
+                            <button onclick="generarAsientoGratificacion(true)" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-md">
+                                <i class="fa-solid fa-download"></i> Gratificación del semestre (.json)
+                            </button>
+                            <button onclick="generarAsientoLiquidacion(true)" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-md sm:col-span-2">
+                                <i class="fa-solid fa-download"></i> Liquidación de Beneficios Sociales (.json)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </details>
 
             <!-- ===== VACIAR DATOS DE PRUEBA (misma empresa) ===== -->
             <div class="bg-amber-50 p-6 rounded-2xl shadow-sm border-2 border-amber-300 max-w-2xl mx-auto">
@@ -2144,7 +2176,7 @@
         // duplicado. Se exportan las líneas "crudas" (Planilla, CTS, Gratificación, Liquidación,
         // Recibos por Honorarios) y 04 se encarga de la reclasificación una sola vez, igual que ya
         // hace con Caja y Bancos (03) y Depreciación (06).
-        function exportarAsientoJSON(fecha, glosa, origen, lineas) {
+        function exportarAsientoJSON(fecha, glosa, origen, lineas, conArchivo) {
             const sumaDebe = lineas.reduce((s, l) => s + l.debe, 0), sumaHaber = lineas.reduce((s, l) => s + l.haber, 0);
             // (2026-11-24) Modo captura: la bandeja de asientos del Libro Diario pide el asiento sin descargar archivo.
             if (window.__capturaAsientos) { if (lineas.length && Math.abs(sumaDebe - sumaHaber) <= 0.02) window.__capturaAsientos.push({ fecha, glosa, origen, periodo: String(fecha || config.periodoActivo).slice(0, 7), lineas }); return; }
@@ -2154,12 +2186,23 @@
             if (!confirm(`Este asiento resume todo lo calculado en ${formatPeriodoLabel(config.periodoActivo)} hasta hoy — no solo lo nuevo desde tu última exportación.\n\nSi ya habías exportado este mismo periodo antes y el Contador guardó ese asiento en el Libro Diario, exportar y guardar este de nuevo DUPLICARÍA el monto. Exporta solo cuando el mes esté completo, o avisa al Contador que reemplace el asiento anterior.\n\n¿Deseas continuar con la exportación?`)) return;
 
             const payload = { tipoDocumento: 'asiento_resumen_libro_diario', fecha, glosa, origen, preparadoPor: config.usuarioActivo || 'Sin identificar', fechaExportacion: new Date().toISOString(), lineas };
-            try { const B = window.MypecarSync && MypecarSync.bandejaAsientos; if (B && B.poner(Object.assign({}, payload, { periodo: String(fecha || config.periodoActivo).slice(0, 7) }))) MypecarSync.enlace.programar(1000); } catch (e) {}
+            // (2026-12-03, H-03) Un solo camino normal: el asiento se ENVÍA a la bandeja
+            // "Asientos por recibir" del 04. El archivo JSON ya no se descarga en cada clic;
+            // es el camino de contingencia (Ajustes → Avanzado), y se usa también solo si
+            // la bandeja no está disponible (sin conexión).
+            let enBandeja = false;
+            try { const B = window.MypecarSync && MypecarSync.bandejaAsientos; if (B && B.poner(Object.assign({}, payload, { periodo: String(fecha || config.periodoActivo).slice(0, 7) }))) { enBandeja = true; MypecarSync.enlace.programar(1000); } } catch (e) {}
+            if (!conArchivo && enBandeja) {
+                showToast(`Asiento de ${origen} enviado al 04 Libro Diario. Quedó en la bandeja «Asientos por recibir» para que el Contador lo revise y lo guarde.`);
+                return;
+            }
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a'); a.href = url; a.download = `Asiento_${origen.replace(/\s+/g, '_')}_${config.periodoActivo}.json`;
             document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-            showToast('Asiento exportado. Súbelo en el Libro Diario (04) con el botón "Importar JSON".');
+            showToast(enBandeja
+                ? 'Archivo de contingencia descargado. El asiento también quedó en la bandeja del 04; sube el archivo solo si hiciera falta, en "Contingencia".'
+                : 'Sin conexión con la bandeja del 04: se descargó el archivo de contingencia. Súbelo en el 04 Libro Diario, en "Contingencia".', enBandeja ? 'success' : 'error');
         }
 
         // ==================================================================
@@ -2649,7 +2692,7 @@
         // en el PCGE es préstamos a TERCEROS); (c) "Otros descuentos" ya no rebajan el gasto
         // (el trabajador sí los ganó; se le descuentan para pagárselos a un tercero → 469);
         // (d) 411 se obtiene por diferencia para que el asiento cuadre al céntimo.
-        function generarAsientoPlanilla() {
+        function generarAsientoPlanilla(conArchivo) {
             const periodo = config.periodoActivo;
             const delPeriodo = trabajadoresDelPeriodo(periodo);
             if (delPeriodo.length === 0) { showToast(`No hay trabajadores en planilla en ${formatPeriodoLabel(periodo)} (revisa las fechas de ingreso/cese en la Ficha del Personal).`, 'error'); return; }
@@ -2681,7 +2724,7 @@
             else if (neto411 < -0.005) lineas.push({ cuenta: '411', cc: '', debe: -neto411, haber: 0 });
             haberes.forEach(([cuenta, v]) => lineas.push({ cuenta, cc: '', debe: 0, haber: v }));
 
-            exportarAsientoJSON(ultimoDiaMes(periodo), `Planilla de remuneraciones de ${formatPeriodoLabel(periodo)}`, 'Planilla', lineas);
+            exportarAsientoJSON(ultimoDiaMes(periodo), `Planilla de remuneraciones de ${formatPeriodoLabel(periodo)}`, 'Planilla', lineas, conArchivo);
         }
 
         // ==================================================================
@@ -3310,7 +3353,7 @@
             return t;
         }
 
-        function generarAsientoRxH() {
+        function generarAsientoRxH(conArchivo) {
             const t = totalesRxHDelPeriodo();
             if (t.recibos === 0) { showToast('No hay recibos por honorarios registrados en este periodo.', 'error'); return; }
             if (t.sinNumero && !confirm(`Hay ${t.sinNumero} recibo(s) sin N° (marcados ⚠ S/N). Conviene completarlos antes de exportar.\n\n¿Exportar el asiento de todas formas?`)) return;
@@ -3322,7 +3365,7 @@
             if (t.neto > 0.005) lineas.push({ cuenta: '424', cc: '', debe: 0, haber: round2(t.neto) });
             if (t.ret > 0.005) lineas.push({ cuenta: '4017', cc: '', debe: 0, haber: round2(t.ret) });
             if (t.adel > 0.005) lineas.push({ cuenta: '161', cc: '', debe: 0, haber: round2(t.adel) });
-            exportarAsientoJSON(ultimoDiaMes(config.periodoActivo), `Planilla de Recibos por Honorarios de ${formatPeriodoLabel(config.periodoActivo)} (${t.recibos} recibos)`, 'Recibos por Honorarios', lineas);
+            exportarAsientoJSON(ultimoDiaMes(config.periodoActivo), `Planilla de Recibos por Honorarios de ${formatPeriodoLabel(config.periodoActivo)} (${t.recibos} recibos)`, 'Recibos por Honorarios', lineas, conArchivo);
         }
 
         async function exportarPlanillaRxHExcel() {
@@ -4212,7 +4255,7 @@
             document.getElementById('cts-constancia-contenedor').scrollIntoView({ behavior: 'smooth' });
         }
 
-        function generarAsientoCTS() {
+        function generarAsientoCTS(conArchivo) {
             const semestre = document.getElementById('cts-semestre').value;
             const activos = trabajadores.filter(t => calcularCTSTrabajador(t, document.getElementById('cts-semestre').value).monto > 0.005);
             let total = 0;
@@ -4222,7 +4265,7 @@
                 { cuenta: '6291', cc: destinoDeCuenta('6291'), debe: round2(total), haber: 0 },
                 { cuenta: '415', cc: '', debe: 0, haber: round2(total) }
             ];
-            exportarAsientoJSON(ultimoDiaMes(config.periodoActivo), `Provisión/Depósito de CTS - Semestre ${semestre === 'mayo' ? 'Nov-Abr (depósito Mayo)' : 'May-Oct (depósito Noviembre)'}`, 'CTS', lineas);
+            exportarAsientoJSON(ultimoDiaMes(config.periodoActivo), `Provisión/Depósito de CTS - Semestre ${semestre === 'mayo' ? 'Nov-Abr (depósito Mayo)' : 'May-Oct (depósito Noviembre)'}`, 'CTS', lineas, conArchivo);
         }
 
         async function exportarCTSExcel() {
@@ -4347,7 +4390,7 @@
         // Genera y exporta automáticamente el asiento contable de la gratificación del
         // semestre (gratificación + bonificación extraordinaria), listo para importar en el
         // Libro Diario (04) con "Importar JSON" — igual que Planilla, CTS y Liquidaciones.
-        function generarAsientoGratificacion() {
+        function generarAsientoGratificacion(conArchivo) {
             const semestre = document.getElementById('gratif-semestre').value;
             const activos = trabajadores.filter(t => calcularGratificacionTrabajador(t, document.getElementById('gratif-semestre').value).meses > 0);
             let totalGratif = 0, totalBonif = 0;
@@ -4361,7 +4404,7 @@
                 { cuenta: '6292', cc: destinoDeCuenta('6292'), debe: round2(totalGeneral), haber: 0 },
                 { cuenta: '415', cc: '', debe: 0, haber: round2(totalGeneral) }
             ];
-            exportarAsientoJSON(ultimoDiaMes(config.periodoActivo), `Provisión de Gratificación y Bonificación Extraordinaria (Ley 30334) - Semestre ${semestre === 'julio' ? 'Ene-Jun (Fiestas Patrias)' : 'Jul-Dic (Navidad)'}`, 'Gratificación', lineas);
+            exportarAsientoJSON(ultimoDiaMes(config.periodoActivo), `Provisión de Gratificación y Bonificación Extraordinaria (Ley 30334) - Semestre ${semestre === 'julio' ? 'Ene-Jun (Fiestas Patrias)' : 'Jul-Dic (Navidad)'}`, 'Gratificación', lineas, conArchivo);
         }
 
         async function exportarGratificacionExcel() {
@@ -4503,7 +4546,7 @@
             resultDiv.classList.remove('hidden');
         }
 
-        function generarAsientoLiquidacion() {
+        function generarAsientoLiquidacion(conArchivo) {
             const l = window._ultimaLiquidacion;
             if (!l) { showToast('Primero calcula la liquidación.', 'error'); return; }
             const lineas = [];
@@ -4516,7 +4559,7 @@
             const t = trabajadores.find(x => x.id === l.trabajadorId);
             // "Liquidación" (no "Manual") — así el Libro Diario (04) reconoce el origen del asiento
             // igual que ya hace con Planilla/CTS/Gratificación/Recibos por Honorarios.
-            exportarAsientoJSON(l.fechaCese, `Liquidación de beneficios sociales - ${t ? t.nombres + ' ' + t.apellidos : ''}`, 'Liquidación', lineas);
+            exportarAsientoJSON(l.fechaCese, `Liquidación de beneficios sociales - ${t ? t.nombres + ' ' + t.apellidos : ''}`, 'Liquidación', lineas, conArchivo);
         }
 
         function imprimirLiquidacion() {

@@ -477,11 +477,11 @@
                         </h4>
                         <p class="text-xs text-slate-500 mt-1" id="txt-resumen-igv-desc">Ventas al contado se cargan a Caja/Bancos; ventas al crédito se cargan a Cuentas por Cobrar Comerciales (1212). El IGV de ventas (10.5%) se abona a la cuenta 40111 como débito fiscal.</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-col items-start md:items-end gap-1.5">
                         <span id="asiento-estado" class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1 rounded font-bold text-xs">PARTIDA DOBLE CUADRADA</span>
-                        <button onclick="exportAsientoResumenJSON()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-file-export"></i> Exportar a LibroDiario (JSON)
-                        </button>
+                        <p class="text-[11px] text-emerald-700 flex items-center gap-1.5 font-semibold">
+                            <i class="fa-solid fa-paper-plane"></i> Este asiento llega solo a la bandeja «Asientos por recibir» del 04 Libro Diario
+                        </p>
                     </div>
                 </div>
 
@@ -1190,8 +1190,17 @@
                 </summary>
                 <div class="px-3 pb-3 space-y-4">
                     <p class="text-xs text-slate-500">
-                        Normalmente <b>no necesitas estos botones</b>: desde que 01 Ventas trabaja en internet, tus datos llegan solos a <b>07 Reportes</b>, <b>08 Auditoría</b> y <b>09 Inventario</b>. Usa estas exportaciones solo como respaldo, o si estás trabajando sin conexión y quieres pasar la información a mano.
+                        Normalmente <b>no necesitas estos botones</b>: desde que 01 Ventas trabaja en internet, tus datos llegan solos a <b>04 Libro Diario</b>, <b>07 Reportes</b>, <b>08 Auditoría</b> y <b>09 Inventario</b>. Usa estas exportaciones solo como respaldo, o si estás trabajando sin conexión y quieres pasar la información a mano.
                     </p>
+
+                    <!-- Contingencia: Asiento Resumen para el 04 Libro Diario -->
+                    <div class="bg-violet-50 p-4 rounded-xl border border-violet-200">
+                        <h4 class="font-bold text-violet-900 flex items-center gap-2 mb-2 text-sm"><i class="fa-solid fa-file-export"></i> Asiento Resumen para 04 Libro Diario</h4>
+                        <p class="text-xs text-violet-800 mb-3">El asiento del periodo activo ya viaja solo a la bandeja <b>«Asientos por recibir»</b> del 04. Descarga este archivo únicamente si estás sin conexión o el asiento no llegó: se sube en el 04, en <b>«Contingencia»</b>.</p>
+                        <button onclick="exportAsientoResumenJSON()" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-5 rounded-xl text-xs transition-all flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-download"></i> Exportar Asiento Resumen (.json)
+                        </button>
+                    </div>
 
                     <!-- Exportar Datos para REPORTES.html -->
                     <div class="bg-violet-50 p-4 rounded-xl border border-violet-200">
@@ -4883,7 +4892,7 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast('Asiento resumen exportado. Impórtalo en LibroDiario desde "Registrar Asiento".');
+            showToast('Archivo de contingencia descargado. Súbelo en el 04 Libro Diario, en "Contingencia", solo si el asiento no llegó solo a la bandeja.');
         }
 
         // ==================================================================

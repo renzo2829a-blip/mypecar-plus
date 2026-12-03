@@ -315,17 +315,14 @@
                         </h4>
                         <p class="text-xs text-slate-500 mt-1">Cada ingreso carga la cuenta de Caja/Banco y abona la contrapartida; cada egreso carga la contrapartida y abona la cuenta de Caja/Banco. Las transferencias internas no afectan el resultado.</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-col items-start md:items-end gap-1.5">
                         <span id="asiento-estado" class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1 rounded font-bold text-xs">PARTIDA DOBLE CUADRADA</span>
-                        <button onclick="exportAsientoResumenJSON()" title="Descarga un archivo JSON con este asiento (cuentas y montos reales) para subir en el Libro Diario (04)." class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-file-export"></i> Exportar a LibroDiario (JSON)
-                        </button>
-                        <button onclick="exportarDatosParaReportesCaja()" title="Descarga préstamos (con su cronograma) y pagos a proveedores con su factura, para la Cta. Cte. y el Flujo de Caja de 07 Reportes." class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-file-export"></i> Exportar Datos para Reportes
-                        </button>
+                        <p class="text-[11px] text-emerald-700 flex items-center gap-1.5 font-semibold">
+                            <i class="fa-solid fa-paper-plane"></i> Este asiento llega solo a la bandeja &laquo;Asientos por recibir&raquo; del 04 Libro Diario
+                        </p>
                     </div>
                 </div>
-                <p class="text-[10px] text-slate-500 -mt-3 mb-4"><i class="fa-solid fa-circle-info mr-1"></i> Descarga un archivo JSON con este asiento. Súbelo en <b>04 Libro Diario → Registrar Asiento → "Seleccionar archivo JSON"</b> y las cuentas y montos se cargan solos, sin que tengas que digitarlos.</p>
+                <p class="text-[10px] text-slate-500 -mt-3 mb-4"><i class="fa-solid fa-circle-info mr-1"></i> No tienes que hacer nada más: el asiento viaja solo al <b>04 Libro Diario</b> y queda en la bandeja &laquo;Asientos por recibir&raquo; para que el Contador lo revise y lo acepte. Si alguna vez trabajas sin conexión, en <b>Ajustes → Avanzado</b> está la descarga de contingencia.</p>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -901,6 +898,34 @@
                     </div>
                 </div>
             </div>
+
+            <!-- ===== AVANZADO · RESPALDO MANUAL / SIN INTERNET ===== -->
+            <details class="bg-slate-50 p-2 rounded-2xl border border-slate-200 max-w-2xl mx-auto">
+                <summary class="cursor-pointer select-none font-bold text-slate-700 flex items-center gap-2 p-3 text-sm">
+                    <i class="fa-solid fa-sliders"></i> Avanzado · Respaldo manual y trabajo sin internet
+                </summary>
+                <div class="px-3 pb-3 space-y-4">
+                    <p class="text-xs text-slate-500">Normalmente <b>no necesitas estos botones</b>: desde que 03 Caja y Bancos trabaja en internet, tus datos llegan solos al <b>04 Libro Diario</b> y a <b>07 Reportes</b>. Usa estas exportaciones solo como respaldo, o si trabajas sin conexión y quieres pasar la información a mano.</p>
+
+                    <!-- Contingencia: Asiento Resumen para el 04 Libro Diario -->
+                    <div class="bg-violet-50 p-4 rounded-xl border border-violet-200">
+                        <h4 class="font-bold text-violet-900 flex items-center gap-2 mb-2 text-sm"><i class="fa-solid fa-file-export"></i> Asiento Resumen para 04 Libro Diario</h4>
+                        <p class="text-xs text-violet-800 mb-3">El asiento del periodo activo ya viaja solo a la bandeja <b>&laquo;Asientos por recibir&raquo;</b> del 04. Descárgalo únicamente si estás sin conexión o el asiento no llegó: se sube en el 04, en <b>&laquo;Contingencia&raquo;</b>.</p>
+                        <button onclick="exportAsientoResumenJSON()" class="bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 px-5 rounded-xl text-xs transition-all flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-download"></i> Exportar Asiento Resumen (.json)
+                        </button>
+                    </div>
+
+                    <!-- Contingencia: datos para 07 Reportes -->
+                    <div class="bg-sky-50 p-4 rounded-xl border border-sky-200">
+                        <h4 class="font-bold text-sky-900 flex items-center gap-2 mb-2 text-sm"><i class="fa-solid fa-file-export"></i> Exportar Datos para 07 Reportes</h4>
+                        <p class="text-xs text-sky-800 mb-3">Descarga préstamos (con su cronograma) y pagos a proveedores con su factura, para la Cta. Cte. y el Flujo de Caja de <b>07 Reportes</b>, por si necesitas subirlo a mano.</p>
+                        <button onclick="exportarDatosParaReportesCaja()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-5 rounded-xl text-xs transition-all flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-download"></i> Exportar Datos para Reportes (.json)
+                        </button>
+                    </div>
+                </div>
+            </details>
 
             <!-- ===== VACIAR DATOS DE PRUEBA (misma empresa) ===== -->
             <div class="bg-amber-50 p-6 rounded-2xl shadow-sm border-2 border-amber-300 max-w-2xl mx-auto">
@@ -4330,7 +4355,7 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast('Asiento resumen exportado. Impórtalo en LibroDiario desde "Registrar Asiento".');
+            showToast('Archivo de contingencia descargado. Súbelo en el 04 Libro Diario, en "Contingencia", solo si el asiento no llegó solo a la bandeja.');
         }
 
         // ==================================================================
