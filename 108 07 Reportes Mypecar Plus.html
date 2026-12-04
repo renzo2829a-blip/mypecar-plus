@@ -6181,7 +6181,7 @@ ${RGD_CSS}
             const estado = cierrePorLibro[periodo] || {};
             const pendientes = LIBROS_CIERRE_REPORTES.filter(l => !(estado[l] && estado[l].cerrado));
             if (pendientes.length > 0) {
-                alert(`⚠ CONTROL DE CIERRE\n\nLos siguientes libros todavía NO están marcados como cerrados para ${formatPeriodoLabel(periodo)}:\n\n${pendientes.map(l => '• ' + l).join('\n')}\n\nEsto no impide generar el reporte, pero verifica en 04 Libro Diario → Dashboard antes de darlo por definitivo.`);
+                (window.mpsAlerta || window.alert.bind(window))(`⚠ CONTROL DE CIERRE\n\nLos siguientes libros todavía NO están marcados como cerrados para ${formatPeriodoLabel(periodo)}:\n\n${pendientes.map(l => '• ' + l).join('\n')}\n\nEsto no impide generar el reporte, pero verifica en 04 Libro Diario → Dashboard antes de darlo por definitivo.`);
             }
         }
 

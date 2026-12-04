@@ -1,8 +1,8 @@
 {
-  "version": "2026-12-03.1",
+  "version": "2026-12-04.1",
   "titulo": "MYPECAR se actualizó",
   "items": [
-    "Nuevo resumen en la pantalla de Módulos: ventas, compras, IGV estimado, caja y bancos, por cobrar y por pagar del mes, en un vistazo.",
-    "Ahora puedes elegir tu vista (Dueño, Asistente o Contador) para ver primero lo que usas. Nada se borra: el botón «Ver todo» muestra el resto de pestañas."
+    "Los avisos del sistema ahora aparecen dentro de la página, con el mismo diseño en computadora y celular. Se cierran con «Entendido» y ya no congelan la pantalla.",
+    "Recuerda: puedes elegir tu vista (Dueño, Asistente o Contador) en la pantalla de Módulos y ver el resumen del mes."
   ]
 }

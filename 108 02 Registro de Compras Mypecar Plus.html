@@ -2397,7 +2397,7 @@
                 // periodo está vacío de verdad), y no debe pasar desapercibida mientras
                 // el Contador sigue trabajando.
                 if (periodoVacioSinConfirmarConNube) {
-                    alert(`⚠️ Aviso importante de MYPECAR PLUS\n\nEl periodo "${config.periodoActivo}" apareció sin ninguna compra registrada en este equipo, y no se pudo confirmar con la nube si eso es correcto (no se logró conectar al abrir el archivo).\n\nPor seguridad, esta vez NO se guardó ni se subió nada todavía — así se evita el riesgo de borrar información real que ya estuviera guardada en la nube para este periodo.\n\nAntes de registrar algo nuevo: revisa tu conexión a internet y cierra y vuelve a abrir este archivo. Si el periodo sigue apareciendo vacío ya con buena conexión, no sigas registrando datos y avisa a soporte.`);
+                    (window.mpsAlerta || window.alert.bind(window))(`⚠️ Aviso importante de MYPECAR PLUS\n\nEl periodo "${config.periodoActivo}" apareció sin ninguna compra registrada en este equipo, y no se pudo confirmar con la nube si eso es correcto (no se logró conectar al abrir el archivo).\n\nPor seguridad, esta vez NO se guardó ni se subió nada todavía — así se evita el riesgo de borrar información real que ya estuviera guardada en la nube para este periodo.\n\nAntes de registrar algo nuevo: revisa tu conexión a internet y cierra y vuelve a abrir este archivo. Si el periodo sigue apareciendo vacío ya con buena conexión, no sigas registrando datos y avisa a soporte.`);
                 }
             }
 
@@ -2778,7 +2778,7 @@
                 showToast("El RUC debe constar de exactamente 11 dígitos numéricos.", "error");
                 return;
             }
-            if (typeof MypecarSync !== 'undefined' && MypecarSync.seguridad) { const chk = await MypecarSync.seguridad.validarRucEmpresaActiva(rucInput); if (!chk.ok) { alert(chk.mensaje); return; } } // 2026-10-15b
+            if (typeof MypecarSync !== 'undefined' && MypecarSync.seguridad) { const chk = await MypecarSync.seguridad.validarRucEmpresaActiva(rucInput); if (!chk.ok) { (window.mpsAlerta || window.alert.bind(window))(chk.mensaje); return; } } // 2026-10-15b
             config.razonSocial = document.getElementById('set-razon-social').value;
             config.nombreComercial = document.getElementById('set-nombre-comercial').value;
             config.ruc = rucInput;

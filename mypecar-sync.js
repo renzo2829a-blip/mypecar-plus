@@ -3046,12 +3046,12 @@ var LZString = {
         if (!navigator.onLine) throw new Error('sin internet');
         const esDueno = await empresas.esOwner(empresaId);
         if (!esDueno) {
-          alert('⛔ No se borró nada.\n\nSolo el Contador Jefe (dueño de la empresa) puede ' + nombreAccion + '.\n\nSi necesita hacerlo, pídaselo a él.');
+          (global.mpsAlerta || global.alert.bind(global))('⛔ No se borró nada.\n\nSolo el Contador Jefe (dueño de la empresa) puede ' + nombreAccion + '.\n\nSi necesita hacerlo, pídaselo a él.');
           return false;
         }
       } catch (e) {
         warn('confirmarBorrado: no se pudo verificar el rol:', e);
-        alert('⛔ No se borró nada.\n\nNo se pudo verificar que usted sea el Contador Jefe de la empresa (sin internet o error de conexión). Conéctese e inténtelo de nuevo.');
+        (global.mpsAlerta || global.alert.bind(global))('⛔ No se borró nada.\n\nNo se pudo verificar que usted sea el Contador Jefe de la empresa (sin internet o error de conexión). Conéctese e inténtelo de nuevo.');
         return false;
       }
       try {
@@ -3060,7 +3060,7 @@ var LZString = {
         try { datos = await empresas.obtenerDatos(empresaId); } catch (e) { datos = null; }
       } catch (e) {
         warn('confirmarBorrado: no se pudo consultar la nube:', e);
-        alert('⛔ No se borró nada.\n\nNo se pudo consultar la nube para respaldar la empresa antes de ' + nombreAccion + ' (sin internet o error de conexión).\n\nConéctate a internet y vuelve a intentarlo. Por seguridad, MYPECAR no borra datos si no puede respaldarlos primero.');
+        (global.mpsAlerta || global.alert.bind(global))('⛔ No se borró nada.\n\nNo se pudo consultar la nube para respaldar la empresa antes de ' + nombreAccion + ' (sin internet o error de conexión).\n\nConéctate a internet y vuelve a intentarlo. Por seguridad, MYPECAR no borra datos si no puede respaldarlos primero.');
         return false;
       }
       const resumen = seguridad.resumirFilas(filas);
@@ -3078,7 +3078,7 @@ var LZString = {
       if (respuesta === null) return false;
       const esperado = ruc || 'BORRAR';
       if (respuesta.trim().toUpperCase() !== esperado.toUpperCase()) {
-        alert('⛔ No coincide. No se borró nada.');
+        (global.mpsAlerta || global.alert.bind(global))('⛔ No coincide. No se borró nada.');
         return false;
       }
       return true;

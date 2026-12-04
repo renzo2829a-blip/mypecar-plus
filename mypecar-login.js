@@ -336,6 +336,84 @@
     } catch (e) { /* el agrupado nunca debe impedir abrir el módulo */ }
   })();
 
+  // Avisos propios (2026-12-03, H-08 primera tanda): reemplazan los alert() del navegador.
+  // Se ven igual en todos los equipos, no congelan la página, quedan en pantalla hasta pulsar
+  // «Entendido» (o Esc) y se leen bien en celular. Si llegan varios, se muestran uno tras otro.
+  // Las confirmaciones (confirm/prompt) NO se tocan en esta tanda.
+  (function avisosPropios() {
+    if (global.mpsAlerta) return;
+    const cola = [];
+    let abierto = false;
+    function estilos() {
+      if (document.getElementById('mps-aviso-css')) return;
+      const st = document.createElement('style');
+      st.id = 'mps-aviso-css';
+      st.textContent = [
+        '.mps-av-fondo{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}',
+        '.mps-av{background:#fff;color:#0f172a;max-width:520px;width:100%;max-height:86vh;display:flex;flex-direction:column;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);font-family:Manrope,Inter,"Segoe UI",system-ui,sans-serif;border-top:6px solid #0f766e}',
+        '.mps-av.adv{border-top-color:#d97706}.mps-av.err{border-top-color:#dc2626}.mps-av.ok{border-top-color:#16a34a}',
+        '.mps-av h2{font-size:16px;font-weight:800;margin:0;padding:16px 20px 6px;line-height:1.3}',
+        '.mps-av .mps-av-txt{padding:4px 20px 6px;font-size:14px;line-height:1.5;white-space:pre-line;overflow:auto;color:#334155}',
+        '.mps-av .mps-av-pie{padding:12px 20px 16px;display:flex;justify-content:flex-end}',
+        '.mps-av button{background:#0f766e;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:700 14px inherit;cursor:pointer;min-height:42px}',
+        '.mps-av.adv button{background:#b45309}.mps-av.err button{background:#b91c1c}.mps-av.ok button{background:#15803d}',
+        '.mps-av button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}',
+        '@media (max-width:640px){.mps-av-fondo{align-items:flex-end;padding:0}.mps-av{border-radius:18px 18px 0 0;max-height:90vh}.mps-av .mps-av-pie button{width:100%}}'
+      ].join('\n');
+      (document.head || document.documentElement).appendChild(st);
+    }
+    function tipoDe(t) {
+      if (/^\s*⛔/.test(t) || /^\s*no se pudo/i.test(t)) return 'err';
+      if (/^\s*⚠/.test(t) || /aviso importante|atención/i.test(t)) return 'adv';
+      if (/✔/.test(t)) return 'ok';
+      return '';
+    }
+    function partir(texto) {
+      const t = String(texto == null ? '' : texto).replace(/\r\n/g, '\n');
+      const i = t.indexOf('\n\n');
+      const primera = i > 0 ? t.slice(0, i).trim() : '';
+      if (primera && primera.length <= 80 && primera.indexOf('\n') === -1) return { titulo: primera.replace(/^[⚠️⛔✔\s]+/u, '') || 'Aviso', cuerpo: t.slice(i + 2).trim() };
+      return { titulo: 'Aviso', cuerpo: t.trim() };
+    }
+    function siguiente() {
+      if (abierto || !cola.length) return;
+      if (!document.body) { document.addEventListener('DOMContentLoaded', siguiente, { once: true }); return; }
+      abierto = true;
+      const { texto, resolver } = cola.shift();
+      estilos();
+      const previo = document.activeElement;
+      const { titulo, cuerpo } = partir(texto);
+      const fondo = document.createElement('div');
+      fondo.className = 'mps-av-fondo';
+      const caja = document.createElement('div');
+      caja.className = 'mps-av ' + tipoDe(String(texto));
+      caja.setAttribute('role', 'alertdialog');
+      caja.setAttribute('aria-modal', 'true');
+      const h = document.createElement('h2'); h.id = 'mps-av-tit-' + Date.now(); h.textContent = titulo;
+      const p = document.createElement('div'); p.className = 'mps-av-txt'; p.textContent = cuerpo;
+      const pie = document.createElement('div'); pie.className = 'mps-av-pie';
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Entendido';
+      caja.setAttribute('aria-labelledby', h.id);
+      pie.appendChild(b); caja.appendChild(h); if (cuerpo) caja.appendChild(p); caja.appendChild(pie); fondo.appendChild(caja);
+      document.body.appendChild(fondo);
+      function cerrar() {
+        document.removeEventListener('keydown', tecla, true);
+        fondo.remove(); abierto = false;
+        try { if (previo && previo.focus) previo.focus(); } catch (e) {}
+        resolver();
+        siguiente();
+      }
+      function tecla(ev) { if (ev.key === 'Escape' || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); cerrar(); } else if (ev.key === 'Tab') { ev.preventDefault(); b.focus(); } }
+      b.addEventListener('click', cerrar);
+      document.addEventListener('keydown', tecla, true);
+      setTimeout(() => b.focus(), 0);
+    }
+    // mpsAlerta(texto) → muestra el aviso y devuelve una promesa que se cumple al cerrarlo.
+    global.mpsAlerta = function (texto) {
+      return new Promise((resolver) => { cola.push({ texto, resolver }); siguiente(); });
+    };
+  })();
+
   // Vistas por perfil (2026-12-03): Dueño, Asistente o Contador deciden qué pestañas se ven primero.
   // Vive en mypecar-vistas.js; si ese archivo no carga, el módulo se ve completo como siempre.
   (function cargarVistas() {

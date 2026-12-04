@@ -98,7 +98,7 @@
     render();
   }
   function bit(accion, detalle) { try { registrarBitacora(accion, 'caja chica', detalle); } catch (e) {} }
-  function aviso(msg, tipo) { try { showToast(msg, tipo || 'success'); } catch (e) { alert(msg); } }
+  function aviso(msg, tipo) { try { showToast(msg, tipo || 'success'); } catch (e) { (window.mpsAlerta || window.alert.bind(window))(msg); } }
 
   // identidad del usuario con sesión (para impedir que quien elabora también autorice)
   function cargarUsuario() {
@@ -755,7 +755,7 @@
         });
         pasoHist(liq, 'Importación desde Excel: ' + ok + ' gasto(s)'); await guardar(liq.periodo); render();
         var msg = 'Importados: ' + ok + '. Duplicados omitidos: ' + dup + '. Con error: ' + errores.length + '.';
-        if (errores.length) alert(msg + '\n\n' + errores.slice(0, 15).join('\n') + (errores.length > 15 ? '\n…' : ''));
+        if (errores.length) (window.mpsAlerta || window.alert.bind(window))(msg + '\n\n' + errores.slice(0, 15).join('\n') + (errores.length > 15 ? '\n…' : ''));
         aviso(msg, errores.length ? 'error' : 'success');
       } catch (e) { console.error(e); aviso('No se pudo leer el archivo de Excel.', 'error'); }
     };

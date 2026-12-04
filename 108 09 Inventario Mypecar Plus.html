@@ -1339,7 +1339,7 @@
 
         async function guardarDatosEmpresa() {
             const ruc = document.getElementById('set-ruc').value.trim();
-            if (typeof MypecarSync !== 'undefined' && MypecarSync.seguridad) { const chk = await MypecarSync.seguridad.validarRucEmpresaActiva(ruc); if (!chk.ok) { alert(chk.mensaje); document.getElementById('set-ruc').value = config.ruc || ''; return; } } // 2026-10-16
+            if (typeof MypecarSync !== 'undefined' && MypecarSync.seguridad) { const chk = await MypecarSync.seguridad.validarRucEmpresaActiva(ruc); if (!chk.ok) { (window.mpsAlerta || window.alert.bind(window))(chk.mensaje); document.getElementById('set-ruc').value = config.ruc || ''; return; } } // 2026-10-16
             if (ruc && !validarDigitoVerificadorRuc(ruc)) {
                 showToast('El RUC ingresado no tiene un dígito verificador válido.', 'error');
             }
