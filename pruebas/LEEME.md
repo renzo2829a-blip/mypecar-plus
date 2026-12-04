@@ -15,6 +15,7 @@ responde dentro de la prueba y cualquier otra dirección externa se bloquea.
 | `pruebas/02-ingreso.js` | Sin sesión se pide ingresar; el ingreso con contraseña y la elección de empresa funcionan; una empresa no autorizada o un usuario sin permiso quedan bloqueados |
 | `pruebas/03-cambio-de-empresa.js` | Los datos y el encabezado de dos empresas no se mezclan (en pantalla ni en la nube); con dos módulos abiertos, cambiar de empresa en uno actualiza el otro |
 | `pruebas/04-venta-llega-al-diario.js` | Una venta registrada en 01 llega a "Asientos por recibir" del 04, se registra y el asiento cuadra |
+| `pruebas/05-vistas-y-tablero.js` | El tablero de inicio calcula bien las seis cifras del mes; las vistas Dueño/Asistente/Contador ordenan módulos y pestañas sin bloquear nada, y sin vista elegida se ve todo |
 
 ## Correrlas a mano
 

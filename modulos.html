@@ -88,6 +88,21 @@ footer a{color:#64748b;text-decoration:underline}
   .ico svg{width:25px;height:25px}
   .txt h3{font-size:15.5px}
 }
+/* ---------- Tablero y vistas (2026-12-03) ---------- */
+#mps-tablero{margin-bottom:16px}
+#mps-vista-selector{margin:0 0 14px}
+.mps-vista-tit{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.mps-vista-tit b{color:var(--ink)}
+.mps-vista-ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.mps-vista-op{text-align:left;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px}
+.mps-vista-op b{font-size:13.5px}
+.mps-vista-op span{font-size:11.5px;color:var(--muted);line-height:1.35}
+.mps-vista-op:hover{border-color:var(--navy2)}
+.mps-vista-op.activa{border:2px solid var(--navy2);background:#effaf8;padding:9px 11px}
+.mps-mas{margin-top:13px}
+.mps-mas > summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--navy2);padding:6px 2px;list-style-position:inside}
+.mps-mas > .grid{margin-top:10px}
+@media (max-width:640px){.mps-vista-ops{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.mod,.go{transition:none}}
 </style>
 </head>
@@ -106,6 +121,7 @@ footer a{color:#64748b;text-decoration:underline}
 </header>
 
 <main>
+  <section class="panel" id="mps-tablero" hidden aria-live="polite"></section>
   <section class="panel" aria-labelledby="t-mod">
     <div class="panel-head">
       <div>
@@ -120,6 +136,7 @@ footer a{color:#64748b;text-decoration:underline}
       <span><b>¿Primera vez?</b> Empieza por <b>01 Ventas</b> y <b>02 Compras</b>, sigue con <b>03 Caja y Bancos</b> y <b>04 Libro Diario</b>, y mira tu balance en <b>07 Reportes</b>. <a href="ayuda.html">Ver primeros pasos</a> · <a href="tutoriales.html">Ver tutoriales en video</a></span>
     </div>
 
+    <div id="mps-vista-selector" hidden></div>
     <nav class="grid" aria-label="Módulos">
 
       <a class="mod m01" href="108%2001%20Registro%20de%20Ventas%20Mypecar%20Plus.html">
@@ -193,8 +210,11 @@ footer a{color:#64748b;text-decoration:underline}
 
 <footer>MYPECAR PLUS · Sistema contable en línea · <a href="legal.html#terminos">Términos</a> · <a href="legal.html#privacidad">Privacidad</a></footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="mypecar-login.js"></script>
 <script src="mypecar-sync.js"></script>
+<script src="mypecar-vistas.js"></script>
+<script src="mypecar-inicio.js"></script>
 <script src="mypecar-novedades.js"></script>
 <script src="mypecar-instalar.js"></script>
 </body>

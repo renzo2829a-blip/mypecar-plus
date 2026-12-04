@@ -336,6 +336,18 @@
     } catch (e) { /* el agrupado nunca debe impedir abrir el módulo */ }
   })();
 
+  // Vistas por perfil (2026-12-03): Dueño, Asistente o Contador deciden qué pestañas se ven primero.
+  // Vive en mypecar-vistas.js; si ese archivo no carga, el módulo se ve completo como siempre.
+  (function cargarVistas() {
+    try {
+      let ruta = location.pathname; try { ruta = decodeURIComponent(ruta); } catch (e) {}
+      if (!/108\s*\d\d/.test(ruta) || window.MypecarVistas || document.querySelector('script[src*="mypecar-vistas.js"]')) return;
+      const sc = document.createElement('script');
+      sc.src = 'mypecar-vistas.js';
+      (document.head || document.documentElement).appendChild(sc);
+    } catch (e) { /* opcional */ }
+  })();
+
   const EMPRESA_NOMBRE_KEY = 'mypecar_empresa_activa_nombre';
   let estilosInyectados = false;
   let overlayEl = null;

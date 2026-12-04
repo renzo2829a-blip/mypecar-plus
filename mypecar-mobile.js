@@ -558,7 +558,9 @@
   function abrirHoja() {
     var h = document.getElementById('mpm-hoja'), f = document.getElementById('mpm-hoja-fondo'); if (!h) return;
     var act = seccionActiva(), tabs = document.querySelectorAll('.mpm-tabs [id^="btn-tab-"]'), html = '<h3>Ir a…</h3>';
+    var verTodo = document.documentElement.classList.contains('mps-ver-todo');
     for (var i = 0; i < tabs.length; i++) {
+      if (!verTodo && tabs[i].hasAttribute('data-mps-oculta')) continue; // vista por perfil (mypecar-vistas.js)
       var id = tabs[i].id.replace('btn-tab-', ''), ic = tabs[i].querySelector('i[class*="fa-"]');
       html += '<button type="button" data-ir="' + id + '"' + (id === act ? ' aria-current="page"' : '') + '><i class="' + (ic ? ic.className : 'fa-solid fa-circle') + '"></i><span>' + textoDeTab(tabs[i]).replace(/[<>&]/g, '') + '</span></button>';
     }

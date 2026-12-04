@@ -1,8 +1,8 @@
 {
-  "version": "2026-12-02.2",
+  "version": "2026-12-03.1",
   "titulo": "MYPECAR se actualizó",
   "items": [
-    "Caja Chica ahora registra sola en Compras las facturas y recibos por honorarios al reembolsar, sin duplicarlos.",
-    "Si la factura ya estaba en Compras, solo se vincula y se avisa si el monto no coincide."
+    "Nuevo resumen en la pantalla de Módulos: ventas, compras, IGV estimado, caja y bancos, por cobrar y por pagar del mes, en un vistazo.",
+    "Ahora puedes elegir tu vista (Dueño, Asistente o Contador) para ver primero lo que usas. Nada se borra: el botón «Ver todo» muestra el resto de pestañas."
   ]
 }
