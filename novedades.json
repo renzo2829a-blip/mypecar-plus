@@ -1,8 +1,8 @@
 {
-  "version": "2026-12-04.1",
+  "version": "2026-12-04.2",
   "titulo": "MYPECAR se actualizó",
   "items": [
-    "Los avisos del sistema ahora aparecen dentro de la página, con el mismo diseño en computadora y celular. Se cierran con «Entendido» y ya no congelan la pantalla.",
-    "Recuerda: puedes elegir tu vista (Dueño, Asistente o Contador) en la pantalla de Módulos y ver el resumen del mes."
+    "Nuevo en 05 Personal → Planilla Mensual: botón «Archivos PLAME». Genera los archivos .rem, .jor y .4ta del mes para importarlos en el PDT PLAME (Formulario 0601).",
+    "Antes de la primera declaración, importa los archivos en el PDT y compara con la planilla. Los códigos de concepto se pueden ajustar en esa misma ventana."
   ]
 }

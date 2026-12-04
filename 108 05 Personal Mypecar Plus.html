@@ -14,6 +14,7 @@
 <script src="mypecar-demo.js"></script>
 <script src="mypecar-novedades.js"></script>
 <script src="mypecar-instalar.js"></script>
+<script src="mypecar-plame.js"></script>
     <script>
     // Blindaje (2026-09-24): si por el nombre, la ubicacion, o la extension del
     // archivo (ej. quedo guardado como "mypecar-sync.js.txt" o en otra carpeta)
@@ -406,6 +407,9 @@
                     <div class="flex items-center gap-2 flex-wrap">
                         <button onclick="recalcularPlanillaCompleta()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all">
                             <i class="fa-solid fa-rotate"></i> Recalcular Todo
+                        </button>
+                        <button onclick="abrirArchivosPlame()" title="Genera los archivos .rem, .jor y .4ta para importarlos en el PDT PLAME (Formulario 0601) del periodo activo." class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-file-export"></i> Archivos PLAME
                         </button>
                         <button onclick="exportarPlanillaExcel()" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all">
                             <i class="fa-solid fa-file-excel"></i> Exportar Excel
@@ -2692,6 +2696,55 @@
         // en el PCGE es préstamos a TERCEROS); (c) "Otros descuentos" ya no rebajan el gasto
         // (el trabajador sí los ganó; se le descuentan para pagárselos a un tercero → 469);
         // (d) 411 se obtiene por diferencia para que el asiento cuadre al céntimo.
+        // (2026-12-04, H-04) Archivos de importación para el PDT PLAME del periodo activo. El armado de los
+        // archivos vive en mypecar-plame.js; aquí solo se juntan los datos que ya calcula la planilla.
+        async function abrirArchivosPlame() {
+            if (!window.MypecarPlame) { showToast('No se pudo cargar el generador de archivos PLAME. Recarga la página.', 'error'); return; }
+            const periodo = config.periodoActivo;
+            // El RUC va en el nombre de los archivos: si Ajustes aún no lo tiene, se toma el de la empresa registrada.
+            let ruc = config.ruc || '';
+            if (!/^\d{11}$/.test(String(ruc)) && window.MypecarSync) {
+                try { const d = await MypecarSync.empresas.obtenerDatos(MypecarSync.empresas.activaId()); if (d && d.ruc) ruc = d.ruc; } catch (e) { /* sin conexión: se avisa en la ventana */ }
+            }
+            const mes = periodo.slice(5, 7);
+            const filas = trabajadoresDelPeriodo(periodo).map(t => {
+                const datos = planillaMes.find(p => p.trabajadorId === t.id) || {};
+                const c = calcularLineaPlanilla(t, datos, periodo);
+                const montos = {
+                    sueldo: c.sueldoBasico, asignacionFamiliar: c.asignacionFamiliar,
+                    horasExtra25: c.montoHorasExtra25, horasExtra35: c.montoHorasExtra35,
+                    bonificaciones: c.bonificaciones, otrosIngresos: c.otrosIngresos,
+                    adelantos: c.adelantos, tardanzas: c.tardanzas, prestamos: c.prestamos, otrosDescuentos: c.otrosDescuentos,
+                    rentaQuinta: c.rentaQuinta, essalud: c.essaludPatronal
+                };
+                if (t.sistemaPension === 'AFP') { montos.afpAporte = c.afpAporte; montos.afpPrima = c.afpPrima; montos.afpComision = c.afpComision; }
+                else if (t.sistemaPension === 'ONP') montos.onp = c.afpOnpMonto;
+                // Gratificación de julio y diciembre (con su bonificación extraordinaria del 9%), pagada en ese mes.
+                if (mes === '07' || mes === '12') {
+                    try {
+                        const g = calcularGratificacionTrabajador(t, mes === '07' ? 'julio' : 'diciembre', parseInt(periodo.slice(0, 4), 10));
+                        montos.gratificacion = g.monto || 0; montos.bonifExtraordinaria = g.bonifExtraordinaria || 0;
+                    } catch (e) { /* sin gratificación calculable */ }
+                }
+                return { nombre: `${t.nombres} ${t.apellidos}`, tipoDoc: t.tipoDocumento || 'DNI', numDoc: t.dni, dias: c.dias,
+                    horasExtra25: c.horasExtra25, horasExtra35: c.horasExtra35, montos };
+            });
+            const recibos = (rxhDePeriodo(periodo) || []).map(r => {
+                const calc = calcularReciboRxH(r);
+                const l = calc.locador || null;
+                return { nombre: l ? nombreLocador(l) : '', ruc: l ? l.ruc : '', numeroRecibo: r.numeroRecibo, monto: calc.honorarioBruto,
+                    fechaEmision: r.fechaEmision, fechaPago: r.fechaPago || '', retencion4ta: calc.retencion4ta, regimenPension: '3' };
+            });
+            MypecarPlame.abrir({ ruc, periodo, codigos: config.codigosPlame || {}, trabajadores: filas, recibos }, formatPeriodoLabel(periodo), {
+                guardarCodigos: async (nuevos) => {
+                    config.codigosPlame = nuevos;
+                    await persistAll();
+                    registrarBitacora('editar', 'códigos PLAME', Object.keys(nuevos).length ? Object.keys(nuevos).map(k => k + '=' + nuevos[k]).join(', ') : 'restablecidos a los de fábrica');
+                    showToast('Códigos PLAME guardados para esta empresa.');
+                }
+            });
+        }
+
         function generarAsientoPlanilla(conArchivo) {
             const periodo = config.periodoActivo;
             const delPeriodo = trabajadoresDelPeriodo(periodo);

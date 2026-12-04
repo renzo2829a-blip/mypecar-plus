@@ -17,6 +17,7 @@ responde dentro de la prueba y cualquier otra dirección externa se bloquea.
 | `pruebas/04-venta-llega-al-diario.js` | Una venta registrada en 01 llega a "Asientos por recibir" del 04, se registra y el asiento cuadra |
 | `pruebas/05-vistas-y-tablero.js` | El tablero de inicio calcula bien las seis cifras del mes; las vistas Dueño/Asistente/Contador ordenan módulos y pestañas sin bloquear nada, y sin vista elegida se ve todo |
 | `pruebas/06-avisos.js` | No queda ningún alert() del navegador; el aviso propio se ve en la página, no la congela, muestra uno tras otro y se cierra con Entendido, Enter o Esc |
+| `pruebas/07-plame.js` | Los archivos .rem, .jor y .4ta para el PDT PLAME salen con la forma oficial (nombres 0601AAAAMMRUC, separador \|, fechas dd/mm/aaaa, 2 decimales) y se descargan desde 05 Personal con la planilla real |
 
 ## Correrlas a mano
 

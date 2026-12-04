@@ -13,7 +13,8 @@ const PRUEBAS = [
   ...require('./pruebas/03-cambio-de-empresa'),
   ...require('./pruebas/04-venta-llega-al-diario'),
   ...require('./pruebas/05-vistas-y-tablero'),
-  ...require('./pruebas/06-avisos')
+  ...require('./pruebas/06-avisos'),
+  ...require('./pruebas/07-plame')
 ];
 
 (async () => {
