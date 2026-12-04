@@ -1,8 +1,8 @@
 {
-  "version": "2026-12-04.2",
+  "version": "2026-12-04.3",
   "titulo": "MYPECAR se actualizó",
   "items": [
-    "Nuevo en 05 Personal → Planilla Mensual: botón «Archivos PLAME». Genera los archivos .rem, .jor y .4ta del mes para importarlos en el PDT PLAME (Formulario 0601).",
-    "Antes de la primera declaración, importa los archivos en el PDT y compara con la planilla. Los códigos de concepto se pueden ajustar en esa misma ventana."
+    "05 Personal → Ficha del Personal: nuevo recuadro opcional «Datos para T-Registro y AFP Net» (tipo de documento, apellidos por separado, sexo, nacionalidad, ocupación, tipo de contrato y CUSPP).",
+    "Ahora se puede registrar trabajadores con carné de extranjería o pasaporte. En los archivos PLAME salen con el tipo de documento que corresponde."
   ]
 }

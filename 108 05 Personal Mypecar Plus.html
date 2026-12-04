@@ -195,13 +195,23 @@
                         </div>
                         <div>
                             <label class="block font-semibold text-slate-600 mb-1">Apellidos</label>
-                            <input type="text" id="trab-apellidos" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
+                            <input type="text" id="trab-apellidos" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="block font-semibold text-slate-600 mb-1">DNI</label>
+                                <label class="block font-semibold text-slate-600 mb-1">Tipo de documento</label>
+                                <select id="trab-tipo-doc" onchange="onTipoDocTrabajadorChange()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
+                                    <option value="DNI">DNI</option>
+                                    <option value="CE">Carné de extranjería</option>
+                                    <option value="PAS">Pasaporte</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1" id="trab-dni-label">N.° de DNI</label>
                                 <input type="text" id="trab-dni" maxlength="8" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
                             </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block font-semibold text-slate-600 mb-1">F. Nacimiento</label>
                                 <input type="date" id="trab-fecha-nacimiento" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
@@ -211,6 +221,51 @@
                             <label class="block font-semibold text-slate-600 mb-1">Cargo / Puesto</label>
                             <input type="text" id="trab-cargo" required placeholder="Ej: Cocinero, Cajero, Mozo" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
                         </div>
+                        <details id="trab-datos-planilla" class="border border-slate-200 rounded-lg p-2.5 bg-slate-50/60">
+                            <summary class="cursor-pointer font-semibold text-slate-700">Datos para T-Registro y AFP Net <span class="font-normal text-slate-400">(opcional)</span></summary>
+                            <p class="text-[10px] text-slate-500 mt-1 mb-2">Sirven para preparar el alta en el T-Registro y la planilla de AFP Net. Puedes completarlos después; no cambian ningún cálculo.</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block font-semibold text-slate-600 mb-1">Apellido paterno</label>
+                                    <input type="text" id="trab-ap-paterno" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-600 mb-1">Apellido materno</label>
+                                    <input type="text" id="trab-ap-materno" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-600 mb-1">Sexo</label>
+                                    <select id="trab-sexo" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
+                                        <option value="">—</option>
+                                        <option value="M">Masculino</option>
+                                        <option value="F">Femenino</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-semibold text-slate-600 mb-1">Nacionalidad</label>
+                                    <input type="text" id="trab-nacionalidad" list="trab-nacionalidades" placeholder="Peruana" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
+                                    <datalist id="trab-nacionalidades"><option value="Peruana"><option value="Venezolana"><option value="Colombiana"><option value="Ecuatoriana"><option value="Boliviana"><option value="Chilena"><option value="Argentina"></datalist>
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="block font-semibold text-slate-600 mb-1">Ocupación</label>
+                                    <input type="text" id="trab-ocupacion" placeholder="Ej: Cajero, Cocinero (como figura en el T-Registro)" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="block font-semibold text-slate-600 mb-1">Tipo de contrato</label>
+                                    <select id="trab-tipo-contrato" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
+                                        <option value="">—</option>
+                                        <option value="indeterminado">Plazo indeterminado</option>
+                                        <option value="plazo_fijo">Plazo fijo (sujeto a modalidad)</option>
+                                        <option value="tiempo_parcial">Tiempo parcial</option>
+                                        <option value="otro">Otro</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="block font-semibold text-slate-600 mb-1">CUSPP <span class="font-normal text-slate-400">(código de afiliado a la AFP, 12 caracteres)</span></label>
+                                    <input type="text" id="trab-cuspp" maxlength="12" placeholder="Ej: 512345ABCDE1" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-mono uppercase">
+                                </div>
+                            </div>
+                        </details>
                         <div>
                             <label class="block font-semibold text-slate-600 mb-1">Fecha de Ingreso</label>
                             <input type="date" id="trab-fecha-ingreso" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs">
@@ -1794,6 +1849,15 @@
                     nombres: document.getElementById('trab-nombres').value.trim(),
                     apellidos: document.getElementById('trab-apellidos').value.trim(),
                     dni: document.getElementById('trab-dni').value.trim(),
+                    // (2026-12-04) Datos opcionales para T-Registro y AFP Net (no cambian ningún cálculo).
+                    tipoDocumento: document.getElementById('trab-tipo-doc').value || 'DNI',
+                    apellidoPaterno: document.getElementById('trab-ap-paterno').value.trim().toUpperCase(),
+                    apellidoMaterno: document.getElementById('trab-ap-materno').value.trim().toUpperCase(),
+                    sexo: document.getElementById('trab-sexo').value,
+                    nacionalidad: document.getElementById('trab-nacionalidad').value.trim(),
+                    ocupacion: document.getElementById('trab-ocupacion').value.trim(),
+                    tipoContrato: document.getElementById('trab-tipo-contrato').value,
+                    cuspp: document.getElementById('trab-cuspp').value.trim().toUpperCase(),
                     fechaNacimiento: document.getElementById('trab-fecha-nacimiento').value,
                     cargo: document.getElementById('trab-cargo').value.trim(),
                     fechaIngreso: fechaIngreso,
@@ -1814,6 +1878,19 @@
                     otrosEmp5taRenta: parseFloat(document.getElementById('trab-otros-renta').value) || 0,
                     otrosEmp5taRetencion: parseFloat(document.getElementById('trab-otros-retencion').value) || 0
                 };
+                // Si se llenaron los apellidos por separado y "Apellidos" quedó vacío, se arma con ellos.
+                if (!trabajador.apellidos && (trabajador.apellidoPaterno || trabajador.apellidoMaterno)) {
+                    trabajador.apellidos = [trabajador.apellidoPaterno, trabajador.apellidoMaterno].filter(Boolean).join(' ');
+                }
+                if (trabajador.tipoDocumento === 'DNI' && trabajador.dni && !/^\d{8}$/.test(trabajador.dni)) {
+                    showToast('El DNI debe tener 8 dígitos.', 'error'); return;
+                }
+                if (trabajador.tipoDocumento !== 'DNI' && trabajador.dni && !/^[A-Za-z0-9]{4,12}$/.test(trabajador.dni)) {
+                    showToast('El número de documento debe tener entre 4 y 12 letras o números, sin espacios.', 'error'); return;
+                }
+                if (trabajador.cuspp && !/^[A-Z0-9]{12}$/.test(trabajador.cuspp)) {
+                    showToast('El CUSPP debe tener 12 letras o números.', 'error'); return;
+                }
                 if (!trabajador.nombres || !trabajador.apellidos || !trabajador.dni || !trabajador.cargo || !trabajador.fechaIngreso) {
                     showToast('Completa nombres, apellidos, DNI, cargo y fecha de ingreso.', 'error'); return;
                 }
@@ -1874,6 +1951,22 @@
             `).join('');
         }
 
+        // (2026-12-04) Tipo de documento del trabajador: el DNI tiene 8 dígitos; carné y pasaporte, hasta 12 caracteres.
+        function onTipoDocTrabajadorChange() {
+            const tipo = document.getElementById('trab-tipo-doc').value;
+            const inp = document.getElementById('trab-dni');
+            inp.maxLength = tipo === 'DNI' ? 8 : 12;
+            document.getElementById('trab-dni-label').innerText = tipo === 'DNI' ? 'N.° de DNI' : (tipo === 'CE' ? 'N.° de carné' : 'N.° de pasaporte');
+        }
+        // Si la ficha solo tiene "Apellidos" juntos, se sugieren paterno y materno (sin guardarlos hasta que se pulse Guardar).
+        function sugerirApellidosSeparados(t) {
+            const pat = document.getElementById('trab-ap-paterno'), mat = document.getElementById('trab-ap-materno');
+            pat.placeholder = ''; mat.placeholder = '';
+            if (t.apellidoPaterno || t.apellidoMaterno) return;
+            const partes = String(t.apellidos || '').trim().split(/\s+/).filter(Boolean);
+            if (partes.length === 2) { pat.placeholder = partes[0]; mat.placeholder = partes[1]; }
+        }
+
         function editarTrabajador(id) {
             const t = trabajadores.find(x => x.id === id);
             if (!t) return;
@@ -1881,6 +1974,16 @@
             document.getElementById('trab-nombres').value = t.nombres;
             document.getElementById('trab-apellidos').value = t.apellidos;
             document.getElementById('trab-dni').value = t.dni;
+            document.getElementById('trab-tipo-doc').value = t.tipoDocumento || 'DNI';
+            onTipoDocTrabajadorChange();
+            document.getElementById('trab-ap-paterno').value = t.apellidoPaterno || '';
+            document.getElementById('trab-ap-materno').value = t.apellidoMaterno || '';
+            sugerirApellidosSeparados(t);
+            document.getElementById('trab-sexo').value = t.sexo || '';
+            document.getElementById('trab-nacionalidad').value = t.nacionalidad || '';
+            document.getElementById('trab-ocupacion').value = t.ocupacion || '';
+            document.getElementById('trab-tipo-contrato').value = t.tipoContrato || '';
+            document.getElementById('trab-cuspp').value = t.cuspp || '';
             document.getElementById('trab-fecha-nacimiento').value = t.fechaNacimiento || '';
             document.getElementById('trab-cargo').value = t.cargo;
             document.getElementById('trab-fecha-ingreso').value = t.fechaIngreso;
@@ -1906,7 +2009,7 @@
         }
 
         function cancelarEdicionTrabajador() {
-            document.getElementById('form-trabajador').reset();
+            document.getElementById('form-trabajador').reset(); onTipoDocTrabajadorChange(); ['trab-ap-paterno', 'trab-ap-materno'].forEach(id => { document.getElementById(id).placeholder = ''; });
             document.getElementById('trab-id').value = '';
             document.getElementById('trab-regimen').value = config.regimenLaboralDefault;
             document.getElementById('trab-sis').checked = false;
