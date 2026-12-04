@@ -10,7 +10,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 1) Pruebas automáticas: abren los 10 módulos en un navegador real con un Supabase FALSO
+  #    (nunca tocan la base de datos de los clientes). Si una falla, NO se publica.
+  pruebas:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pruebas/package-lock.json
+      - name: Preparar archivos del sitio (carpeta dist)
+        run: ./build.sh
+      - name: Instalar herramientas de prueba
+        working-directory: pruebas
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Correr las pruebas automáticas
+        working-directory: pruebas
+        run: node correr.js
+
+  # 2) Publicación: solo corre si las pruebas pasaron.
   publicar:
+    needs: pruebas
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -1,0 +1,28 @@
+# Pruebas automáticas de MYPECAR PLUS
+
+Cada vez que se sube un cambio a `main`, GitHub Actions corre estas pruebas **antes** de publicar en
+mypecar.net.pe. Si una falla, la publicación no ocurre y el sitio sigue con la versión anterior.
+
+Las pruebas usan un **Supabase falso en memoria** (`supabase-falso.js`) con dos empresas de prueba
+(ALFA y BETA). Nunca se conectan a la base de datos real: cualquier llamada a `*.supabase.co` se
+responde dentro de la prueba y cualquier otra dirección externa se bloquea.
+
+## Qué se prueba
+
+| Archivo | Qué comprueba |
+| --- | --- |
+| `pruebas/01-modulos-abren.js` | Los 10 módulos abren, pasan el control de acceso, muestran la empresa activa y no tienen errores de JavaScript |
+| `pruebas/02-ingreso.js` | Sin sesión se pide ingresar; el ingreso con contraseña y la elección de empresa funcionan; una empresa no autorizada o un usuario sin permiso quedan bloqueados |
+| `pruebas/03-cambio-de-empresa.js` | Los datos y el encabezado de dos empresas no se mezclan (en pantalla ni en la nube); con dos módulos abiertos, cambiar de empresa en uno actualiza el otro |
+| `pruebas/04-venta-llega-al-diario.js` | Una venta registrada en 01 llega a "Asientos por recibir" del 04, se registra y el asiento cuadra |
+
+## Correrlas a mano
+
+```
+./build.sh
+cd pruebas
+npm install
+npx playwright install chromium
+node correr.js            # todas
+node correr.js Ingreso    # solo las que contienen "Ingreso" en el nombre
+```
