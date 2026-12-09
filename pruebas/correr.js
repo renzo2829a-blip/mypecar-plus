@@ -15,7 +15,9 @@ const PRUEBAS = [
   ...require('./pruebas/05-vistas-y-tablero'),
   ...require('./pruebas/06-avisos'),
   ...require('./pruebas/07-plame'),
-  ...require('./pruebas/08-ficha-trabajador')
+  ...require('./pruebas/08-ficha-trabajador'),
+  ...require('./pruebas/09-reportes-un-solo-lugar'),
+  ...require('./pruebas/10-mi-empresa')
 ];
 
 (async () => {

@@ -624,6 +624,37 @@ const MypecarPEVista = (function () {
                 <button id="btn-tab-gastosreparados" onclick="switchTab('gastosreparados')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
                     <i class="fa-solid fa-receipt"></i> Gastos Reparados
                 </button>
+                <button id="btn-tab-reportes" onclick="switchTab('reportes')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-chart-column"></i> Reportes y EEFF
+                </button>
+                <button id="btn-tab-puntoequilibrio" onclick="switchTab('puntoequilibrio')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-scale-unbalanced-flip"></i> Punto de Equilibrio (configurar)
+                </button>
+                <button id="btn-tab-consultas" onclick="switchTab('consultas')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-comment-dots"></i> Consultas al Sistema
+                </button>
+                <button id="btn-tab-nicniif" onclick="switchTab('nicniif')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-scale-balanced"></i> NIC y NIIF
+                </button>
+                <button id="btn-tab-almacen" onclick="switchTab('almacen')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-warehouse"></i> Almacén
+                </button>
+                <button id="btn-tab-seguridad" onclick="switchTab('seguridad')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-shield-halved"></i> Seguridad
+                </button>
+                <button id="btn-tab-alertas" onclick="switchTab('alertas')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-bell"></i> Alertas
+                    <span id="tab-alertas-badge" class="hidden bg-rose-600 text-white text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center animate-pulse">0</span>
+                </button>
+                <button id="btn-tab-settings" onclick="switchTab('settings')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
+                    <i class="fa-solid fa-gears"></i> Ajustes
+                </button>
+            </div>
+        </div>
+        <!-- H-01 (2026-12-09): los reportes y estados financieros tienen un solo lugar oficial, 07 Reportes.
+             Estos botones quedan guardados aquí, sin mostrarse, solo para quien NO tiene acceso al 07
+             (para esa persona se siguen abriendo desde la pestaña «Reportes y EEFF»). -->
+        <div id="h01-retirados" style="display:none" aria-hidden="true">
                 <button id="btn-tab-mayor" onclick="switchTab('mayor')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
                     <i class="fa-solid fa-layer-group"></i> Libro Mayor
                 </button>
@@ -651,36 +682,24 @@ const MypecarPEVista = (function () {
                 <button id="btn-tab-informe" onclick="switchTab('informe')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
                     <i class="fa-solid fa-file-lines"></i> Informe Gerencial
                 </button>
-                <button id="btn-tab-puntoequilibrio" onclick="switchTab('puntoequilibrio')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
-                    <i class="fa-solid fa-scale-unbalanced-flip"></i> Punto de Equilibrio
-                </button>
                 <button id="btn-tab-impuestos" onclick="switchTab('impuestos')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
                     <i class="fa-solid fa-landmark"></i> Impuestos
                 </button>
-                <button id="btn-tab-consultas" onclick="switchTab('consultas')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
-                    <i class="fa-solid fa-comment-dots"></i> Consultas al Sistema
-                </button>
-                <button id="btn-tab-nicniif" onclick="switchTab('nicniif')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
-                    <i class="fa-solid fa-scale-balanced"></i> NIC y NIIF
-                </button>
-                <button id="btn-tab-almacen" onclick="switchTab('almacen')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
-                    <i class="fa-solid fa-warehouse"></i> Almacén
-                </button>
-                <button id="btn-tab-seguridad" onclick="switchTab('seguridad')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
-                    <i class="fa-solid fa-shield-halved"></i> Seguridad
-                </button>
-                <button id="btn-tab-alertas" onclick="switchTab('alertas')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
-                    <i class="fa-solid fa-bell"></i> Alertas
-                    <span id="tab-alertas-badge" class="hidden bg-rose-600 text-white text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center animate-pulse">0</span>
-                </button>
-                <button id="btn-tab-settings" onclick="switchTab('settings')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
-                    <i class="fa-solid fa-gears"></i> Ajustes
-                </button>
-            </div>
         </div>
     </header>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ================= PESTAÑA: REPORTES Y EEFF (H-01, 2026-12-09) ================= -->
+        <section id="tab-reportes" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2"><i class="fa-solid fa-chart-column text-indigo-600"></i> Reportes y Estados Financieros</h3>
+                <p id="h01-explica" class="text-sm text-slate-600 mt-1">Los reportes tienen un solo lugar oficial: <b>07 Reportes</b>. Ahí se calculan con los asientos de este libro y se pueden bajar en PDF o Excel y enviar por correo o WhatsApp. Al elegir uno, primero se guardan en la nube tus últimos asientos y luego se abre el reporte.</p>
+                <p id="h01-sin07" class="hidden text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 mt-2"><i class="fa-solid fa-circle-info"></i> No tienes acceso a 07 Reportes en esta empresa, así que los reportes se abren aquí mismo, en el Libro Diario. Si necesitas PDF, correo o WhatsApp, pide al dueño que te dé acceso a 07.</p>
+                <p id="h01-estado" class="text-xs font-semibold text-indigo-700 mt-2 min-h-[1rem]"></p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="h01-tarjetas"></div>
+        </section>
 
         <!-- ================= PESTAÑA: DASHBOARD ================= -->
         <section id="tab-dashboard" class="tab-content space-y-6">
@@ -9239,7 +9258,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
                     const d = datosCalculoActual(txt);
                     const imp = calcularImpuestosDelMes(d.mov, d.er);
                     const venc = obtenerFechaVencimiento(d.periodoMes);
-                    return `Impuestos de ${formatPeriodoLabel(d.periodoMes)}:<br>IGV a pagar: <b>S/ ${imp.igv.toFixed(2)}</b><br>Renta mensual: <b>S/ ${imp.rentaMensual.toFixed(2)}</b><br>Total PDT 621: <b>S/ ${imp.totalPDT621.toFixed(2)}</b><br>Total PLAME: <b>S/ ${imp.totalPLAME.toFixed(2)}</b><br>Vence: <b>${venc.fecha ? new Date(venc.fecha + 'T00:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' }) : 'no disponible'}</b> (revisa la pestaña "Impuestos" para el detalle completo).`;
+                    return `Impuestos de ${formatPeriodoLabel(d.periodoMes)}:<br>IGV a pagar: <b>S/ ${imp.igv.toFixed(2)}</b><br>Renta mensual: <b>S/ ${imp.rentaMensual.toFixed(2)}</b><br>Total PDT 621: <b>S/ ${imp.totalPDT621.toFixed(2)}</b><br>Total PLAME: <b>S/ ${imp.totalPLAME.toFixed(2)}</b><br>Vence: <b>${venc.fecha ? new Date(venc.fecha + 'T00:00:00').toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' }) : 'no disponible'}</b> (revisa la pestaña "Impuestos" de 07 Reportes para el detalle completo).`;
                 }
             },
             {
@@ -9248,7 +9267,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
                 responder: (txt) => {
                     const d = datosCalculoActual(txt);
                     const dif = Math.abs(d.es.totalActivo - d.es.totalPasivoPatrimonio);
-                    return `Al cierre de ${formatPeriodoLabel(d.periodoHasta)}:<br>Total Activo: <b>S/ ${d.es.totalActivo.toFixed(2)}</b><br>Total Pasivo: <b>S/ ${d.es.totalPasivo.toFixed(2)}</b><br>Total Patrimonio: <b>S/ ${d.es.totalPatrimonio.toFixed(2)}</b><br>${dif < 0.01 ? '✔ El balance cuadra correctamente.' : `⚠ Hay una diferencia de S/ ${dif.toFixed(2)} — revisa la pestaña "Situación Financiera".`}`;
+                    return `Al cierre de ${formatPeriodoLabel(d.periodoHasta)}:<br>Total Activo: <b>S/ ${d.es.totalActivo.toFixed(2)}</b><br>Total Pasivo: <b>S/ ${d.es.totalPasivo.toFixed(2)}</b><br>Total Patrimonio: <b>S/ ${d.es.totalPatrimonio.toFixed(2)}</b><br>${dif < 0.01 ? '✔ El balance cuadra correctamente.' : `⚠ Hay una diferencia de S/ ${dif.toFixed(2)} — revisa la pestaña "Situación Financiera" de 07 Reportes.`}`;
                 }
             },
             {
@@ -9273,7 +9292,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
                     const d = datosCalculoActual(txt);
                     const ratios = calcularRatiosFinancieros(d.mov, d.er, d.es);
                     const principales = ratios.slice(0, 4);
-                    return `Principales ratios de ${formatPeriodoLabel(d.periodoMes)}:<br>` + principales.map(r => `${r.nombre}: <b>${r.valor !== null ? r.valor.toFixed(2) : 'N/A'}</b> ${r.semaforo || ''}`).join('<br>') + `<br><br>Ver el detalle completo en la pestaña "Informe Gerencial".`;
+                    return `Principales ratios de ${formatPeriodoLabel(d.periodoMes)}:<br>` + principales.map(r => `${r.nombre}: <b>${r.valor !== null ? r.valor.toFixed(2) : 'N/A'}</b> ${r.semaforo || ''}`).join('<br>') + `<br><br>Ver el detalle completo en la pestaña "Informe Gerencial" de 07 Reportes.`;
                 }
             },
             {
@@ -9304,7 +9323,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
             {
                 id: 'no_cuadra',
                 palabras: ['no cuadra', 'no me cuadra', 'diferencia en el balance', 'esta descuadrado'],
-                responder: () => `Si el Balance de Comprobación o el Estado de Situación Financiera no cuadran, revisa: 1) que cada asiento tenga el Debe igual al Haber, 2) que no falte importar algún asiento resumen, 3) que todas las cuentas usadas existan en el catálogo (una cuenta "No Catalogada" queda fuera de los reportes). Revisa la pestaña "Balance de Comprobación" para ubicar la cuenta con el problema.`
+                responder: () => `Si el Balance de Comprobación o el Estado de Situación Financiera no cuadran, revisa: 1) que cada asiento tenga el Debe igual al Haber, 2) que no falte importar algún asiento resumen, 3) que todas las cuentas usadas existan en el catálogo (una cuenta "No Catalogada" queda fuera de los reportes). Revisa la pestaña "Balance de Comprobación" de 07 Reportes para ubicar la cuenta con el problema.`
             },
             {
                 id: 'agregar_cuenta',
@@ -9319,7 +9338,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
             {
                 id: 'informe_gerencial',
                 palabras: ['informe gerencial', 'reporte para el dueño', 'conclusiones y recomendaciones'],
-                responder: () => `La pestaña "Informe Gerencial" resume KPIs, ratios financieros, y genera Conclusiones y Recomendaciones automáticas según tus números del mes — pensado para compartir con los dueños del negocio, no solo con el contador.`
+                responder: () => `La pestaña "Informe Gerencial" de 07 Reportes resume KPIs, ratios financieros, y genera Conclusiones y Recomendaciones automáticas según tus números del mes — pensado para compartir con los dueños del negocio, no solo con el contador.`
             },
             {
                 id: 'respaldo',
@@ -9358,17 +9377,17 @@ function mensajeCuentaNoImputable(codigo, origen) {
             {
                 id: 'notas_eeff',
                 palabras: ['notas a los estados financieros', 'notas a los eeff', 'notas eeff', 'notas del balance'],
-                responder: () => `Las Notas a los Estados Financieros se generan automáticamente en la pestaña "Notas a los EEFF", justo después de la Situación Financiera (así lo exige la normativa). Incluyen la identificación de la empresa, las políticas contables aplicadas, y el detalle de cada partida importante (efectivo, cuentas por cobrar, activo fijo, tributos, personal, patrimonio), según el PCGE 2020 y las NIC/NIIF aplicables.`
+                responder: () => `Las Notas a los Estados Financieros se generan automáticamente en la pestaña "Notas a los EEFF" de 07 Reportes, justo después de la Situación Financiera (así lo exige la normativa). Incluyen la identificación de la empresa, las políticas contables aplicadas, y el detalle de cada partida importante (efectivo, cuentas por cobrar, activo fijo, tributos, personal, patrimonio), según el PCGE 2020 y las NIC/NIIF aplicables.`
             },
             {
                 id: 'flujo_efectivo_consulta',
                 palabras: ['flujo de efectivo', 'flujo de efectivo del mes', 'actividades de operacion inversion'],
-                responder: () => `El Estado de Flujo de Efectivo (histórico, lo ya realizado) está en la pestaña "Flujo de Efectivo" — clasifica los movimientos de tus cuentas de efectivo en Actividades de Operación, Inversión y Financiamiento, según la NIC 7. Si buscas una proyección hacia adelante, revisa la pestaña "Flujo de Caja" (son cosas distintas).`
+                responder: () => `El Estado de Flujo de Efectivo (histórico, lo ya realizado) está en la pestaña "Flujo de Efectivo" de 07 Reportes — clasifica los movimientos de tus cuentas de efectivo en Actividades de Operación, Inversión y Financiamiento, según la NIC 7. Si buscas una proyección hacia adelante, revisa la pestaña "Flujo de Caja" de 07 Reportes (son cosas distintas).`
             },
             {
                 id: 'flujo_caja_proy_consulta',
                 palabras: ['flujo de caja', 'proyeccion de caja', 'cuanto voy a tener en caja', 'caja a futuro', 'voy a tener liquidez', 'proyeccion de liquidez'],
-                responder: () => `El Flujo de Caja Proyectado está en la pestaña "Flujo de Caja" — es una proyección simple hacia el futuro (Ingresos y Salidas), calculada con el promedio de tus meses históricos reales. No es lo mismo que el Estado de Flujo de Efectivo (ese muestra lo ya realizado, no una proyección).`
+                responder: () => `El Flujo de Caja Proyectado está en la pestaña "Flujo de Caja" de 07 Reportes — es una proyección simple hacia el futuro (Ingresos y Salidas), calculada con el promedio de tus meses históricos reales. No es lo mismo que el Estado de Flujo de Efectivo (ese muestra lo ya realizado, no una proyección).`
             },
             {
                 id: 'por_cobrar_natural',
@@ -9416,7 +9435,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
             {
                 id: 'checklist_cierre',
                 palabras: ['cerrar el mes', 'checklist', 'que me falta', 'como cierro el mes', 'pasos para cerrar'],
-                responder: () => `Para cerrar el mes: 1) Revisa el Asiento Resumen de Ventas, Compras y Caja-Bancos, y expórtalos aquí. 2) En Personal, completa la Planilla y exporta su asiento. 3) En Activos Fijos, genera la Depreciación del mes. 4) Aquí en el Libro Diario, verifica que el Balance de Comprobación y los 4 Estados Financieros cuadren. 5) Revisa la pestaña "Impuestos" para saber qué declarar. 6) Concilia el banco en Caja y Bancos. 7) Si quieres, ejecuta la Auditoría del mes cerrado (disponible aquí o en REPORTES).`
+                responder: () => `Para cerrar el mes: 1) Revisa el Asiento Resumen de Ventas, Compras y Caja-Bancos, y expórtalos aquí. 2) En Personal, completa la Planilla y exporta su asiento. 3) En Activos Fijos, genera la Depreciación del mes. 4) Aquí en el Libro Diario, verifica que el Balance de Comprobación y los 4 Estados Financieros cuadren. 5) Revisa la pestaña "Impuestos" de 07 Reportes para saber qué declarar. 6) Concilia el banco en Caja y Bancos. 7) Si quieres, ejecuta la Auditoría del mes cerrado (disponible aquí o en REPORTES).`
             },
             {
                 id: 'almacen_ubicacion',
@@ -9670,7 +9689,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
               aplicacion: 'Sustenta la lógica de todo el sistema: por qué una cuenta se clasifica como activo, pasivo, ingreso o gasto en el Plan de Cuentas (PCGE 2020).' },
             { codigo: 'NIC 1', nombre: 'Presentación de Estados Financieros', categoria: 'Marco General',
               texto: 'Establece las bases para la presentación de los Estados Financieros de propósito general, su estructura mínima obligatoria y los requisitos de contenido, para que sean comparables entre periodos y entre entidades.',
-              aplicacion: 'Define la estructura de los 4 Estados Financieros oficiales (pestañas "Situación Financiera", "Resultados", "Cambios Patrimonio" y "Flujo de Efectivo") y de sus Notas.' },
+              aplicacion: 'Define la estructura de los 4 Estados Financieros oficiales (pestañas "Situación Financiera", "Resultados", "Cambios Patrimonio" y "Flujo de Efectivo", en 07 Reportes) y de sus Notas.' },
             { codigo: 'NIC 8', nombre: 'Políticas Contables, Cambios en las Estimaciones Contables y Errores', categoria: 'Marco General',
               texto: 'Da los criterios para seleccionar y aplicar políticas contables de forma consistente, y cómo tratar los cambios en estimaciones contables y la corrección de errores de periodos anteriores.',
               aplicacion: 'Base de la Nota 2 ("Bases de Preparación y Principales Políticas Contables") dentro de las Notas a los Estados Financieros.' },
@@ -10164,6 +10183,96 @@ window.addEventListener('load', () => setTimeout(cargarBandejaGuardada, 1500));
     }
     window.addEventListener('load', () => setTimeout(iniciar, 2000));
 
+})();
+</script>
+<script>
+/* H-01 (2026-12-09) — Un solo lugar para cada reporte.
+   Libro Mayor, Balance de Comprobación, Situación Financiera, Notas, Estado de Resultados, Cambios en el
+   Patrimonio, Flujo de Efectivo, Flujo de Caja, Informe Gerencial e Impuestos existían aquí y también en
+   07 Reportes, con el riesgo de ver dos cifras distintas del mismo dato. Ahora el 04 sirve para registrar
+   y cerrar el mes, y los reportes se abren en 07 (que recibe solos los asientos de este libro).
+   - Antes de abrir el 07 se publican en la nube los últimos asientos, para que el 07 vea lo mismo que aquí.
+   - Quien NO tiene acceso al 07 en esta empresa sigue viendo los reportes aquí (no se pierde nada).
+   - Punto de Equilibrio se queda en el 04: ahí se clasifican los costos fijos y variables que usa el 07.
+   - Nada se borró: las pantallas viejas siguen en el archivo solo para ese caso. */
+(function () {
+    const ARCHIVO_07 = '108 07 Reportes Mypecar Plus.html';
+    // pestaña del 04 → pestaña del 07
+    const MAPA = {
+        mayor: 'mayor', balancecomp: 'balancecomp', situacion: 'situacion', resultados: 'resultados',
+        notaseeff: 'notaseeff', patrimonio: 'patrimonio', flujoefectivo: 'flujocaja', flujocaja: 'flujocajaproy',
+        informe: 'informe', impuestos: 'impuestos'
+    };
+    const TARJETAS = [
+        ['Libros', 'fa-book', [['mayor', 'Libro Mayor', 'Movimientos y saldo de cada cuenta'], ['balancecomp', 'Balance de Comprobación', 'Sumas y saldos de todas las cuentas']]],
+        ['Estados financieros', 'fa-building-columns', [['situacion', 'Situación Financiera', 'Activo, pasivo y patrimonio'], ['resultados', 'Estado de Resultados', 'Cuánto se ganó o perdió'], ['notaseeff', 'Notas a los EEFF', 'Notas explicativas'], ['patrimonio', 'Cambios en el Patrimonio', 'Cómo cambió el patrimonio'], ['flujoefectivo', 'Flujo de Efectivo', 'Cobros y pagos reales (NIC 7)']]],
+        ['Gestión e impuestos', 'fa-briefcase', [['informe', 'Informe Gerencial', 'Resumen del mes para el dueño'], ['flujocaja', 'Flujo de Caja proyectado', 'Liquidez de los próximos meses'], ['impuestos', 'Impuestos', 'IGV, Renta y lo pendiente de pago'], ['pe07', 'Punto de Equilibrio (informe)', 'Informe para socios con tu clasificación']]]
+    ];
+    let acceso07 = null; // null = todavía no se sabe; true / false
+    const switchOriginal = window.switchTab;
+
+    async function averiguarAcceso() {
+        try {
+            const S = window.MypecarSync;
+            const emp = S && S.empresas && S.empresas.activaId();
+            if (!emp) { acceso07 = false; return false; }
+            const r = await S.empresas.tieneAccesoApp(emp, 'reportes');
+            acceso07 = (r === true);
+        } catch (e) { acceso07 = false; }
+        pintar();
+        return acceso07;
+    }
+
+    function estado(t) { const el = document.getElementById('h01-estado'); if (el) el.textContent = t || ''; }
+
+    async function abrirEn07(tab07) {
+        estado('Guardando tus últimos asientos en la nube y abriendo 07 Reportes…');
+        try {
+            const S = window.MypecarSync;
+            if (S && S.enlace && typeof S.enlace.publicarTodo === 'function') {
+                await Promise.race([S.enlace.publicarTodo(), new Promise(r => setTimeout(r, 6000))]);
+            }
+        } catch (e) { /* si no se pudo publicar, el 07 igual muestra la última foto guardada */ }
+        location.href = encodeURI(ARCHIVO_07) + '?tab=' + tab07;
+    }
+
+    async function elegir(id) {
+        if (acceso07 === null) await averiguarAcceso();
+        if (id === 'pe07') { if (acceso07) return abrirEn07('puntoequilibrio'); return switchOriginal('puntoequilibrio'); }
+        if (acceso07) return abrirEn07(MAPA[id]);
+        return switchOriginal(id); // sin acceso al 07: se abre la pantalla de este libro, como antes
+    }
+    window.h01Elegir = elegir;
+
+    function pintar() {
+        const cont = document.getElementById('h01-tarjetas'); if (!cont) return;
+        const sin = document.getElementById('h01-sin07'); if (sin) sin.classList.toggle('hidden', acceso07 !== false);
+        const destino = acceso07 === false ? 'Se abre aquí' : 'Se abre en 07 Reportes';
+        cont.innerHTML = TARJETAS.map(([titulo, icono, items]) => `
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+                <h4 class="font-bold text-slate-700 text-sm uppercase mb-3 flex items-center gap-2"><i class="fa-solid ${icono} text-indigo-600"></i> ${titulo}</h4>
+                <div class="space-y-2">${items.map(([id, nombre, desc]) => `
+                    <button type="button" data-h01="${id}" onclick="h01Elegir('${id}')" class="w-full text-left bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl px-3 py-2 transition-all">
+                        <span class="block text-sm font-semibold text-slate-800">${nombre}</span>
+                        <span class="block text-xs text-slate-500">${desc} · <span class="text-indigo-700">${destino} →</span></span>
+                    </button>`).join('')}</div>
+            </div>`).join('');
+    }
+
+    // Llamadas antiguas a una pestaña retirada (enlaces guardados, alertas, el buscador de ayuda):
+    // con acceso al 07 van al 07; sin acceso, se abren aquí como siempre.
+    window.switchTab = function (tabId) {
+        if (tabId === 'reportes') { const r = switchOriginal(tabId); if (acceso07 === null) averiguarAcceso(); else pintar(); return r; }
+        if (MAPA[tabId] && acceso07 !== false) {
+            if (acceso07 === true) { abrirEn07(MAPA[tabId]); return; }
+            averiguarAcceso().then(ok => { if (ok) abrirEn07(MAPA[tabId]); else switchOriginal(tabId); });
+            return;
+        }
+        return switchOriginal(tabId);
+    };
+
+    pintar();
+    window.addEventListener('load', () => setTimeout(averiguarAcceso, 1500));
 })();
 </script>
 </body>

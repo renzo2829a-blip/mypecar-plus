@@ -1,8 +1,8 @@
 {
-  "version": "2026-12-04.3",
+  "version": "2026-12-09.1",
   "titulo": "MYPECAR se actualizó",
   "items": [
-    "05 Personal → Ficha del Personal: nuevo recuadro opcional «Datos para T-Registro y AFP Net» (tipo de documento, apellidos por separado, sexo, nacionalidad, ocupación, tipo de contrato y CUSPP).",
-    "Ahora se puede registrar trabajadores con carné de extranjería o pasaporte. En los archivos PLAME salen con el tipo de documento que corresponde."
+    "04 Libro Diario queda para registrar y cerrar el mes. Los reportes y estados financieros (Libro Mayor, Balance, Situación Financiera, Resultados, Notas, Patrimonio, Flujos, Informe Gerencial e Impuestos) tienen un solo lugar oficial: 07 Reportes. En el 04, la pestaña «Reportes y EEFF» te lleva a cada uno.",
+    "Nueva pantalla «Mi empresa» (en Módulos y en Ajustes de cada módulo): la razón social, el nombre comercial, el RUC y el logo se escriben una sola vez y pasan solos a los 10 módulos. También muestra qué le falta configurar a cada módulo."
   ]
 }

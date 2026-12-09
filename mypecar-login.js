@@ -257,10 +257,9 @@
           ['Beneficios', ['vacaciones', 'cts', 'gratificacion', 'liquidacion']],
           'seguridad', 'alertas', 'settings'];
       } else if (/108\s*04/.test(ruta)) {
-        plan = ['dashboard', 'shortcuts',
-          ['Libros', ['diario', 'gastosreparados', 'mayor', 'balancecomp']],
-          ['Estados financieros', ['situacion', 'notaseeff', 'resultados', 'patrimonio', 'flujoefectivo', 'flujocaja']],
-          ['Gestión', ['informe', 'puntoequilibrio', 'impuestos']],
+        // H-01 (2026-12-09): los reportes y estados financieros viven solo en 07; el 04 queda para
+        // registrar y cerrar el mes. «Reportes y EEFF» lleva a cada reporte del 07.
+        plan = ['dashboard', 'shortcuts', 'diario', 'gastosreparados', 'reportes', 'puntoequilibrio',
           ['Más', ['consultas', 'nicniif', 'almacen']],
           'seguridad', 'alertas', 'settings'];
       }
@@ -422,6 +421,18 @@
       if (!/108\s*\d\d/.test(ruta) || window.MypecarVistas || document.querySelector('script[src*="mypecar-vistas.js"]')) return;
       const sc = document.createElement('script');
       sc.src = 'mypecar-vistas.js';
+      (document.head || document.documentElement).appendChild(sc);
+    } catch (e) { /* opcional */ }
+  })();
+
+  // «Mi empresa» (H-10, 2026-12-09): datos de la empresa en un solo lugar y estado de configuración
+  // de los 10 módulos. Vive en mypecar-miempresa.js; si no carga, cada módulo funciona como antes.
+  (function cargarMiEmpresa() {
+    try {
+      let ruta = location.pathname; try { ruta = decodeURIComponent(ruta); } catch (e) {}
+      if (!/108\s*\d\d/.test(ruta) || window.MypecarMiEmpresa || document.querySelector('script[src*="mypecar-miempresa.js"]')) return;
+      const sc = document.createElement('script');
+      sc.src = 'mypecar-miempresa.js';
       (document.head || document.documentElement).appendChild(sc);
     } catch (e) { /* opcional */ }
   })();
