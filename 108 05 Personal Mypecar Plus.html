@@ -5782,7 +5782,24 @@ window.mypecarConstruirSnapshots = function () {
             // Si un asiento automático ya no tiene montos este mes, se envía vacío (el 04 avisa que cambió).
             ['Planilla', 'Recibos por Honorarios'].forEach(o => { if (!vistos.has(o)) { const prev = Object.values(B._items || {}).find(it => it.origen === o && it.periodo === config.periodoActivo); if (prev) B.poner(Object.assign({}, prev, { lineas: [] })); } });
         }
-        const foto = B.foto();
+        let foto = B.foto();
+        // (2026-12-09) Lista de cierre: qué asientos de Personal corresponden a este mes según los datos del 05
+        // (planilla, recibos, CTS, gratificación, liquidaciones). El 04 la cruza con lo que ya guardó en el Diario
+        // y le dice al Contador qué falta antes de cerrar el libro. No lleva nombres ni sueldos.
+        try {
+            if (foto && typeof config !== 'undefined' && config.periodoActivo) {
+                const per = config.periodoActivo, mes = per.slice(5, 7), lista = [];
+                const nPlanilla = trabajadoresDelPeriodo(per).length;
+                if (nPlanilla > 0) lista.push({ origen: 'Planilla', cantidad: 1, motivo: nPlanilla + ' trabajador(es) en planilla' });
+                const nRxH = (totalesRxHDelPeriodo() || {}).recibos || 0;
+                if (nRxH > 0) lista.push({ origen: 'Recibos por Honorarios', cantidad: 1, motivo: nRxH + ' recibo(s) registrado(s)' });
+                if (nPlanilla > 0 && (mes === '05' || mes === '11')) lista.push({ origen: 'CTS', cantidad: 1, motivo: 'mes de depósito de CTS' });
+                if (nPlanilla > 0 && (mes === '07' || mes === '12')) lista.push({ origen: 'Gratificación', cantidad: 1, motivo: 'mes de gratificación' });
+                const nCese = trabajadores.filter(t => ceseEnPeriodo(t, per)).length;
+                if (nCese > 0) lista.push({ origen: 'Liquidación', cantidad: nCese, motivo: nCese + ' trabajador(es) con cese en el mes' });
+                foto = Object.assign({}, foto, { esperados: { periodo: per, lista } });
+            }
+        } catch (e) { console.warn('Enlace: no se pudo armar la lista de cierre de Personal:', e); }
         // (2026-11-25) Resumen SIN datos personales (sin nombres, DNI ni sueldos individuales) para el Asistente.
         let resumen = null;
         try {

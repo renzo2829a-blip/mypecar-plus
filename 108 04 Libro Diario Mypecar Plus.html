@@ -708,7 +708,7 @@ const MypecarPEVista = (function () {
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-clipboard-check text-violet-700"></i> Control de Cierre de Mes — <span id="cierre-periodo-label"></span></h3>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">Marca cada libro cuando termines de registrar y revisar su información del mes. Esto es solo una marca de control — <b>no bloquea</b> que sigas registrando o generando reportes; sirve para que tú (y quien revise en REPORTES) sepan de un vistazo si el mes está completo antes de emitir los Estados Financieros o un reporte de gestión.</p>
+                <p class="text-xs text-slate-500 mb-3">Pulsa <b>Ver lista de cierre</b> en cada libro para saber qué asientos se esperan este mes y cuáles ya están registrados. Un libro <b>no se puede cerrar</b> mientras tenga asientos pendientes (o marcados «No aplica» con su motivo). Cerrar no impide seguir registrando ni generar reportes; sirve para que tú (y quien revise en REPORTES) sepan si el mes está completo.</p>
                 <div id="cierre-libros-lista" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
             </div>
 
@@ -3226,6 +3226,8 @@ const MypecarPEVista = (function () {
         // valor, importar sus asientos pediría "configurar destino" en configuraciones guardadas antes del cambio.
         ['62111', '62711', '65913'].forEach(cta => { if (!config.destinosPorCuenta[cta]) config.destinosPorCuenta[cta] = '94'; });
             if (!config.cierrePorLibro) config.cierrePorLibro = {}; // migración: archivos guardados antes de esta función
+            if (!config.cierreChecklist) config.cierreChecklist = {}; // (2026-12-09) marcas "No aplica" de la lista de cierre
+            if (!Array.isArray(config.ajustesCierre)) config.ajustesCierre = [{ id: 'gastos_reparados', nombre: 'Gastos reparados (65999)', patron: 'gastos reparados' }, { id: 'cierre_existencias', nombre: 'Cierre de existencias', patron: 'cierre de existencias' }]; // ajustes propios del Diario que se esperan cada mes
 
             // AUTO-POBLAR datos legales de la empresa (razón social, nombre comercial, RUC) --
             // ver MypecarSync.empresas.obtenerDatos() en 105 mypecar-sync.js. Si el config local
@@ -4042,6 +4044,7 @@ const MypecarPEVista = (function () {
             periodsData[periodoEnero] = { asientos: [] };
             config.periodoActivo = periodoEnero;
             config.cierrePorLibro = {}; // el Control de Cierre de Mes referenciaba periodos que ya no existirán
+            config.cierreChecklist = {};
             customAccounts = [];
             // Se reinsertan aquí mismo, sin esperar a la próxima carga de la página —
             // ver "asegurarCuentasPolleriaSiCorresponde" para la lógica completa (ligada
@@ -6993,6 +6996,69 @@ function mensajeCuentaNoImputable(codigo, origen) {
         // cerrados. Solo es una marca de control: no bloquea el registro ni la emisión de
         // reportes — sirve para que REPORTES pueda avisar (sin trabar) si algo falta.
         // ==================================================================
+        // ------------------------------------------------------------------
+        // (2026-12-09) LISTA DE CIERRE POR LIBRO. Antes el cierre era solo una marca de Abierto/Cerrado y no decía qué
+        // faltaba. Ahora cada libro muestra qué asientos se esperan en el mes y en qué estado está cada uno:
+        //  · Ventas, Compras, Caja y Activos Fijos: los asientos que llegaron a "Asientos por recibir" (¿ya se guardaron?).
+        //  · Personal: lo anterior + lo que el 05 dice que corresponde al mes (planilla, recibos, CTS, gratificación, liquidaciones).
+        //  · Diario: que no quede nada por recibir + los ajustes propios que el Contador defina (gastos reparados, existencias…).
+        // Un libro no se puede cerrar mientras tenga filas pendientes, salvo las que el Contador marque "No aplica" con motivo.
+        // ------------------------------------------------------------------
+        const APP_DE_LIBRO = { 'Ventas': 'ventas', 'Compras': 'compras', 'Caja y Bancos': 'caja', 'Personal': 'personal', 'Activos Fijos': 'activos' };
+        const RESUELTOS_CIERRE = ['ok', 'no_aplica'];
+        let cierreListasAbiertas = {};
+        function normCierre(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+        function marcaChecklist(periodo, clave) { return ((config.cierreChecklist || {})[periodo] || {})[clave] || null; }
+        function construirListaCierre(libro, periodo) {
+            const filas = []; let verificable = true, nota = '';
+            const delPeriodo = asientosDelPeriodoBandeja(periodo);
+            const app = APP_DE_LIBRO[libro];
+            const MAPA = { nuevo: 'en_bandeja', cambio: 'cambio', registrado: 'ok', sin_montos: 'sin_montos', duplicado: 'duplicado' };
+            if (app) {
+                Object.keys(bandejaAsientos).map(k => bandejaAsientos[k]).filter(it => it.app === app && it.periodo === periodo).forEach(it => {
+                    const e = estadoBandeja(it); if (e.estado === 'oculto') return;
+                    filas.push({ clave: libro + '|' + it.origen, origen: it.origen, etiqueta: it.glosa || it.origen, estado: MAPA[e.estado] || 'en_bandeja', detalle: '', esperado: false });
+                });
+            }
+            if (libro === 'Personal') {
+                const esp = esperadosPersonal[periodo];
+                if (!esp) { verificable = false; nota = 'El 05 Personal todavía no informó qué asientos corresponden a este mes. Abre el 05 en ' + formatPeriodoLabel(periodo) + ' (con internet) para que lo publique.'; }
+                else esp.lista.forEach(x => {
+                    const n = +x.cantidad || 1, reg = delPeriodo.filter(a => a.origen === x.origen).length;
+                    const f = filas.find(r => r.origen === x.origen);
+                    if (f) { f.esperado = true; f.motivo = x.motivo; if (n > 1) f.detalle = reg + ' de ' + n + ' guardados'; if (f.estado === 'ok' && reg < n) f.estado = 'faltan'; }
+                    else filas.push({ clave: libro + '|' + x.origen, origen: x.origen, etiqueta: x.origen, estado: reg >= n ? 'ok' : 'falta_enviar', detalle: n > 1 ? reg + ' de ' + n + ' guardados' : '', motivo: x.motivo, esperado: true });
+                });
+            }
+            let precierre = false;
+            if (libro === 'Diario') {
+                const pend = Object.keys(bandejaAsientos).map(k => bandejaAsientos[k]).filter(it => it.periodo === periodo).map(it => ({ it, e: estadoBandeja(it) })).filter(x => x.e.estado !== 'oculto' && x.e.estado !== 'registrado');
+                const apps = [...new Set(pend.map(x => NOMBRE_APP_BANDEJA[x.it.app] || x.it.app))];
+                filas.push({ clave: 'Diario|bandeja', etiqueta: 'Asientos por recibir de los demás libros', estado: pend.length ? 'en_bandeja' : 'ok', detalle: pend.length ? pend.length + ' sin guardar (' + apps.join(', ') + ')' : '', fija: true });
+                (config.ajustesCierre || []).forEach(aj => {
+                    const pat = normCierre(aj.patron);
+                    const hecho = !!pat && delPeriodo.some(a => normCierre(a.origen).includes(pat) || normCierre(a.glosa).includes(pat));
+                    filas.push({ clave: 'Ajuste|' + aj.id, etiqueta: aj.nombre, estado: hecho ? 'ok' : 'pendiente', detalle: '', ajuste: aj });
+                });
+                precierre = !pend.length && filas.some(f => f.ajuste && !RESUELTOS_CIERRE.includes(f.estado));
+            }
+            filas.forEach(f => { const m = marcaChecklist(periodo, f.clave); if (m && m.estado === 'no_aplica' && f.estado !== 'ok') { f.estado = 'no_aplica'; f.motivoNoAplica = m.motivo; } });
+            const pendientes = filas.filter(f => !RESUELTOS_CIERRE.includes(f.estado)).length;
+            return { filas, pendientes, verificable, nota, precierre };
+        }
+        const ETQ_CIERRE = {
+            ok: ['Registrado ✓', 'bg-emerald-100 text-emerald-800'],
+            en_bandeja: ['En la bandeja: falta guardarlo en el 04', 'bg-amber-100 text-amber-800'],
+            cambio: ['Cambió en el origen: actualizarlo', 'bg-rose-100 text-rose-800'],
+            falta_enviar: ['Falta enviarlo desde el 05', 'bg-rose-100 text-rose-800'],
+            faltan: ['Faltan asientos', 'bg-rose-100 text-rose-800'],
+            sin_montos: ['El origen ya no tiene montos', 'bg-rose-100 text-rose-800'],
+            duplicado: ['Registrado 2 o más veces', 'bg-rose-100 text-rose-800'],
+            pendiente: ['Pendiente: no hay asiento en el mes', 'bg-amber-100 text-amber-800'],
+            no_aplica: ['No aplica este mes', 'bg-slate-200 text-slate-700']
+        };
+        function escCierre(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
         function renderControlCierre() {
             const periodo = config.periodoActivo;
             const lbl = document.getElementById('cierre-periodo-label');
@@ -7001,20 +7067,85 @@ function mensajeCuentaNoImputable(codigo, origen) {
             const estado = config.cierrePorLibro[periodo];
             const cont = document.getElementById('cierre-libros-lista');
             if (!cont) return;
+            cont.className = 'grid grid-cols-1 lg:grid-cols-2 gap-2';
             cont.innerHTML = LIBROS_CIERRE.map(libro => {
                 const info = estado[libro];
                 const cerrado = info && info.cerrado;
+                const L = construirListaCierre(libro, periodo);
+                const abierta = !!cierreListasAbiertas[libro];
+                const pie = cerrado ? `Cerrado el ${new Date(info.fecha).toLocaleDateString('es-PE')} por ${escCierre(info.usuario)}`
+                    : L.precierre ? 'Precierre: ya llegaron todos los asientos, faltan ajustes del Diario'
+                    : L.pendientes ? `Pendiente de cierre · faltan ${L.pendientes} punto(s)` : (L.verificable ? 'Todo registrado: listo para cerrar' : 'Pendiente de cierre · sin verificar');
+                const color = cerrado ? 'emerald' : (L.pendientes || !L.verificable ? 'amber' : 'sky');
+                const lista = abierta ? renderListaCierre(libro, periodo, L) : '';
                 return `
-                    <div class="flex items-center justify-between gap-2 border rounded-xl p-3 ${cerrado ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}">
-                        <div>
-                            <p class="text-xs font-bold ${cerrado ? 'text-emerald-800' : 'text-amber-800'}"><i class="fa-solid ${cerrado ? 'fa-lock' : 'fa-lock-open'} mr-1"></i>${libro}</p>
-                            <p class="text-[10px] ${cerrado ? 'text-emerald-600' : 'text-amber-600'}">${cerrado ? `Cerrado el ${new Date(info.fecha).toLocaleDateString('es-PE')} por ${info.usuario}` : 'Pendiente de cierre'}</p>
+                    <div class="border rounded-xl p-3 bg-${color}-50 border-${color}-200">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold text-${color}-800"><i class="fa-solid ${cerrado ? 'fa-lock' : 'fa-lock-open'} mr-1"></i>${libro}${L.precierre && !cerrado ? ' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[9px]">PRECIERRE</span>' : ''}</p>
+                                <p class="text-[10px] text-${color}-700">${pie}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="alternarListaCierre('${libro}')" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">${abierta ? 'Ocultar lista' : 'Ver lista de cierre'}</button>
+                                <button onclick="toggleCierreLibro('${libro}')" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap ${cerrado ? 'bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50' : 'bg-amber-600 text-white hover:bg-amber-700'}">${cerrado ? 'Reabrir' : 'Cerrar'}</button>
+                            </div>
                         </div>
-                        <button onclick="toggleCierreLibro('${libro}')" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg whitespace-nowrap ${cerrado ? 'bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50' : 'bg-amber-600 text-white hover:bg-amber-700'}">
-                            ${cerrado ? 'Reabrir' : 'Cerrar'}
-                        </button>
+                        ${lista}
                     </div>`;
             }).join('');
+        }
+
+        function renderListaCierre(libro, periodo, L) {
+            const cod = encodeURIComponent(libro);
+            const filas = L.filas.map(f => {
+                const [txt, cls] = ETQ_CIERRE[f.estado] || [f.estado, 'bg-slate-100 text-slate-700'];
+                const k = encodeURIComponent(f.clave);
+                let acc = '';
+                if (f.estado === 'no_aplica') acc = `<button onclick="quitarNoAplicaCierre('${k}')" class="text-[10px] text-slate-600 underline">Quitar</button>`;
+                else if (f.estado !== 'ok' && !f.fija) acc = `<button onclick="marcarNoAplicaCierre('${k}')" class="text-[10px] text-slate-600 underline">No aplica</button>`;
+                if (f.estado === 'en_bandeja' || f.estado === 'cambio') acc = `<button onclick="switchTab('shortcuts')" class="text-[10px] font-bold text-violet-700 underline mr-2">Ir a la bandeja</button>` + acc;
+                const quitar = f.ajuste ? ` <button onclick="quitarAjusteCierre('${encodeURIComponent(f.ajuste.id)}')" class="text-[10px] text-rose-600 underline ml-2" title="Dejar de esperar este ajuste cada mes">Quitar de la lista</button>` : '';
+                const extra = [f.motivo, f.detalle, f.motivoNoAplica ? 'Motivo: ' + f.motivoNoAplica : ''].filter(Boolean).map(escCierre).join(' · ');
+                return `<tr class="border-t border-slate-100 align-top"><td class="p-1.5">${escCierre(f.etiqueta)}${f.esperado ? '' : (libro === 'Personal' ? ' <span class="text-[9px] text-slate-400">(adicional)</span>' : '')}${extra ? `<div class="text-[10px] text-slate-500">${extra}</div>` : ''}</td><td class="p-1.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${cls}">${txt}</span></td><td class="p-1.5 text-right whitespace-nowrap">${acc}${quitar}</td></tr>`;
+            }).join('');
+            const nota = L.nota ? `<p class="text-[10px] text-amber-800 bg-amber-100 rounded-lg p-2 mt-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${escCierre(L.nota)}</p>` : '';
+            const vacio = !L.filas.length ? '<p class="text-[10px] text-slate-500 mt-2">Este libro no tiene asientos esperados en este mes: no hay nada que revisar.</p>' : '';
+            const agregar = libro === 'Diario' ? `<button onclick="agregarAjusteCierre()" class="mt-2 text-[10px] font-bold text-violet-700 underline"><i class="fa-solid fa-plus mr-1"></i>Agregar un ajuste que se espera cada mes</button>` : '';
+            return `<div class="mt-2 bg-white rounded-lg border border-slate-200 p-2 overflow-x-auto"><table class="w-full text-[11px]"><thead><tr class="text-left text-slate-500"><th class="p-1.5">Asiento</th><th class="p-1.5">Estado</th><th class="p-1.5"></th></tr></thead><tbody>${filas}</tbody></table>${vacio}${nota}${agregar}</div>`;
+        }
+
+        function alternarListaCierre(libro) { cierreListasAbiertas[libro] = !cierreListasAbiertas[libro]; renderControlCierre(); }
+
+        function libroDeClaveCierre(clave) { return String(clave).split('|')[0] === 'Ajuste' ? 'Diario' : String(clave).split('|')[0]; }
+        async function marcarNoAplicaCierre(kEnc) {
+            const clave = decodeURIComponent(kEnc), periodo = config.periodoActivo;
+            const motivo = (prompt(`¿Por qué "${clave.split('|').slice(1).join(' ')}" no aplica en ${formatPeriodoLabel(periodo)}?\n\nEscribe el motivo (queda registrado en la Bitácora).`) || '').trim();
+            if (!motivo) { showToast('No se marcó: hace falta indicar el motivo.', 'error'); return; }
+            if (!config.cierreChecklist[periodo]) config.cierreChecklist[periodo] = {};
+            config.cierreChecklist[periodo][clave] = { estado: 'no_aplica', motivo, usuario: config.usuarioActivo || 'Sin identificar', fecha: new Date().toISOString() };
+            registrarBitacora('Lista de cierre', libroDeClaveCierre(clave), `"${clave}" marcado "No aplica" en ${formatPeriodoLabel(periodo)}. Motivo: ${motivo}`);
+            await persistAll(); renderControlCierre();
+        }
+        async function quitarNoAplicaCierre(kEnc) {
+            const clave = decodeURIComponent(kEnc), periodo = config.periodoActivo;
+            if (config.cierreChecklist[periodo]) delete config.cierreChecklist[periodo][clave];
+            registrarBitacora('Lista de cierre', libroDeClaveCierre(clave), `Se quitó la marca "No aplica" de "${clave}" en ${formatPeriodoLabel(periodo)}`);
+            await persistAll(); renderControlCierre();
+        }
+        async function agregarAjusteCierre() {
+            const nombre = (prompt('Nombre del ajuste que se espera cada mes (por ejemplo: Provisión de vacaciones):') || '').trim(); if (!nombre) return;
+            const patron = (prompt(`¿Qué palabra o frase aparece en la glosa o el origen de ese asiento?\n\nEl sistema lo da por hecho cuando encuentra un asiento del mes que la contenga.`, nombre) || '').trim(); if (!patron) return;
+            const id = 'aj_' + Date.now().toString(36);
+            config.ajustesCierre.push({ id, nombre, patron });
+            registrarBitacora('Lista de cierre', 'Diario', `Se agregó el ajuste mensual esperado "${nombre}" (busca: "${patron}")`);
+            await persistAll(); renderControlCierre();
+        }
+        async function quitarAjusteCierre(idEnc) {
+            const id = decodeURIComponent(idEnc), aj = (config.ajustesCierre || []).find(a => a.id === id); if (!aj) return;
+            if (!confirm(`¿Dejar de esperar "${aj.nombre}" cada mes?\n\nNo se borra ningún asiento; solo sale de la lista de cierre.`)) return;
+            config.ajustesCierre = config.ajustesCierre.filter(a => a.id !== id);
+            registrarBitacora('Lista de cierre', 'Diario', `Se quitó el ajuste mensual esperado "${aj.nombre}"`);
+            await persistAll(); renderControlCierre();
         }
 
         async function toggleCierreLibro(libro) {
@@ -7026,8 +7157,16 @@ function mensajeCuentaNoImputable(codigo, origen) {
                 delete config.cierrePorLibro[periodo][libro];
                 showToast(`"${libro}" reabierto para ${formatPeriodoLabel(periodo)}.`);
             } else {
-                if (!confirm(`¿Marcar "${libro}" como cerrado para ${formatPeriodoLabel(periodo)}?\n\nEsto es solo una marca de control — no bloquea nada, solo avisa (a ti y en REPORTES) si algún libro sigue pendiente al emitir reportes.`)) return;
-                config.cierrePorLibro[periodo][libro] = { cerrado: true, fecha: new Date().toISOString(), usuario: config.usuarioActivo || 'Sin identificar' };
+                const L = construirListaCierre(libro, periodo);
+                if (L.pendientes > 0) {
+                    const faltan = L.filas.filter(f => !RESUELTOS_CIERRE.includes(f.estado)).map(f => '• ' + f.etiqueta + ': ' + ((ETQ_CIERRE[f.estado] || [f.estado])[0]) + (f.detalle ? ' (' + f.detalle + ')' : '')).join('\n');
+                    cierreListasAbiertas[libro] = true; renderControlCierre();
+                    alert(`No se puede cerrar "${libro}" en ${formatPeriodoLabel(periodo)} todavía. Falta:\n\n${faltan}\n\nRegístralo, o márcalo "No aplica" con su motivo si este mes no corresponde.`);
+                    return;
+                }
+                const aviso = L.verificable ? '' : `\n\n⚠ ${L.nota}\nSi cierras ahora, el sistema no puede comprobar que estén todos los asientos de ${libro}.`;
+                if (!confirm(`¿Marcar "${libro}" como cerrado para ${formatPeriodoLabel(periodo)}?${aviso}`)) return;
+                config.cierrePorLibro[periodo][libro] = { cerrado: true, fecha: new Date().toISOString(), usuario: config.usuarioActivo || 'Sin identificar', sinVerificar: !L.verificable || undefined };
                 showToast(`"${libro}" marcado como cerrado para ${formatPeriodoLabel(periodo)}.`);
             }
             await persistAll();
@@ -10080,16 +10219,25 @@ window.mypecarConstruirSnapshots = function () {
 let bandejaAsientos = {}; // clave app|origen|periodo(|glosa) -> asiento resumen recibido
 const NOMBRE_APP_BANDEJA = { ventas: '01 Ventas', compras: '02 Compras', caja: '03 Caja y Bancos', personal: '05 Personal', activos: '06 Activos Fijos' };
 function claveBandeja(app, it) { return app + '|' + it.origen + '|' + it.periodo + (/^manual$/i.test(it.origen) ? '|' + (it.glosa || '') : ''); }
+let esperadosPersonal = {}; // (2026-12-09) { 'YYYY-MM': { lista: [{origen, cantidad, motivo}] } } — lo que el 05 dice que corresponde a cada mes
 async function cargarBandejaGuardada() {
     try { const g = await storageGet('libro_diario_bandeja_asientos', {}); if (g && typeof g === 'object') bandejaAsientos = g; } catch (e) {}
+    try { const g2 = await storageGet('libro_diario_esperados_personal', {}); if (g2 && typeof g2 === 'object') esperadosPersonal = g2; } catch (e) {}
     renderBandejaAsientos();
+    try { renderControlCierre(); } catch (e) {}
 }
 async function recibirBandejaAsientos(app, payload) {
     if (!payload || !Array.isArray(payload.items)) return;
+    if (app === 'personal' && payload.esperados && /^\d{4}-\d{2}$/.test(payload.esperados.periodo || '') && Array.isArray(payload.esperados.lista)) {
+        const previo = JSON.stringify(esperadosPersonal[payload.esperados.periodo] || null);
+        const nuevo = { lista: payload.esperados.lista.filter(x => x && x.origen) };
+        if (previo !== JSON.stringify(nuevo)) { esperadosPersonal[payload.esperados.periodo] = nuevo; await storageSet('libro_diario_esperados_personal', esperadosPersonal); }
+    }
     Object.keys(bandejaAsientos).forEach(k => { if (k.indexOf(app + '|') === 0) delete bandejaAsientos[k]; }); // lo publicado reemplaza a lo anterior de ese módulo
     payload.items.forEach(it => { if (it && it.origen && /^\d{4}-\d{2}$/.test(it.periodo || '')) bandejaAsientos[claveBandeja(app, it)] = Object.assign({}, it, { app }); });
     await storageSet('libro_diario_bandeja_asientos', bandejaAsientos);
     renderBandejaAsientos();
+    try { renderControlCierre(); } catch (err) {}
 }
 function asientosDelPeriodoBandeja(per) { return per === config.periodoActivo ? (asientos || []) : ((periodsData[per] || {}).asientos || []); }
 // Suma por cuenta sin las líneas de destino (Clase 9 / 791), que el 04 regenera solo al guardar.

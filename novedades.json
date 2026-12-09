@@ -1,8 +1,9 @@
 {
-  "version": "2026-12-09.1",
+  "version": "2026-12-09.2",
   "titulo": "MYPECAR se actualizó",
   "items": [
     "04 Libro Diario queda para registrar y cerrar el mes. Los reportes y estados financieros (Libro Mayor, Balance, Situación Financiera, Resultados, Notas, Patrimonio, Flujos, Informe Gerencial e Impuestos) tienen un solo lugar oficial: 07 Reportes. En el 04, la pestaña «Reportes y EEFF» te lleva a cada uno.",
-    "Nueva pantalla «Mi empresa» (en Módulos y en Ajustes de cada módulo): la razón social, el nombre comercial, el RUC y el logo se escriben una sola vez y pasan solos a los 10 módulos. También muestra qué le falta configurar a cada módulo."
+    "Nueva pantalla «Mi empresa» (en Módulos y en Ajustes de cada módulo): la razón social, el nombre comercial, el RUC y el logo se escriben una sola vez y pasan solos a los 10 módulos. También muestra qué le falta configurar a cada módulo.",
+    "Control de Cierre con lista por libro: en 04 Libro Diario, «Ver lista de cierre» muestra qué asientos se esperan este mes (planilla, recibos por honorarios, CTS, gratificación, liquidaciones, ajustes del Diario) y cuáles ya están registrados. Un libro no se cierra mientras falte algo, salvo lo que marques «No aplica» con su motivo."
   ]
 }
