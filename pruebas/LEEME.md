@@ -21,6 +21,7 @@ responde dentro de la prueba y cualquier otra dirección externa se bloquea.
 | `pruebas/08-ficha-trabajador.js` | La ficha del trabajador guarda y vuelve a mostrar los datos para T-Registro y AFP Net, valida DNI, carné y CUSPP, y las fichas antiguas siguen funcionando |
 | `pruebas/09-reportes-un-solo-lugar.js` | El 04 ya no muestra los diez reportes que repite el 07; «Reportes y EEFF» abre el reporte en 07; sin acceso al 07, los reportes se siguen viendo en el 04 |
 | `pruebas/10-mi-empresa.js` | «Mi empresa» guarda razón social, nombre comercial y RUC una sola vez y llegan a los módulos; en Ajustes quedan de solo lectura; rechaza un RUC inválido; muestra lo que falta configurar por módulo; quien no es dueño no puede cambiar los datos |
+| `pruebas/11-lista-de-cierre.js` | El Control de Cierre muestra por libro qué asientos faltan (p. ej. Recibos por Honorarios sin enviar desde 05), no deja cerrar con pendientes, acepta «No aplica» con motivo, y el Diario pasa a PRECIERRE cuando solo faltan ajustes |
 
 ## Correrlas a mano
 

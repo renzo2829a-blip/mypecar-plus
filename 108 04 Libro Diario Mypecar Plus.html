@@ -2573,7 +2573,10 @@ const MypecarPEVista = (function () {
             // Control de Cierre de Mes: { 'YYYY-MM': { 'Ventas': {cerrado,fecha,usuario}, ... } }.
             // Se marca centralmente aquí para los 6 libros que generan asiento mensual — se
             // incluye automáticamente en el JSON exportado hacia REPORTES (payload.config).
-            cierrePorLibro: {}
+            cierrePorLibro: {},
+            // (2026-12-09) Lista de cierre: marcas «No aplica» por mes y ajustes propios del Diario que se esperan cada mes.
+            cierreChecklist: {},
+            ajustesCierre: [{ id: 'gastos_reparados', nombre: 'Gastos reparados (65999)', patron: 'gastos reparados' }, { id: 'cierre_existencias', nombre: 'Cierre de existencias', patron: 'cierre de existencias' }]
         };
 
         const LIBROS_CIERRE = ['Ventas', 'Compras', 'Caja y Bancos', 'Diario', 'Personal', 'Activos Fijos'];
@@ -7161,7 +7164,7 @@ function mensajeCuentaNoImputable(codigo, origen) {
                 if (L.pendientes > 0) {
                     const faltan = L.filas.filter(f => !RESUELTOS_CIERRE.includes(f.estado)).map(f => '• ' + f.etiqueta + ': ' + ((ETQ_CIERRE[f.estado] || [f.estado])[0]) + (f.detalle ? ' (' + f.detalle + ')' : '')).join('\n');
                     cierreListasAbiertas[libro] = true; renderControlCierre();
-                    alert(`No se puede cerrar "${libro}" en ${formatPeriodoLabel(periodo)} todavía. Falta:\n\n${faltan}\n\nRegístralo, o márcalo "No aplica" con su motivo si este mes no corresponde.`);
+                    (window.mpsAlerta || window.alert.bind(window))(`No se puede cerrar "${libro}" en ${formatPeriodoLabel(periodo)} todavía. Falta:\n\n${faltan}\n\nRegístralo, o márcalo "No aplica" con su motivo si este mes no corresponde.`);
                     return;
                 }
                 const aviso = L.verificable ? '' : `\n\n⚠ ${L.nota}\nSi cierras ahora, el sistema no puede comprobar que estén todos los asientos de ${libro}.`;
