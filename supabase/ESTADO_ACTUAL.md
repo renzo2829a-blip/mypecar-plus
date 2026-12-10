@@ -166,3 +166,6 @@ En `mypecar-login.js` (bloque «Encabezado uniforme») y `mypecar-mobile.js`:
 - Mismo ancho y márgenes del encabezado; subtítulos sueltos ocultos; pestañas de Personal, Activos, Reportes y Auditoría en la misma franja oscura y con la pestaña activa blanca, como en los demás.
 - Celular: letras del selector en blanco (antes amarillas).
 Probado en copia local (1366 px y 390 px) en los 10 módulos. Pendiente: verlo en pantalla real con el login activo.
+
+## 2026-12-10 · Selector de periodo con menú propio (escritorio)
+En `mypecar-login.js`: con mouse y pantalla ancha, al tocar el selector de periodo del encabezado se abre un menú propio (mismo estilo que «Cambiar de empresa»: fondo blanco, esquinas redondeadas, periodo actual con ✓), en vez de la lista nativa de Windows. El `<select>` sigue guardando el valor y dispara su mismo cambio; funciona con teclado (Enter, flechas, Esc). En celular se usa el selector del teléfono. Probado en copia local en Ventas, Personal y Producción.
