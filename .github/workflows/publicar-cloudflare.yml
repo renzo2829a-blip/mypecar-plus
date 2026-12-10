@@ -17,8 +17,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -43,7 +43,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Preparar archivos del sitio (carpeta dist)
         run: ./build.sh
       - name: Publicar en Cloudflare Workers
@@ -51,3 +51,17 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # 3) Comprobación: el sitio publicado debe servir la misma versión de novedades.json que acabamos de subir.
+      #    Si no coincide en 2 minutos, el flujo falla en rojo para que se revise a mano.
+      - name: Comprobar que mypecar.net.pe ya sirve la versión nueva
+        run: |
+          esperada=$(jq -r .version dist/novedades.json)
+          echo "Versión que se publicó: $esperada"
+          for i in $(seq 1 12); do
+            publicada=$(curl -fsS "https://mypecar.net.pe/novedades.json?comprobar=${GITHUB_SHA}-$i" | jq -r .version || true)
+            echo "Intento $i: el sitio sirve la versión «$publicada»"
+            if [ "$publicada" = "$esperada" ]; then echo "Publicación confirmada."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::El sitio no sirve la versión $esperada después de 2 minutos. Revisar Cloudflare."
+          exit 1
