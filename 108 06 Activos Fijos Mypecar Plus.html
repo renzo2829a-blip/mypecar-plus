@@ -582,10 +582,18 @@
             // (2026-12-03, H-03) Un solo camino normal: el asiento se ENVÍA a la bandeja
             // "Asientos por recibir" del 04. El archivo JSON es la contingencia (Ajustes → Avanzado),
             // y se descarga también si la bandeja no está disponible (sin conexión).
-            let enBandeja = false;
-            try { const B = window.MypecarSync && MypecarSync.bandejaAsientos; if (B && B.poner(Object.assign({}, payload, { periodo: String(fecha || config.periodoActivo).slice(0, 7) }))) { enBandeja = true; MypecarSync.enlace.programar(1000); } } catch (e) {}
+            // (2026-12-10) Si la bandeja aún no leyó lo publicado se espera a que cargue (antes avisaba «sin conexión»),
+            // y si el asiento ya estaba en la bandeja con los mismos montos se dice así en vez de descargar un archivo.
+            (async () => {
+            let enBandeja = false, yaEstaba = false;
+            try {
+                const B = window.MypecarSync && MypecarSync.bandejaAsientos;
+                if (B && !B.listo()) await B.cargar();
+                const res = B && B.poner(Object.assign({}, payload, { periodo: String(fecha || config.periodoActivo).slice(0, 7) }));
+                if (res) { enBandeja = true; yaEstaba = (res === 'igual'); MypecarSync.enlace.programar(1000); }
+            } catch (e) {}
             if (!conArchivo && enBandeja) {
-                showToast('Asiento de depreciación enviado al 04 Libro Diario. Quedó en la bandeja «Asientos por recibir» para que el Contador lo revise y lo guarde.');
+                showToast(yaEstaba ? 'El asiento de depreciación ya estaba en la bandeja del 04 con los mismos montos. El Contador lo ve en «Asientos por recibir».' : 'Asiento de depreciación enviado al 04 Libro Diario. Quedó en la bandeja «Asientos por recibir» para que el Contador lo revise y lo guarde.');
                 return;
             }
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -595,6 +603,7 @@
             showToast(enBandeja
                 ? 'Archivo de contingencia descargado. El asiento también quedó en la bandeja del 04; sube el archivo solo si hiciera falta, en "Contingencia".'
                 : 'Sin conexión con la bandeja del 04: se descargó el archivo de contingencia. Súbelo en el 04 Libro Diario, en "Contingencia".', enBandeja ? 'success' : 'error');
+            })();
         }
 
         function switchTab(tabId) {

@@ -3325,7 +3325,8 @@ var LZString = {
       const lineas = (payload.lineas || []).filter(l => (+l.debe || 0) !== 0 || (+l.haber || 0) !== 0);
       if (!lineas.length && !previo) return false; // nada que enviar (y nunca se envió nada de ese mes)
       const firma = bandejaAsientos.firmaLineas(lineas);
-      if (previo && previo.firma === firma && (previo.advertencia || '') === (payload.advertencia || '')) return false;
+      // 'igual': ya estaba en la bandeja con los mismos montos (no es un fallo: el Contador ya lo tiene)
+      if (previo && previo.firma === firma && (previo.advertencia || '') === (payload.advertencia || '')) return 'igual';
       bandejaAsientos._items[k] = {
         tipoDocumento: 'asiento_resumen_libro_diario', app: currentApp,
         origen: payload.origen, periodo: payload.periodo, fecha: payload.fecha || '', glosa: payload.glosa || '',
