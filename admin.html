@@ -60,11 +60,54 @@ function dias(d){if(!d)return null;return Math.round((new Date(String(d).slice(0
 
 // Google siempre pregunta con qué cuenta entrar (en una laptop con varias cuentas no elige sola).
 function entrarConGoogle(){return sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}})}
+// (2026-12-10) Acceso privado: Google o, como segunda opción, correo y contraseña.
+// Quien solo entró con Google puede crear su contraseña con «Crear u olvidé mi contraseña» (le llega un enlace al correo).
+function pintarAcceso(aviso){
+  app.innerHTML='<div class="caja"><h2>Acceso privado</h2><p>Entra para administrar empresas.</p>'
+    +(aviso?'<div class="msg '+(aviso.ok?'ok':'er')+'" role="alert">'+esc(aviso.t)+'</div>':'')
+    +'<button class="btn btn-g" id="g">Continuar con Google</button>'
+    +'<p style="margin:16px 0 6px;color:#64748b;font-size:13px">o con correo y contraseña</p>'
+    +'<form id="fc" autocomplete="on">'
+    +'<input class="bus" id="c-mail" type="email" placeholder="Correo" autocomplete="username" required aria-label="Correo">'
+    +'<input class="bus" id="c-clave" type="password" placeholder="Contraseña" autocomplete="current-password" required aria-label="Contraseña">'
+    +'<button class="btn btn-g" id="c-ok" type="submit" style="margin-top:10px;width:100%">Entrar con correo</button></form>'
+    +'<p style="margin-top:12px"><a href="#" id="c-olv" style="font-size:13px">Crear u olvidé mi contraseña</a></p></div>';
+  document.getElementById('g').onclick=entrarConGoogle;
+  document.getElementById('fc').onsubmit=async e=>{
+    e.preventDefault();
+    const b=document.getElementById('c-ok');b.disabled=true;b.textContent='Entrando…';
+    const {error}=await sb.auth.signInWithPassword({email:document.getElementById('c-mail').value.trim(),password:document.getElementById('c-clave').value});
+    if(error){pintarAcceso({ok:false,t:'Correo o contraseña incorrectos. Si nunca creaste una contraseña, usa «Crear u olvidé mi contraseña».'});return}
+    iniciar();
+  };
+  document.getElementById('c-olv').onclick=async e=>{
+    e.preventDefault();
+    const mail=document.getElementById('c-mail').value.trim();
+    if(!mail){pintarAcceso({ok:false,t:'Escribe primero tu correo y vuelve a tocar el enlace.'});return}
+    const {error}=await sb.auth.resetPasswordForEmail(mail,{redirectTo:location.origin+location.pathname});
+    pintarAcceso(error?{ok:false,t:'No se pudo enviar el correo. Intenta en unos minutos.'}:{ok:true,t:'Si el correo existe, te enviamos un enlace para crear tu contraseña. Ábrelo desde este mismo equipo.'});
+  };
+}
+// Al abrir el enlace del correo se pide la contraseña nueva.
+sb.auth.onAuthStateChange((ev)=>{
+  if(ev!=='PASSWORD_RECOVERY')return;
+  app.innerHTML='<div class="caja"><h2>Crea tu contraseña</h2><p>Mínimo 8 caracteres.</p>'
+    +'<form id="fn"><input class="bus" id="n1" type="password" minlength="8" autocomplete="new-password" placeholder="Contraseña nueva" required aria-label="Contraseña nueva">'
+    +'<input class="bus" id="n2" type="password" minlength="8" autocomplete="new-password" placeholder="Repite la contraseña" required aria-label="Repite la contraseña">'
+    +'<div id="nmsg"></div><button class="btn btn-g" type="submit" style="margin-top:10px;width:100%">Guardar contraseña</button></form></div>';
+  document.getElementById('fn').onsubmit=async e=>{
+    e.preventDefault();
+    const a=document.getElementById('n1').value,b=document.getElementById('n2').value,m=document.getElementById('nmsg');
+    if(a!==b){m.innerHTML='<div class="msg er">Las contraseñas no coinciden.</div>';return}
+    const {error}=await sb.auth.updateUser({password:a});
+    if(error){m.innerHTML='<div class="msg er">No se pudo guardar: '+esc(error.message)+'</div>';return}
+    history.replaceState(null,'',location.pathname);iniciar();
+  };
+});
 async function iniciar(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){
-    app.innerHTML='<div class="caja"><h2>Acceso privado</h2><p>Entra con tu cuenta de Google para administrar empresas.</p><button class="btn btn-g" id="g">Continuar con Google</button></div>';
-    document.getElementById('g').onclick=entrarConGoogle;
+    pintarAcceso();
     return;
   }
   document.getElementById('quien').textContent=session.user.email;
