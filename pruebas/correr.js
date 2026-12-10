@@ -25,7 +25,8 @@ const PRUEBAS = [
   ...require('./pruebas/15-precios-portada'),
   ...require('./pruebas/16-celular-menu-encabezado'),
   ...require('./pruebas/17-inicio-celular'),
-  ...require('./pruebas/18-admin-correo-clave')
+  ...require('./pruebas/18-admin-correo-clave'),
+  ...require('./pruebas/19-honorarios-a-bandeja')
 ];
 
 (async () => {
