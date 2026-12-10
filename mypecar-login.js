@@ -118,6 +118,69 @@
         navB.parentNode.removeChild(navB); banda.appendChild(navB); cab.appendChild(banda);
       }
     } catch (e) { /* solo presentación */ }
+    menuPeriodoPropio();
+  }
+
+  // (2026-12-10) Selector de periodo con menú propio (igual al de «Sede contable») en lugar de la lista nativa de Windows.
+  // Solo con mouse y pantalla ancha; en celular se usa el selector del teléfono. El <select> sigue siendo el que guarda el valor.
+  function menuPeriodoPropio() {
+    try {
+      if (!window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:641px)').matches) return;
+      if (!document.getElementById('mps-menu-periodo-css')) {
+        const st = document.createElement('style'); st.id = 'mps-menu-periodo-css';
+        st.textContent = [
+          '.mps-menu-periodo{position:fixed;z-index:99998;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);font-family:"Manrope","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:auto;min-width:200px;max-width:min(340px,92vw);max-height:70vh;padding:4px 0}',
+          '.mps-menu-periodo .mp-tit{padding:9px 14px 4px;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#64748b}',
+          '.mps-menu-periodo .mp-op{padding:8px 14px;cursor:pointer;font-size:13.5px;font-weight:600;line-height:1.25;white-space:nowrap}',
+          '.mps-menu-periodo .mp-op:hover,.mps-menu-periodo .mp-op.mp-foco{background:#f1f5f9}',
+          '.mps-menu-periodo .mp-op.mp-act{background:#f0fdfa;color:#0f766e;font-weight:800}'
+        ].join('');
+        document.head.appendChild(st);
+      }
+      document.querySelectorAll('header select').forEach(sel => {
+        if (sel.dataset.mpsMenu) return;
+        sel.dataset.mpsMenu = '1';
+        sel.addEventListener('mousedown', ev => { ev.preventDefault(); ev.stopPropagation(); abrirMenuPeriodo(sel); });
+        sel.addEventListener('keydown', ev => {
+          if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); abrirMenuPeriodo(sel); }
+        });
+      });
+    } catch (e) { /* solo presentación */ }
+  }
+  function abrirMenuPeriodo(sel) {
+    const previo = document.getElementById('mps-menu-periodo');
+    if (previo) { previo.remove(); return; }
+    if (sel.disabled || !sel.options.length) return;
+    const caja = sel.closest('.mps-chip, .px-3') || sel, r = caja.getBoundingClientRect();
+    const m = document.createElement('div');
+    m.id = 'mps-menu-periodo'; m.className = 'mps-menu-periodo'; m.setAttribute('role', 'listbox');
+    m.style.top = Math.round(r.bottom + 6) + 'px';
+    m.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+    m.style.minWidth = Math.max(200, Math.round(r.width)) + 'px';
+    let html = '<div class="mp-tit">Cambiar de periodo</div>';
+    for (let i = 0; i < sel.options.length; i++) {
+      const o = sel.options[i];
+      html += '<div class="mp-op' + (i === sel.selectedIndex ? ' mp-act' : '') + '" role="option" data-i="' + i + '">' + (i === sel.selectedIndex ? '✓ ' : '') + escapeHtml(o.textContent.trim()) + '</div>';
+    }
+    m.innerHTML = html;
+    document.body.appendChild(m);
+    const cerrar = () => { m.remove(); document.removeEventListener('mousedown', fuera, true); document.removeEventListener('keydown', tecla, true); window.removeEventListener('blur', cerrar); };
+    const fuera = ev => { if (!m.contains(ev.target)) cerrar(); };
+    const elegir = i => { cerrar(); if (i !== sel.selectedIndex) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change', { bubbles: true })); } };
+    const ops = Array.prototype.slice.call(m.querySelectorAll('.mp-op'));
+    let foco = Math.max(0, sel.selectedIndex);
+    const marcar = () => { ops.forEach((e, k) => e.classList.toggle('mp-foco', k === foco)); if (ops[foco]) ops[foco].scrollIntoView({ block: 'nearest' }); };
+    const tecla = ev => {
+      if (['Escape', 'ArrowDown', 'ArrowUp', 'Enter'].indexOf(ev.key) >= 0) ev.stopPropagation();
+      if (ev.key === 'Escape') { ev.preventDefault(); cerrar(); sel.focus(); }
+      else if (ev.key === 'ArrowDown') { ev.preventDefault(); foco = Math.min(ops.length - 1, foco + 1); marcar(); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); foco = Math.max(0, foco - 1); marcar(); }
+      else if (ev.key === 'Enter') { ev.preventDefault(); elegir(foco); }
+    };
+    m.addEventListener('click', ev => { const e = ev.target.closest('.mp-op'); if (e) elegir(parseInt(e.getAttribute('data-i'), 10)); });
+    setTimeout(() => { document.addEventListener('mousedown', fuera, true); }, 0);
+    document.addEventListener('keydown', tecla, true); window.addEventListener('blur', cerrar);
+    marcar();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', unificarEncabezado); else unificarEncabezado();
 
