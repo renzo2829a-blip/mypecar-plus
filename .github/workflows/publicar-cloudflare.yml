@@ -29,6 +29,8 @@ jobs:
         working-directory: pruebas
         run: |
           npm ci --no-audit --no-fund
+          # El índice de paquetes del servidor a veces viene desactualizado y la instalación de tipos de letra falla (código 100).
+          sudo apt-get update
           npx playwright install --with-deps chromium
       - name: Correr las pruebas automáticas
         working-directory: pruebas
