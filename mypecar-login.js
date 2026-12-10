@@ -1908,5 +1908,11 @@
     }
   }
 
-  global.MypecarLogin = { asegurarAcceso, pedirMiNombre, invitarANombre }; // (pedirMiNombre e invitarANombre se exponen también para pruebas)
+  // Cerrar sesión desde cualquier parte (la usa el menú inferior del celular)
+  async function cerrarSesion() {
+    try { await global.MypecarSync.auth.cerrarSesion(); } catch (e) {}
+    try { lsSet(EMPRESA_NOMBRE_KEY, null); } catch (e) {}
+    location.reload();
+  }
+  global.MypecarLogin = { asegurarAcceso, pedirMiNombre, invitarANombre, cerrarSesion }; // (pedirMiNombre e invitarANombre se exponen también para pruebas)
 })(window);

@@ -3,7 +3,6 @@
 // hoja «Más» con la barra a la vista y opción «Módulos», y encabezado que se achica al bajar.
 const { nuevoContexto, abrirModulo } = require('../entorno');
 const { MODULOS, afirmar, sinErrores } = require('./comun');
-const CON_BARRA = ['01', '02', '03', '04', '05'];
 
 async function abrir(navegador, base, archivo) {
   const c = await nuevoContexto(navegador, base);
@@ -15,7 +14,7 @@ async function abrir(navegador, base, archivo) {
 }
 
 const porModulo = MODULOS.map(([n, archivo]) => ({
-  nombre: `Módulo ${n}: sin logo flotante, encabezado verde y chat como lengüeta`,
+  nombre: `Módulo ${n}: menú inferior, sin menú superior, sin logo, verde y chat lengüeta`,
   limite: 60,
   async correr({ navegador, base }) {
     const { ctx, errores, page } = await abrir(navegador, base, archivo);
@@ -29,8 +28,18 @@ const porModulo = MODULOS.map(([n, archivo]) => ({
       afirmar(/emerald-700/.test(h.clases) || /emerald/.test(h.clases), 'El encabezado no usa el verde de la aplicación: ' + h.clases);
       afirmar(!/(fuchsia|violet|indigo|orange|amber|cyan|slate-900|teal-800)/.test(h.clases), 'El encabezado conserva un color propio: ' + h.clases);
       if (h.btn) afirmar(h.btn.der <= 1 && h.btn.ancho <= 40, 'El botón del chat no es una lengüeta pegada al borde: ' + JSON.stringify(h.btn));
-      const barra = await page.$('#mpm-nav');
-      afirmar(CON_BARRA.includes(n) ? !!barra : !barra, `Menú inferior inesperado en el módulo ${n}`);
+      afirmar(!!(await page.$('#mpm-nav')), `Falta el menú inferior en el módulo ${n}`);
+      const inf = await page.evaluate(() => {
+        const nav = document.getElementById('mpm-nav'); const r = nav.getBoundingClientRect();
+        const bot = nav.querySelectorAll('button').length;
+        const tabs = document.querySelector('.mpm-tabs'); const visible = !!(tabs && tabs.offsetParent !== null);
+        return { abajo: Math.round(innerHeight - r.bottom), botones: bot, tabsVisibles: visible };
+      });
+      afirmar(inf.abajo <= 1 && inf.botones >= 2 && inf.botones <= 5, `Menú inferior mal puesto en el módulo ${n}: ` + JSON.stringify(inf));
+      afirmar(!inf.tabsVisibles, `El módulo ${n} todavía muestra el menú de arriba`);
+      await page.click('#mpm-nav .mpm-nav-mas'); await page.waitForTimeout(250);
+      const op = await page.evaluate(() => ({ mod: !!document.querySelector('#mpm-hoja a.mpm-modulos[href="modulos.html"]'), salir: !!document.querySelector('#mpm-hoja button[data-salir]') }));
+      afirmar(op.mod && op.salir, `El módulo ${n}: en «Más» falta «Módulos» o «Cerrar sesión»`);
       sinErrores(errores, `el módulo ${n} en celular`);
     } finally { await ctx.close(); }
   }
