@@ -79,6 +79,9 @@
     '  header.mpm-sticky { position: sticky !important; top: 0 !important; z-index: 40 !important; }',
     /* (2026-12-10) Al bajar el encabezado se achica: quedan el logo chico y el título; al subir vuelve completo */
     '  html { overflow-anchor: none; }',
+    '  .mpm-sintabs { display: none !important; }',
+    '  #mpm-hoja button.mpm-salir { border-color: #fecaca; background: #fef2f2; color: #991b1b; }',
+    '  #mpm-hoja button.mpm-salir i { color: #b91c1c; }',
     '  header.mpm-comp .mps-derecha, header.mpm-comp h1 + p, header.mpm-comp .mps-chip { display: none !important; }',
     '  header.mpm-comp #header-logo-circulo { width: 28px !important; height: 28px !important; padding: 2px !important; }',
     '  header.mpm-comp h1 { font-size: .95rem !important; }',
@@ -249,6 +252,7 @@
     /* 13. Celular de lado (poca altura): sin barra inferior ni márgenes grandes */
     '@media (max-height: 500px) and (max-width: 960px) and (pointer: coarse) {',
     '  #mpm-nav { display: none !important; }',
+    '  .mpm-sintabs { display: flex !important; }',
     '  .mpm-aud body, body.mpm-conav, body { padding-bottom: 24px !important; }',
     '  #mpa-btn { bottom: 10px !important; }',
     '  header .mps-derecha { grid-template-columns: repeat(4, 1fr) !important; }',
@@ -567,25 +571,44 @@
   function abrirHoja() {
     var h = document.getElementById('mpm-hoja'), f = document.getElementById('mpm-hoja-fondo'); if (!h) return;
     var act = seccionActiva(), tabs = document.querySelectorAll('.mpm-tabs [id^="btn-tab-"]'), html = '<h3>Ir a…</h3><a class="mpm-modulos" href="modulos.html" data-modulos="1"><i class="fa-solid fa-table-cells-large"></i><span>← Módulos</span></a>';
+    var cierre = '<button type="button" class="mpm-salir" data-salir="1"><i class="fa-solid fa-right-from-bracket"></i><span>Cerrar sesión</span></button>';
     var verTodo = document.documentElement.classList.contains('mps-ver-todo');
     for (var i = 0; i < tabs.length; i++) {
       if (!verTodo && tabs[i].hasAttribute('data-mps-oculta')) continue; // vista por perfil (mypecar-vistas.js)
       var id = tabs[i].id.replace('btn-tab-', ''), ic = tabs[i].querySelector('i[class*="fa-"]');
       html += '<button type="button" data-ir="' + id + '"' + (id === act ? ' aria-current="page"' : '') + '><i class="' + (ic ? ic.className : 'fa-solid fa-circle') + '"></i><span>' + textoDeTab(tabs[i]).replace(/[<>&]/g, '') + '</span></button>';
     }
-    h.innerHTML = html;
+    h.innerHTML = html + cierre;
     var nv = document.getElementById('mpm-nav'), alto = nv ? nv.offsetHeight : 0;
     if (alto) { h.style.bottom = alto + 'px'; f.style.bottom = alto + 'px'; }
     h.classList.add('mpm-abierta'); f.classList.add('mpm-abierta');
     var mas = nv && nv.querySelector('.mpm-nav-mas'); if (mas) mas.setAttribute('aria-expanded', 'true');
   }
+  // Módulos sin barra propia (Activos Fijos, Reportes, Auditoría, Inventario, Producción): Panel (si existe) y las primeras pestañas
+  function defsGenericos(tabs) {
+    var ids = [], i;
+    for (i = 0; i < tabs.length; i++) ids.push(tabs[i].id.replace('btn-tab-', ''));
+    var vis = [];
+    for (i = 0; i < ids.length; i++) { var t = tabs[i]; if (t.hasAttribute('data-mps-oculta') && !document.documentElement.classList.contains('mps-ver-todo')) continue; vis.push(ids[i]); }
+    var pri = [];
+    if (vis.indexOf('dashboard') >= 0) pri.push('dashboard');
+    for (i = 0; i < vis.length && pri.length < 3; i++) if (pri.indexOf(vis[i]) < 0 && !/^(seguridad|alertas|settings|ajustes)$/.test(vis[i])) pri.push(vis[i]);
+    var out = [];
+    for (i = 0; i < pri.length; i++) {
+      var b = document.getElementById('btn-tab-' + pri[i]), ic = b && b.querySelector('i[class*="fa-"]');
+      var nom = b ? textoDeTab(b) : pri[i]; if (nom.length > 12) nom = nom.split(' ')[0];
+      var cls = ic ? (ic.className.match(/fa-(?!solid|regular|brands)[a-z0-9-]+/) || [ICONOS_NAV.registro])[0] : 'fa-circle';
+      out.push([pri[i], nom, cls, '']);
+    }
+    return out;
+  }
   function montarNavInferior() {
-    if (!AUD || document.getElementById('mpm-nav')) return;
+    if (document.getElementById('mpm-nav')) return;
     var tabs = document.querySelectorAll('.mpm-tabs [id^="btn-tab-"]');
-    if (!tabs.length || !document.getElementById('btn-tab-dashboard')) return;
+    if (!tabs.length) return;
     var nav = document.createElement('nav'); nav.id = 'mpm-nav'; nav.className = 'no-print'; nav.setAttribute('aria-label', 'Navegación principal');
     var idLista = document.getElementById('btn-tab-registro') ? 'registro' : 'diario';
-    var defs = ES_PERSONAL ? [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['ficha', 'Ficha', 'fa-id-card', 'mpm-nav-reg'], ['planilla', 'Planilla', 'fa-money-check-dollar', '']] : [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['shortcuts', 'Registrar', ICONOS_NAV.shortcuts, 'mpm-nav-reg'], [idLista, idLista === 'diario' ? 'Diario' : (/Movimientos/i.test(textoDeTab(document.getElementById('btn-tab-registro'))) ? 'Movimientos' : 'Registro'), ICONOS_NAV.registro, '']];
+    var defs = !AUD ? defsGenericos(tabs) : ES_PERSONAL ? [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['ficha', 'Ficha', 'fa-id-card', 'mpm-nav-reg'], ['planilla', 'Planilla', 'fa-money-check-dollar', '']] : [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['shortcuts', 'Registrar', ICONOS_NAV.shortcuts, 'mpm-nav-reg'], [idLista, idLista === 'diario' ? 'Diario' : (/Movimientos/i.test(textoDeTab(document.getElementById('btn-tab-registro'))) ? 'Movimientos' : 'Registro'), ICONOS_NAV.registro, '']];
     var html = '';
     for (var i = 0; i < defs.length; i++) if (document.getElementById('btn-tab-' + defs[i][0])) html += '<button type="button" data-tab="' + defs[i][0] + '" class="' + defs[i][3] + '"><i class="fa-solid ' + defs[i][2] + '"></i><span>' + defs[i][1] + '</span></button>';
     html += '<button type="button" class="mpm-nav-mas"><i class="fa-solid fa-ellipsis"></i><span>Más</span></button>';
@@ -594,6 +617,8 @@
     var hoja = document.createElement('div'); hoja.id = 'mpm-hoja'; hoja.className = 'no-print'; hoja.setAttribute('role', 'dialog'); hoja.setAttribute('aria-label', 'Más secciones');
     document.body.appendChild(nav); document.body.appendChild(fondo); document.body.appendChild(hoja);
     document.body.classList.add('mpm-conav');
+    var barra = document.querySelector('.mpm-tabs'), hd = document.querySelector('header');
+    if (barra && hd) { var el = barra; while (el.parentElement && el.parentElement !== hd && el.parentElement.children.length === 1) el = el.parentElement; el.classList.add('mpm-sintabs'); }
     nav.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
       if (b.classList.contains('mpm-nav-mas')) { if (b.getAttribute('aria-expanded') === 'true') cerrarHoja(); else abrirHoja(); return; }
@@ -602,6 +627,8 @@
     });
     fondo.addEventListener('click', cerrarHoja);
     hoja.addEventListener('click', function (e) {
+      var s = e.target.closest ? e.target.closest('button[data-salir]') : null;
+      if (s) { cerrarHoja(); try { if (window.MypecarLogin && MypecarLogin.cerrarSesion) MypecarLogin.cerrarSesion(); } catch (x) {} return; }
       var b = e.target.closest ? e.target.closest('button[data-ir]') : null; if (!b) return;
       var t = document.getElementById('btn-tab-' + b.getAttribute('data-ir')); cerrarHoja(); if (t) { t.click(); window.scrollTo(0, 0); setTimeout(sincronizarNav, 60); }
     });
