@@ -83,6 +83,44 @@
     } catch (e) { /* opcional */ }
   }
 
+
+  // (2026-12-10) Encabezado igual en los 10 módulos: el selector de periodo de Personal y Activos Fijos va dentro de un
+  // recuadro con su etiqueta (como en Ventas, Compras…), y en Producción se unifican los textos y el orden.
+  function unificarEncabezado() {
+    try {
+      const sel = document.getElementById('periodo-selector');
+      if (sel && !sel.closest('.mps-chip, .px-3')) {
+        const chip = document.createElement('div');
+        chip.className = 'mps-chip mps-periodo';
+        chip.innerHTML = '<small>Periodo activo</small>';
+        sel.parentNode.insertBefore(chip, sel);
+        chip.appendChild(sel);
+      }
+      const sel10 = document.getElementById('selector-periodo');
+      const caja10 = sel10 && sel10.closest('.px-3');
+      if (caja10 && !caja10.dataset.mpsUnif) {
+        caja10.dataset.mpsUnif = '1';
+        const et = caja10.querySelector('p:first-child'); if (et) et.textContent = 'Periodo activo';
+        const sync = document.getElementById('sync-status-cont');
+        if (sync) {
+          const etn = sync.querySelector('p:first-child'); if (etn) etn.textContent = 'Guardado en la nube';
+          if (sync.parentNode === caja10.parentNode && sync.nextElementSibling === caja10) sync.parentNode.insertBefore(caja10, sync);
+        }
+      }
+
+      // Personal, Activos Fijos, Reportes y Auditoría: las pestañas van en la misma franja oscura que en los demás módulos (solo escritorio)
+      const navB = document.querySelector('header > div:first-child nav');
+      if (navB && window.matchMedia('(min-width:641px)').matches && !navB.parentElement.classList.contains('mps-banda')) {
+        const banda = document.createElement('div');
+        banda.className = 'mps-banda no-print';
+        if (navB.classList.contains('mpm-sintabs')) banda.classList.add('mpm-sintabs');
+        const cab = navB.closest('header');
+        navB.parentNode.removeChild(navB); banda.appendChild(navB); cab.appendChild(banda);
+      }
+    } catch (e) { /* solo presentación */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', unificarEncabezado); else unificarEncabezado();
+
   function liberarPagina() {
     try { document.documentElement.classList.remove('mps-esperando'); } catch (e) {}
   }
@@ -90,7 +128,7 @@
     try {
       let ruta = location.pathname;
       try { ruta = decodeURIComponent(ruta); } catch (e) {}
-      if (!/108\s*0\d/.test(ruta)) return;
+      if (!/108\s*(0\d|10)/.test(ruta)) return;
       // Encabezado uniforme (2026-11-20): mismo tamaño de letra, logo, recuadros y pestañas en
       // los 9 módulos, y las pestañas se acomodan en filas (sin barra de desplazamiento
       // horizontal). Solo escritorio; en celular manda mypecar-mobile.js.
@@ -149,6 +187,18 @@
         'main .h-72{height:210px !important}',
         'main .h-80{height:260px !important}',
         'main .h-96{height:300px !important}',
+        /* (2026-12-10) Recuadros del encabezado IGUALES en los 10 módulos: mismo fondo, borde y letras; selector de periodo legible */
+        'header .px-3.py-1\\.5,header .mps-chip{background:rgba(2,44,34,.5) !important;border:1px solid rgba(110,231,183,.55) !important}',
+        'header .px-3.py-1\\.5 > p:first-child,header .mps-chip > small{color:#a7f3d0 !important}',
+        'header .px-3.py-1\\.5 > p:last-child,header .px-3.py-1\\.5 > select,header .mps-chip > b,header .mps-chip > select{color:#fff !important;font-family:inherit !important}',
+        'header .mps-chip > select,header .mps-chip > select#periodo-selector,header .mps-chip > select#selector-periodo,header .mps-chip > select#header-periodo-select{box-sizing:border-box !important;min-width:0 !important;max-width:230px !important;height:auto !important;padding:0 !important;margin:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;font-size:12.5px !important;line-height:1.25 !important;font-weight:700 !important;text-align:right;direction:rtl;cursor:pointer;outline:none}',
+        'header .px-3.py-1\\.5 > select{cursor:pointer;outline:none}',
+        'header > div:first-child{max-width:80rem !important;margin-left:auto !important;margin-right:auto !important;padding-left:32px !important;padding-right:32px !important;box-sizing:border-box !important}',
+        'header h1 ~ p{display:none !important}',
+        '.mps-banda{background:rgba(2,44,34,.3);border-top:1px solid rgba(16,185,129,.3)}',
+        '.mps-banda .tab-btn.bg-white{background:#ecfdf5 !important;color:#047857 !important;border:1px solid #d1fae5 !important}',
+        '.mps-banda > nav{max-width:80rem !important;margin:0 auto !important;padding:8px 32px !important;box-sizing:border-box !important}',
+        'header select option,header select optgroup{background:#fff !important;color:#0f172a !important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif !important;font-weight:600 !important;direction:ltr !important}',
         '}'
       ].join('\n');
       (document.head || document.documentElement).appendChild(eu);
@@ -1271,6 +1321,7 @@
 
   function montarBadge(opciones) {
     mostrarAvisoLicencia();
+    unificarEncabezado();
     // Limpia lo que haya de una llamada anterior.
     ['mps-barra', 'mps-badge', 'mps-badge-menu'].forEach(id => {
       const e = document.getElementById(id); if (e && e.parentNode) e.parentNode.removeChild(e);
