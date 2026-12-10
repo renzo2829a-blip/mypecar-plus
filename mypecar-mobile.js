@@ -171,8 +171,9 @@
     '  #mpm-nav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
     '  #mpm-nav button[aria-current=page] { color: #047857; background: #ecfdf5; }',
     '  #mpm-nav button.mpm-nav-mas { color: #334155; }',
-    '  #mpm-nav button.mpm-nav-reg { color: #fff; background: #059669; flex: 1.25 1 0; box-shadow: 0 2px 8px rgba(5,150,105,.4); }',
-    '  #mpm-nav button.mpm-nav-reg[aria-current=page] { background: #047857; }',
+    /* (2026-12-10) Solo la sección donde estás queda sombreada; «Registrar» ya no está siempre resaltado */
+    '  #mpm-nav button.mpm-nav-reg i { color: #059669; }',
+    '  #mpdemo-ajustes[data-modo=quitar] > button { display: none !important; }',
     '  #mpa-btn { bottom: calc(96px + env(safe-area-inset-bottom)) !important; left: auto !important; right: 0 !important; width: 28px !important; height: auto !important; padding: 12px 0 !important; border-radius: 12px 0 0 12px !important; font-size: 12px !important; letter-spacing: .04em; writing-mode: vertical-rl; display: flex !important; align-items: center; justify-content: center; gap: 4px; box-shadow: -2px 2px 8px rgba(0,0,0,.25) !important; }',
     '  #mpa-btn span { display: none !important; }',
     '  #mpa-panel { bottom: calc(126px + env(safe-area-inset-bottom)) !important; }',
@@ -592,7 +593,7 @@
     for (i = 0; i < ids.length; i++) { var t = tabs[i]; if (t.hasAttribute('data-mps-oculta') && !document.documentElement.classList.contains('mps-ver-todo')) continue; vis.push(ids[i]); }
     var pri = [];
     if (vis.indexOf('dashboard') >= 0) pri.push('dashboard');
-    for (i = 0; i < vis.length && pri.length < 3; i++) if (pri.indexOf(vis[i]) < 0 && !/^(seguridad|alertas|settings|ajustes)$/.test(vis[i])) pri.push(vis[i]);
+    for (i = 0; i < vis.length && pri.length < 4; i++) if (pri.indexOf(vis[i]) < 0 && !/^(seguridad|alertas|settings|ajustes)$/.test(vis[i])) pri.push(vis[i]);
     var out = [];
     for (i = 0; i < pri.length; i++) {
       var b = document.getElementById('btn-tab-' + pri[i]), ic = b && b.querySelector('i[class*="fa-"]');
@@ -609,6 +610,18 @@
     var nav = document.createElement('nav'); nav.id = 'mpm-nav'; nav.className = 'no-print'; nav.setAttribute('aria-label', 'Navegación principal');
     var idLista = document.getElementById('btn-tab-registro') ? 'registro' : 'diario';
     var defs = !AUD ? defsGenericos(tabs) : ES_PERSONAL ? [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['ficha', 'Ficha', 'fa-id-card', 'mpm-nav-reg'], ['planilla', 'Planilla', 'fa-money-check-dollar', '']] : [['dashboard', 'Panel', ICONOS_NAV.dashboard, ''], ['shortcuts', 'Registrar', ICONOS_NAV.shortcuts, 'mpm-nav-reg'], [idLista, idLista === 'diario' ? 'Diario' : (/Movimientos/i.test(textoDeTab(document.getElementById('btn-tab-registro'))) ? 'Movimientos' : 'Registro'), ICONOS_NAV.registro, '']];
+    if (defs.length < 4) {
+      var usados = defs.map(function (d) { return d[0]; }), pref = ['resumen', 'conciliacion', 'clientes', 'proveedores', 'mayor', 'contratos'], orden = [], k;
+      for (k = 0; k < pref.length; k++) orden.push(pref[k]);
+      for (k = 0; k < tabs.length; k++) orden.push(tabs[k].id.replace('btn-tab-', ''));
+      for (var pasada = 0; pasada < 2; pasada++) for (k = 0; k < orden.length && defs.length < 4; k++) {
+        var id4 = orden[k], b4 = document.getElementById('btn-tab-' + id4);
+        if (!b4 || usados.indexOf(id4) >= 0 || (pasada === 0 && /^(seguridad|alertas|settings|ajustes)$/.test(id4)) || (b4.hasAttribute('data-mps-oculta') && !document.documentElement.classList.contains('mps-ver-todo'))) continue;
+        var ic4 = b4.querySelector('i[class*="fa-"]'), nom4 = textoDeTab(b4); if (nom4.length > 12) nom4 = nom4.split(' ')[0];
+        var cl4 = ic4 ? (ic4.className.match(/fa-(?!solid|regular|brands)[a-z0-9-]+/) || ['fa-circle'])[0] : 'fa-circle';
+        defs.push([id4, nom4, cl4, '']); usados.push(id4);
+      }
+    }
     var html = '';
     for (var i = 0; i < defs.length; i++) if (document.getElementById('btn-tab-' + defs[i][0])) html += '<button type="button" data-tab="' + defs[i][0] + '" class="' + defs[i][3] + '"><i class="fa-solid ' + defs[i][2] + '"></i><span>' + defs[i][1] + '</span></button>';
     html += '<button type="button" class="mpm-nav-mas"><i class="fa-solid fa-ellipsis"></i><span>Más</span></button>';

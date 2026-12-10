@@ -35,10 +35,11 @@ const porModulo = MODULOS.map(([n, archivo]) => ({
         const tabs = document.querySelector('.mpm-tabs'); const visible = !!(tabs && tabs.offsetParent !== null);
         return { abajo: Math.round(innerHeight - r.bottom), botones: bot, tabsVisibles: visible };
       });
-      afirmar(inf.abajo <= 1 && inf.botones >= 2 && inf.botones <= 5, `Menú inferior mal puesto en el módulo ${n}: ` + JSON.stringify(inf));
+      afirmar(inf.abajo <= 1 && inf.botones === 5, `Menú inferior mal puesto en el módulo ${n}: ` + JSON.stringify(inf));
       afirmar(!inf.tabsVisibles, `El módulo ${n} todavía muestra el menú de arriba`);
       await page.click('#mpm-nav .mpm-nav-mas'); await page.waitForTimeout(250);
-      const op = await page.evaluate(() => ({ mod: !!document.querySelector('#mpm-hoja a.mpm-modulos[href="modulos.html"]'), salir: !!document.querySelector('#mpm-hoja button[data-salir]') }));
+      const op = await page.evaluate(() => ({ reg: (() => { const r = document.querySelector('#mpm-nav .mpm-nav-reg'); return !r || getComputedStyle(r).backgroundColor === 'rgba(0, 0, 0, 0)' || r.getAttribute('aria-current') === 'page'; })(), mod: !!document.querySelector('#mpm-hoja a.mpm-modulos[href="modulos.html"]'), salir: !!document.querySelector('#mpm-hoja button[data-salir]') }));
+      afirmar(op.reg, `El módulo ${n}: «Registrar» aparece sombreado sin ser la sección actual`);
       afirmar(op.mod && op.salir, `El módulo ${n}: en «Más» falta «Módulos» o «Cerrar sesión»`);
       sinErrores(errores, `el módulo ${n} en celular`);
     } finally { await ctx.close(); }
