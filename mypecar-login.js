@@ -129,11 +129,11 @@
       if (!document.getElementById('mps-menu-periodo-css')) {
         const st = document.createElement('style'); st.id = 'mps-menu-periodo-css';
         st.textContent = [
-          '.mps-menu-periodo{position:fixed;z-index:99998;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);font-family:"Manrope","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:auto;min-width:200px;max-width:min(340px,92vw);max-height:70vh;padding:4px 0}',
-          '.mps-menu-periodo .mp-tit{padding:9px 14px 4px;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#64748b}',
-          '.mps-menu-periodo .mp-op{padding:8px 14px;cursor:pointer;font-size:13.5px;font-weight:600;line-height:1.25;white-space:nowrap}',
+          '.mps-menu-periodo{position:fixed;z-index:99998;background:#fff;color:#1e293b;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-family:"Manrope","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;overflow:auto;min-width:150px;max-width:min(260px,92vw);max-height:70vh;padding:3px 0}',
+          '.mps-menu-periodo .mp-tit{padding:5px 12px 3px;font-size:11px;font-weight:500;color:#94a3b8}',
+          '.mps-menu-periodo .mp-op{padding:5px 12px;cursor:pointer;font-size:13px;font-weight:400;line-height:1.3;white-space:nowrap}',
           '.mps-menu-periodo .mp-op:hover,.mps-menu-periodo .mp-op.mp-foco{background:#f1f5f9}',
-          '.mps-menu-periodo .mp-op.mp-act{background:#f0fdfa;color:#0f766e;font-weight:800}'
+          '.mps-menu-periodo .mp-op.mp-act{background:#f0fdfa;color:#0f766e;font-weight:500}'
         ].join('');
         document.head.appendChild(st);
       }
@@ -156,11 +156,12 @@
     m.id = 'mps-menu-periodo'; m.className = 'mps-menu-periodo'; m.setAttribute('role', 'listbox');
     m.style.top = Math.round(r.bottom + 6) + 'px';
     m.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
-    m.style.minWidth = Math.max(200, Math.round(r.width)) + 'px';
+    m.style.minWidth = Math.max(150, Math.round(r.width)) + 'px';
     let html = '<div class="mp-tit">Cambiar de periodo</div>';
+    const bonito = t => t.toLowerCase().replace(/(^|[-–]\s*)([a-záéíóúñ])/g, (x, a, b) => a + b.toUpperCase());
     for (let i = 0; i < sel.options.length; i++) {
       const o = sel.options[i];
-      html += '<div class="mp-op' + (i === sel.selectedIndex ? ' mp-act' : '') + '" role="option" data-i="' + i + '">' + (i === sel.selectedIndex ? '✓ ' : '') + escapeHtml(o.textContent.trim()) + '</div>';
+      html += '<div class="mp-op' + (i === sel.selectedIndex ? ' mp-act' : '') + '" role="option" data-i="' + i + '">' + (i === sel.selectedIndex ? '✓ ' : '') + escapeHtml(bonito(o.textContent.trim())) + '</div>';
     }
     m.innerHTML = html;
     document.body.appendChild(m);

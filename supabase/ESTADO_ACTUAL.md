@@ -169,3 +169,6 @@ Probado en copia local (1366 px y 390 px) en los 10 módulos. Pendiente: verlo e
 
 ## 2026-12-10 · Selector de periodo con menú propio (escritorio)
 En `mypecar-login.js`: con mouse y pantalla ancha, al tocar el selector de periodo del encabezado se abre un menú propio (mismo estilo que «Cambiar de empresa»: fondo blanco, esquinas redondeadas, periodo actual con ✓), en vez de la lista nativa de Windows. El `<select>` sigue guardando el valor y dispara su mismo cambio; funciona con teclado (Enter, flechas, Esc). En celular se usa el selector del teléfono. Probado en copia local en Ventas, Personal y Producción.
+
+## 2026-12-10 · Menú de periodo más liviano
+El menú propio del selector de periodo (`mypecar-login.js`) ahora va sin negrita ni mayúsculas («2026 - Diciembre»), con letra de 13 px, filas más bajas y menos ancho. Solo cambia el aspecto; el valor y el cambio de periodo siguen igual.
