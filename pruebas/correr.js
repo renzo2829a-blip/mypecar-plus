@@ -21,7 +21,8 @@ const PRUEBAS = [
   ...require('./pruebas/11-lista-de-cierre'),
   ...require('./pruebas/12-sin-rastros-ni-claves'),
   ...require('./pruebas/13-celular-sin-errores'),
-  ...require('./pruebas/14-afpnet')
+  ...require('./pruebas/14-afpnet'),
+  ...require('./pruebas/15-precios-portada')
 ];
 
 (async () => {
