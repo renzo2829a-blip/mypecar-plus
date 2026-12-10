@@ -76,7 +76,14 @@
     /* 4b-bis. (2026-11-25) ENCABEZADO IGUAL EN LOS 9 MÓDULOS: fila 1 = logo + título a la izquierda; debajo, recuadros del mismo tamaño en 2 columnas (Sede, RUC, Periodo, Nube); luego las pestañas. */
     '  header { position: static !important; }',
     /* (2026-12-03) Encabezado que se recoge solo: al bajar, la parte de arriba (logo, recuadros) sale de la pantalla y queda fija la franja de pestañas; al volver arriba reaparece completo */
-    '  header.mpm-sticky { position: sticky !important; top: calc(-1 * var(--mpm-oculto, 0px)) !important; z-index: 40 !important; }',
+    '  header.mpm-sticky { position: sticky !important; top: 0 !important; z-index: 40 !important; }',
+    /* (2026-12-10) Al bajar el encabezado se achica: quedan el logo chico y el título; al subir vuelve completo */
+    '  html { overflow-anchor: none; }',
+    '  header.mpm-comp .mps-derecha, header.mpm-comp h1 + p, header.mpm-comp .mps-chip { display: none !important; }',
+    '  header.mpm-comp #header-logo-circulo { width: 28px !important; height: 28px !important; padding: 2px !important; }',
+    '  header.mpm-comp h1 { font-size: .95rem !important; }',
+    '  header.mpm-comp > div { padding-top: 4px !important; padding-bottom: 4px !important; }',
+    '  body.mpm-conav header.mpm-comp .mpm-tabs { display: none !important; }',
     '  header .max-w-7xl > div:first-child, header > div > div:first-child { align-self: flex-start !important; width: 100% !important; justify-content: flex-start !important; text-align: left !important; }',
     '  header #header-logo-circulo { flex: none !important; }',
     '  header img:not(#header-logo-cliente), header svg:not(#header-logo-generico):not(i svg) { display: none !important; }',
@@ -163,16 +170,17 @@
     '  #mpm-nav button.mpm-nav-mas { color: #334155; }',
     '  #mpm-nav button.mpm-nav-reg { color: #fff; background: #059669; flex: 1.25 1 0; box-shadow: 0 2px 8px rgba(5,150,105,.4); }',
     '  #mpm-nav button.mpm-nav-reg[aria-current=page] { background: #047857; }',
-    '  #mpa-btn { bottom: calc(74px + env(safe-area-inset-bottom)) !important; left: auto !important; right: 12px !important; width: 50px !important; height: 50px !important; padding: 0 !important; border-radius: 50% !important; font-size: 0 !important; display: flex !important; align-items: center; justify-content: center; }',
-    "  #mpa-btn::before { content: '💬'; font-size: 22px; line-height: 1; }",
+    '  #mpa-btn { bottom: calc(96px + env(safe-area-inset-bottom)) !important; left: auto !important; right: 0 !important; width: 28px !important; height: auto !important; padding: 12px 0 !important; border-radius: 12px 0 0 12px !important; font-size: 12px !important; letter-spacing: .04em; writing-mode: vertical-rl; display: flex !important; align-items: center; justify-content: center; gap: 4px; box-shadow: -2px 2px 8px rgba(0,0,0,.25) !important; }',
+    '  #mpa-btn span { display: none !important; }',
     '  #mpa-panel { bottom: calc(126px + env(safe-area-inset-bottom)) !important; }',
     '  .mpm-aud body, body.mpm-conav { padding-bottom: calc(150px + env(safe-area-inset-bottom)) !important; }',
-    '  #mpm-hoja-fondo { position: fixed; inset: 0; z-index: 9400; background: rgba(15,23,42,.45); }',
-    '  #mpm-hoja { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9401; background: #fff; border-radius: 18px 18px 0 0; padding: 10px 12px calc(14px + env(safe-area-inset-bottom)); max-height: 78vh; overflow-y: auto; box-shadow: 0 -8px 30px rgba(15,23,42,.3); }',
+    '  #mpm-hoja-fondo { position: fixed; inset: 0 0 calc(60px + env(safe-area-inset-bottom)) 0; z-index: 9400; background: rgba(15,23,42,.45); }',
+    '  #mpm-hoja { position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 9401; background: #fff; border-radius: 18px 18px 0 0; padding: 10px 12px 8px; max-height: calc(100vh - 150px); overflow-y: auto; box-shadow: 0 -8px 30px rgba(15,23,42,.3); }',
     '  #mpm-hoja.mpm-abierta, #mpm-hoja-fondo.mpm-abierta { display: block !important; }',
     '  #mpm-hoja h3 { font: 800 14px system-ui, sans-serif; color: #0f172a; margin: 2px 4px 8px; }',
-    '  #mpm-hoja button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; font: 600 14px system-ui, sans-serif; color: #0f172a; }',
-    '  #mpm-hoja button i { width: 22px; text-align: center; color: #059669; }',
+    '  #mpm-hoja button, #mpm-hoja a.mpm-modulos { display: flex; text-decoration: none; align-items: center; gap: 10px; width: 100%; min-height: 48px; text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; margin-bottom: 6px; font: 600 14px system-ui, sans-serif; color: #0f172a; }',
+    '  #mpm-hoja a.mpm-modulos { border-color: #059669 !important; background: #ecfdf5 !important; }',
+    '  #mpm-hoja button i, #mpm-hoja a i { width: 22px; text-align: center; color: #059669; }',
     '  #mpm-hoja button[aria-current=page] { border-color: #059669; background: #ecfdf5; }',
     /* 9. Maestros (Clientes / Proveedores): primero la lista; el formulario se abre con «+ Nuevo» */
     '  .mpm-form-plegado:not(.mpm-abierto) { display: none !important; }',
@@ -554,17 +562,22 @@
   function cerrarHoja() {
     var h = document.getElementById('mpm-hoja'), f = document.getElementById('mpm-hoja-fondo');
     if (h) h.classList.remove('mpm-abierta'); if (f) f.classList.remove('mpm-abierta');
+    var mas = document.querySelector('#mpm-nav .mpm-nav-mas'); if (mas) mas.removeAttribute('aria-expanded');
   }
   function abrirHoja() {
     var h = document.getElementById('mpm-hoja'), f = document.getElementById('mpm-hoja-fondo'); if (!h) return;
-    var act = seccionActiva(), tabs = document.querySelectorAll('.mpm-tabs [id^="btn-tab-"]'), html = '<h3>Ir a…</h3>';
+    var act = seccionActiva(), tabs = document.querySelectorAll('.mpm-tabs [id^="btn-tab-"]'), html = '<h3>Ir a…</h3><a class="mpm-modulos" href="modulos.html" data-modulos="1"><i class="fa-solid fa-table-cells-large"></i><span>← Módulos</span></a>';
     var verTodo = document.documentElement.classList.contains('mps-ver-todo');
     for (var i = 0; i < tabs.length; i++) {
       if (!verTodo && tabs[i].hasAttribute('data-mps-oculta')) continue; // vista por perfil (mypecar-vistas.js)
       var id = tabs[i].id.replace('btn-tab-', ''), ic = tabs[i].querySelector('i[class*="fa-"]');
       html += '<button type="button" data-ir="' + id + '"' + (id === act ? ' aria-current="page"' : '') + '><i class="' + (ic ? ic.className : 'fa-solid fa-circle') + '"></i><span>' + textoDeTab(tabs[i]).replace(/[<>&]/g, '') + '</span></button>';
     }
-    h.innerHTML = html; h.classList.add('mpm-abierta'); f.classList.add('mpm-abierta');
+    h.innerHTML = html;
+    var nv = document.getElementById('mpm-nav'), alto = nv ? nv.offsetHeight : 0;
+    if (alto) { h.style.bottom = alto + 'px'; f.style.bottom = alto + 'px'; }
+    h.classList.add('mpm-abierta'); f.classList.add('mpm-abierta');
+    var mas = nv && nv.querySelector('.mpm-nav-mas'); if (mas) mas.setAttribute('aria-expanded', 'true');
   }
   function montarNavInferior() {
     if (!AUD || document.getElementById('mpm-nav')) return;
@@ -583,7 +596,8 @@
     document.body.classList.add('mpm-conav');
     nav.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
-      if (b.classList.contains('mpm-nav-mas')) { abrirHoja(); return; }
+      if (b.classList.contains('mpm-nav-mas')) { if (b.getAttribute('aria-expanded') === 'true') cerrarHoja(); else abrirHoja(); return; }
+      cerrarHoja();
       var t = document.getElementById('btn-tab-' + b.getAttribute('data-tab')); if (t) { t.click(); window.scrollTo(0, 0); setTimeout(sincronizarNav, 60); }
     });
     fondo.addEventListener('click', cerrarHoja);
@@ -763,6 +777,21 @@
     if (h.style.getPropertyValue('--mpm-oculto') !== oculto + 'px') h.style.setProperty('--mpm-oculto', oculto + 'px');
     h.classList.add('mpm-sticky');
   }
+  var yAntes = 0, hastaCuando = 0;
+  function compactarCabecera() {
+    var h = document.querySelector('header'); if (!h) return;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0, ahora = Date.now();
+    if (!window.matchMedia(MQ).matches) { h.classList.remove('mpm-comp'); yAntes = y; return; }
+    // Al achicarse el encabezado la página cambia de alto y el navegador ajusta el desplazamiento solo: se ignora ese ajuste
+    if (ahora < hastaCuando) { yAntes = y; return; }
+    var cambio = false, comp = h.classList.contains('mpm-comp');
+    if (y < 12) { if (comp) { h.classList.remove('mpm-comp'); cambio = true; } }
+    else if (y > yAntes + 6 && y > 90) { if (!comp) { h.classList.add('mpm-comp'); cambio = true; } }
+    else if (y < yAntes - 6) { if (comp) { h.classList.remove('mpm-comp'); cambio = true; } }
+    if (cambio) hastaCuando = ahora + 120;
+    yAntes = y;
+  }
+  window.addEventListener('scroll', compactarCabecera, { passive: true });
   window.addEventListener('resize', fijarCabecera);
   window.addEventListener('orientationchange', function () { setTimeout(fijarCabecera, 300); });
   window.addEventListener('load', function () { setTimeout(fijarCabecera, 400); setTimeout(fijarCabecera, 2500); });
