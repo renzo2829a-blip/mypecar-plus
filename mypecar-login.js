@@ -377,7 +377,6 @@
           ['Más', ['consultas', 'nicniif', 'almacen']],
           'seguridad', 'alertas', 'settings'];
       }
-      if (!plan) return;
       const st = document.createElement('style');
       st.id = 'mps-grupos-css';
       st.textContent = [
@@ -392,6 +391,7 @@
         'header .mps-grupo-btn{font-size:13px !important;padding:7px 11px !important;line-height:1.3 !important;border-radius:8px !important}'
       ].join('\n');
       (document.head || document.documentElement).appendChild(st);
+      if (!plan) return; // los módulos sin plan usan igual el menú «Más» de las pestañas en una línea
 
       function armar() {
         if (window.matchMedia && !window.matchMedia('(min-width:641px)').matches) return; // celular: sin cambios
@@ -447,6 +447,138 @@
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', armar); else armar();
     } catch (e) { /* el agrupado nunca debe impedir abrir el módulo */ }
+  })();
+
+  // ---------------------------------------------------------------------
+  // Pestañas en UNA sola línea (2026-12-10, escritorio). Si no caben, las últimas pasan al menú «Más ▾» (penúltimo) y
+  // «← Módulos» queda siempre al final. Son los MISMOS botones (mismos ids y acción): solo cambian de lugar al achicar la ventana.
+  // ---------------------------------------------------------------------
+  (function unaLineaDePestanas() {
+    try {
+      let ruta = location.pathname;
+      try { ruta = decodeURIComponent(ruta); } catch (e) {}
+      if (!/108\s*(0\d|10)/.test(ruta)) return;
+      const ANCHO = '(min-width:641px)';
+      const st = document.createElement('style');
+      st.id = 'mps-una-linea-css';
+      st.textContent = [
+        '@media (min-width:641px){',
+        'header nav,header .mpm-tabs{flex-wrap:nowrap !important;overflow:visible !important}',
+        'header nav > *,header .mpm-tabs > *{flex:0 0 auto !important}',
+        '.mps-mas-tit{padding:7px 10px 2px;font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:.4px;text-transform:uppercase}',
+        '.mps-mas-tit:first-child{padding-top:3px}',
+        '}'
+      ].join('\n');
+      (document.head || document.documentElement).appendChild(st);
+
+      let nav = null, masEl = null, orden = [], movidos = [], ocupado = false, firma = '';
+      const esActiva = b => b.classList.contains('bg-white') || b.classList.contains('bg-emerald-50') || !b.classList.contains('text-white');
+      const buscarNav = () => {
+        const b = Array.prototype.find.call(document.querySelectorAll('[id^="btn-tab-"]'), x => !x.closest('.mps-grupo-menu'));
+        return b ? b.parentElement : null;
+      };
+      const nombreGrupo = g => { const b = g.querySelector(':scope > .mps-grupo-btn'); return b ? b.textContent.trim() : ''; };
+
+      function crearMas() {
+        const g = document.createElement('div');
+        g.className = 'mps-grupo mps-mas';
+        g.style.display = 'none';
+        const t = document.createElement('button');
+        t.type = 'button'; t.className = 'mps-grupo-btn'; t.textContent = 'Más';
+        const m = document.createElement('div'); m.className = 'mps-grupo-menu';
+        g.appendChild(t); g.appendChild(m);
+        t.addEventListener('click', ev => {
+          ev.stopPropagation();
+          const abre = !g.classList.contains('abierto');
+          document.querySelectorAll('.mps-grupo.abierto').forEach(x => x.classList.remove('abierto'));
+          if (abre) { g.classList.add('abierto'); m.style.left = 'auto'; m.style.right = '0'; }
+        });
+        m.addEventListener('click', () => g.classList.remove('abierto'));
+        const marcar = () => g.classList.toggle('activo', Array.prototype.some.call(m.querySelectorAll('button'), esActiva));
+        new MutationObserver(marcar).observe(m, { attributes: true, subtree: true, attributeFilter: ['class'] });
+        return g;
+      }
+
+      function restaurar() {
+        if (!nav) return;
+        // vuelve cada botón a su sitio original, en el orden original
+        movidos.forEach(x => { if (x.padre) x.padre.appendChild(x.el); else nav.appendChild(x.el); });
+        movidos = [];
+        if (masEl) { const menu = masEl.querySelector(':scope > .mps-grupo-menu'); if (menu) menu.querySelectorAll('.mps-mas-tit').forEach(e => e.remove()); }
+        orden.forEach(u => { if (u.style) u.style.display = u.dataset && u.dataset.mpsOcultoPorMas ? '' : u.style.display; if (u.dataset) delete u.dataset.mpsOcultoPorMas; });
+      }
+
+      function ajustar() {
+        if (ocupado) return;
+        if (!window.matchMedia(ANCHO).matches) { ocupado = true; try { restaurar(); if (masEl && masEl.classList.contains('mps-mas')) masEl.style.display = 'none'; } finally { ocupado = false; } return; }
+        const n = buscarNav(); if (!n) return;
+        ocupado = true;
+        try {
+          if (n !== nav) { nav = n; orden = []; movidos = []; masEl = null; }
+          restaurar();
+          const volver = document.getElementById('mps-volver');
+          // «Más» existente (Libro Diario) o creado aquí
+          masEl = Array.prototype.find.call(nav.querySelectorAll(':scope > .mps-grupo'), g => nombreGrupo(g) === 'Más') || nav.querySelector(':scope > .mps-mas');
+          const masFijo = !!(masEl && !masEl.classList.contains('mps-mas'));
+          if (!masEl) masEl = crearMas();
+          const menuMas = masEl.querySelector(':scope > .mps-grupo-menu');
+          // unidades = todo lo que hay en la barra salvo «Más» y «← Módulos»
+          const hijos = Array.prototype.slice.call(nav.children).filter(c => c !== masEl && c !== volver);
+          hijos.forEach(h => { if (orden.indexOf(h) < 0) orden.push(h); });
+          orden = orden.filter(h => h.parentElement === nav || h === masEl);
+          const unidades = orden.filter(h => h !== masEl && h !== volver);
+          // «Más» y «← Módulos» siempre al final, en ese orden
+          unidades.forEach(u => nav.appendChild(u));
+          nav.appendChild(masEl); if (volver) nav.appendChild(volver);
+          const cs = getComputedStyle(nav);
+          const hueco = parseFloat(cs.columnGap) || parseFloat(cs.gap) || 4;
+          const disponible = nav.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+          const ancho = el => { const d = el.style.display; el.style.display = ''; const w = el.getBoundingClientRect().width; el.style.display = d; return w; };
+          masEl.style.display = '';
+          const wMas = ancho(masEl), wVolver = volver ? ancho(volver) : 0;
+          const ws = unidades.map(ancho);
+          const suma = ws.reduce((a, b) => a + b, 0) + hueco * Math.max(0, ws.length - 1);
+          const reservaVolver = volver ? wVolver + hueco : 0;
+          let cuantas = unidades.length;
+          if (masFijo) {
+            if (suma + reservaVolver + wMas + hueco > disponible) cuantas = 0; // se recalcula abajo
+          } else if (suma + reservaVolver <= disponible) {
+            masEl.style.display = 'none'; return;
+          }
+          const libre = disponible - reservaVolver - wMas - hueco;
+          let acum = 0; cuantas = 0;
+          for (let i = 0; i < unidades.length; i++) {
+            const w = ws[i] + (i ? hueco : 0);
+            if (acum + w > libre) break;
+            acum += w; cuantas = i + 1;
+          }
+          if (masFijo && suma + reservaVolver + wMas + hueco <= disponible) cuantas = unidades.length;
+          if (cuantas >= unidades.length) { if (!masFijo) masEl.style.display = 'none'; return; }
+          // las que no caben pasan al menú «Más» (los grupos se abren en la lista con su título)
+          unidades.slice(cuantas).forEach(u => {
+            if (u.classList.contains('mps-grupo')) {
+              const tit = document.createElement('div'); tit.className = 'mps-mas-tit'; tit.textContent = nombreGrupo(u);
+              menuMas.appendChild(tit);
+              Array.prototype.slice.call(u.querySelectorAll(':scope > .mps-grupo-menu > button')).forEach(b => { movidos.push({ el: b, padre: u.querySelector(':scope > .mps-grupo-menu') }); menuMas.appendChild(b); });
+              u.dataset.mpsOcultoPorMas = '1'; u.style.display = 'none';
+            } else {
+              movidos.push({ el: u, padre: null });
+              menuMas.appendChild(u);
+            }
+          });
+          masEl.style.display = '';
+          masEl.classList.toggle('activo', Array.prototype.some.call(menuMas.querySelectorAll('button'), esActiva));
+        } finally { ocupado = false; firma = firmaActual(); }
+      }
+      const firmaActual = () => { const n = buscarNav(); const b = document.getElementById('tab-alertas-badge'); return (n ? n.clientWidth : 0) + '|' + (b ? b.textContent : '') + '|' + (document.getElementById('mps-volver') ? 1 : 0) + '|' + document.querySelectorAll('[id^="btn-tab-"]').length + '|' + document.querySelectorAll('.mps-grupo').length; };
+      let temporizador = null;
+      const programar = () => { clearTimeout(temporizador); temporizador = setTimeout(ajustar, 120); };
+      window.addEventListener('resize', programar);
+      window.addEventListener('load', () => { [200, 900, 2500, 6000].forEach(ms => setTimeout(ajustar, ms)); });
+      document.addEventListener('DOMContentLoaded', () => { setTimeout(ajustar, 400); });
+      setInterval(() => { if (document.visibilityState === 'visible' && !ocupado && firmaActual() !== firma) ajustar(); }, 1500);
+      window.mpsAjustarPestanas = ajustar;
+    } catch (e) { /* las pestañas en una línea nunca deben impedir abrir el módulo */ }
   })();
 
   // Avisos propios (2026-12-03, H-08 primera tanda): reemplazan los alert() del navegador.
