@@ -23,7 +23,8 @@ const PRUEBAS = [
   ...require('./pruebas/13-celular-sin-errores'),
   ...require('./pruebas/14-afpnet'),
   ...require('./pruebas/15-precios-portada'),
-  ...require('./pruebas/16-celular-menu-encabezado')
+  ...require('./pruebas/16-celular-menu-encabezado'),
+  ...require('./pruebas/17-inicio-celular')
 ];
 
 (async () => {

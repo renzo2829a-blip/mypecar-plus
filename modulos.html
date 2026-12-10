@@ -103,6 +103,40 @@ footer a{color:#64748b;text-decoration:underline}
 .mps-mas > summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--navy2);padding:6px 2px;list-style-position:inside}
 .mps-mas > .grid{margin-top:10px}
 @media (max-width:640px){.mps-vista-ops{grid-template-columns:1fr}}
+/* ---------- Celular: pantalla de inicio en secciones (2026-12-10) ----------
+   1) Módulos (con la vista elegida arriba, en una fila), 2) Resumen del mes, 3) Mi empresa y avisos. */
+@media (max-width:640px){
+  .top p{display:none}
+  .top-in{padding:18px 18px 56px}
+  main{display:flex;flex-direction:column;gap:14px}
+  #mps-tablero{order:2;margin-bottom:0}
+  main > .panel[aria-labelledby]{order:1;display:flex;flex-direction:column}
+  main > .panel[aria-labelledby] > .panel-head{order:0;margin-bottom:10px}
+  main > .panel[aria-labelledby] > #mps-vista-selector{order:1;margin:0 0 12px}
+  main > .panel[aria-labelledby] > .grid{order:2}
+  main > .panel[aria-labelledby] > .mps-mas{order:3}
+  main > .panel[aria-labelledby] > .mi-empresa{order:4;margin-top:14px;padding:12px 14px}
+  main > .panel[aria-labelledby] > .nota-primera{order:5;margin:14px 0 0 !important}
+  main > .panel[aria-labelledby] > .nota-datos{order:6}
+  /* la vista: tres botones en una sola fila, sin las frases largas */
+  .mps-vista-tit{font-size:12px;margin-bottom:6px}
+  .mps-vista-ops{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px}
+  .mps-vista-op{padding:9px 4px !important;text-align:center;align-items:center}
+  .mps-vista-op.activa{padding:8px 3px !important}
+  .mps-vista-op span{display:none}
+  .mps-vista-op b{font-size:13px}
+  /* módulos: 2 por fila, solo icono y nombre */
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .mod{flex-direction:column;align-items:flex-start;gap:8px;min-height:0;padding:12px}
+  .mod .go{display:none}
+  .ico{width:42px;height:42px}
+  .ico svg{width:22px;height:22px}
+  .txt{width:100%}
+  .txt h3{font-size:14px}
+  .txt p{display:none}
+  .mi-empresa .txt span{display:none}
+  #mps-tablero .t-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (prefers-reduced-motion:reduce){.mod,.go{transition:none}}
 .mi-empresa{display:flex;align-items:center;gap:14px;width:100%;margin:18px 0 0;padding:14px 18px;border-radius:16px;border:1px solid #a7f3d0;background:#ecfdf5;cursor:pointer;text-align:left;font:inherit;color:#0f172a}
 .mi-empresa:hover{background:#d1fae5}
@@ -138,7 +172,7 @@ footer a{color:#64748b;text-decoration:underline}
       <span class="pill">10 módulos</span>
     </div>
 
-    <div class="note" style="margin:0 0 14px">
+    <div class="note nota-primera" style="margin:0 0 14px">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
       <span><b>¿Primera vez?</b> Empieza por <b>01 Ventas</b> y <b>02 Compras</b>, sigue con <b>03 Caja y Bancos</b> y <b>04 Libro Diario</b>, y mira tu balance en <b>07 Reportes</b>. <a href="ayuda.html">Ver primeros pasos</a> · <a href="tutoriales.html">Ver tutoriales en video</a></span>
     </div>
@@ -214,7 +248,7 @@ footer a{color:#64748b;text-decoration:underline}
       <span class="go">›</span>
     </button>
 
-    <div class="note">
+    <div class="note nota-datos">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
       <span>Tus datos se guardan en este dispositivo y se sincronizan con la nube cuando hay internet. Al iniciar sesión verás la información de tu empresa.</span>
     </div>
