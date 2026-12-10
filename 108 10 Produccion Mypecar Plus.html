@@ -47,44 +47,44 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <header class="bg-gradient-to-r from-cyan-700 via-sky-700 to-blue-800 text-white shadow-lg no-print">
+    <header class="bg-gradient-to-r from-emerald-700 via-emerald-800 to-emerald-800 text-white shadow-lg no-print">
         <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center space-x-3">
-                <div id="header-logo-circulo" class="bg-white p-2 rounded-full shadow-md border-2 border-cyan-300 flex items-center justify-center w-14 h-14 overflow-hidden">
-                    <i id="header-logo-generico" class="fa-solid fa-industry text-3xl text-cyan-700"></i>
+                <div id="header-logo-circulo" class="bg-white p-2 rounded-full shadow-md border-2 border-emerald-300 flex items-center justify-center w-14 h-14 overflow-hidden">
+                    <i id="header-logo-generico" class="fa-solid fa-industry text-3xl text-emerald-700"></i>
                     <img id="header-logo-cliente" class="hidden w-full h-full object-contain" alt="Logo del negocio">
                 </div>
                 <div>
                     <h1 class="text-xl md:text-2xl font-black tracking-tight">CONTROL DE PRODUCCIÓN</h1>
-                    <p class="text-xs text-cyan-100 flex items-center gap-1 font-medium">
+                    <p class="text-xs text-emerald-100 flex items-center gap-1 font-medium">
                         <i class="fa-solid fa-gears text-[10px]"></i> Órdenes y costo de producción — <span id="nav-empresa-name-sub">Sin datos de empresa</span>
                     </p>
                 </div>
             </div>
 
             <div class="flex items-center gap-3 no-print">
-                <div class="bg-sky-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-cyan-500 text-right">
-                    <p class="text-[9px] text-cyan-200 font-bold uppercase">Sede Contable</p>
+                <div class="bg-emerald-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-emerald-500 text-right">
+                    <p class="text-[9px] text-emerald-200 font-bold uppercase">Sede Contable</p>
                     <p class="text-xs font-bold truncate max-w-[200px]" id="nav-empresa-name">Sin configurar</p>
                 </div>
-                <div class="bg-sky-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-cyan-500 text-right">
-                    <p class="text-[9px] text-cyan-200 font-bold uppercase">RUC SUNAT</p>
-                    <p class="text-xs font-mono font-bold text-cyan-200" id="nav-empresa-ruc">-</p>
+                <div class="bg-emerald-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-emerald-500 text-right">
+                    <p class="text-[9px] text-emerald-200 font-bold uppercase">RUC SUNAT</p>
+                    <p class="text-xs font-mono font-bold text-emerald-200" id="nav-empresa-ruc">-</p>
                 </div>
-                <div id="sync-status-cont" class="bg-sky-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-cyan-500 text-right">
-                    <p class="text-[9px] text-cyan-200 font-bold uppercase">Nube</p>
+                <div id="sync-status-cont" class="bg-emerald-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-emerald-500 text-right">
+                    <p class="text-[9px] text-emerald-200 font-bold uppercase">Nube</p>
                     <p class="text-xs font-bold" id="sync-status-badge">—</p>
                 </div>
-                <div class="bg-sky-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-cyan-500 text-right">
-                    <p class="text-[9px] text-cyan-200 font-bold uppercase">Periodo</p>
+                <div class="bg-emerald-950 bg-opacity-40 px-3 py-1.5 rounded-lg border border-emerald-500 text-right">
+                    <p class="text-[9px] text-emerald-200 font-bold uppercase">Periodo</p>
                     <select id="selector-periodo" onchange="cambiarPeriodo(this.value)" class="bg-transparent text-xs font-bold text-white outline-none"></select>
                 </div>
             </div>
         </div>
 
-        <div class="bg-sky-950 bg-opacity-30 border-t border-cyan-600">
+        <div class="bg-emerald-950 bg-opacity-30 border-t border-emerald-600">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap gap-1.5">
-                <button id="btn-tab-dashboard" onclick="switchTab('dashboard')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 bg-cyan-50 text-cyan-800 border border-cyan-100 transition-all">
+                <button id="btn-tab-dashboard" onclick="switchTab('dashboard')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-100 transition-all">
                     <i class="fa-solid fa-gauge-high"></i> Panel General
                 </button>
                 <button id="btn-tab-recetas" onclick="switchTab('recetas')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
@@ -107,7 +107,7 @@
                 </button>
                 <button id="btn-tab-alertas" onclick="switchTab('alertas')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
                     <i class="fa-solid fa-bell"></i> Alertas
-                    <span id="tab-alertas-badge" class="hidden bg-rose-600 text-white text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center animate-pulse">0</span>
+                    <span id="tab-alertas-badge" class="hidden bg-emerald-600 text-white text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center animate-pulse">0</span>
                 </button>
                 <button id="btn-tab-seguridad" onclick="switchTab('seguridad')" class="tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 text-white hover:bg-white hover:bg-opacity-10 transition-all">
                     <i class="fa-solid fa-user-shield"></i> Seguridad
@@ -799,7 +799,6 @@
 
             config.usuarioActivo = '';
             try { pedirUsuarioSiNoExiste(); } catch (e) { console.error(e); }
-            try { aplicarSelloMypecar(); } catch (e) { console.error(e); }
             try { aplicarLogoCliente(); } catch (e) { console.error(e); }
 
             document.getElementById('op-fecha').value = hoyPeru();
@@ -882,14 +881,6 @@
             showToast(config.usuarioActivo ? 'Usuario activo: ' + config.usuarioActivo : 'Usuario activo borrado.');
         }
 
-        function aplicarSelloMypecar() {
-            if (document.getElementById('sello-mypecar')) return;
-            const sello = document.createElement('div');
-            sello.id = 'sello-mypecar';
-            sello.style.cssText = 'position:fixed;bottom:8px;right:8px;z-index:9998;opacity:0.55;background:rgba(255,255,255,0.85);border-radius:6px;padding:3px 5px;box-shadow:0 1px 4px rgba(0,0,0,0.15);display:flex;align-items:center;pointer-events:none;';
-            sello.innerHTML = '<img src="data:image/png;base64,' + MYPECAR_ICONO_B64 + '" style="height:14px;width:auto;display:block;" alt="MYPECAR CONTABLE">';
-            document.body.appendChild(sello);
-        }
 
         function subirLogoCliente(event) {
             const file = event.target.files[0];
@@ -946,7 +937,7 @@
             });
             const sec = document.getElementById('tab-' + tabId); if (sec) sec.classList.remove('hidden');
             const btn = document.getElementById('btn-tab-' + tabId);
-            if (btn) btn.className = 'tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 bg-cyan-50 text-cyan-800 border border-cyan-100 transition-all';
+            if (btn) btn.className = 'tab-btn px-4 py-1.5 text-sm font-semibold rounded-lg flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-100 transition-all';
             if (tabId === 'dashboard') renderDashboard();
             else if (tabId === 'recetas') renderRecetas();
             else if (tabId === 'ordenes') renderOrdenes();
