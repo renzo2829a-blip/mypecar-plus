@@ -15,6 +15,7 @@
 <script src="mypecar-novedades.js"></script>
 <script src="mypecar-instalar.js"></script>
 <script src="mypecar-plame.js"></script>
+<script src="mypecar-afpnet.js"></script>
     <script>
     // Blindaje (2026-09-24): si por el nombre, la ubicacion, o la extension del
     // archivo (ej. quedo guardado como "mypecar-sync.js.txt" o en otra carpeta)
@@ -465,6 +466,9 @@
                         </button>
                         <button onclick="abrirArchivosPlame()" title="Genera los archivos .rem, .jor y .4ta para importarlos en el PDT PLAME (Formulario 0601) del periodo activo." class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all">
                             <i class="fa-solid fa-file-export"></i> Archivos PLAME
+                        </button>
+                        <button onclick="abrirPlanillaAfpnet()" title="Genera el archivo de texto con los trabajadores afiliados a una AFP, para declarar y pagar los aportes en AFPnet." class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-file-lines"></i> Planilla AFPnet
                         </button>
                         <button onclick="exportarPlanillaExcel()" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all">
                             <i class="fa-solid fa-file-excel"></i> Exportar Excel
@@ -2846,6 +2850,25 @@
                     showToast('Códigos PLAME guardados para esta empresa.');
                 }
             });
+        }
+
+        // (2026-12-09, H-04) Archivo para AFPnet (declaración y pago de aportes al SPP) del periodo activo.
+        // El armado vive en mypecar-afpnet.js; aquí solo se juntan los datos que ya calcula la planilla.
+        async function abrirPlanillaAfpnet() {
+            if (!window.MypecarAfpnet) { showToast('No se pudo cargar el generador de AFPnet. Recarga la página.', 'error'); return; }
+            const periodo = config.periodoActivo;
+            let ruc = config.ruc || '';
+            if (!/^\d{11}$/.test(String(ruc)) && window.MypecarSync) {
+                try { const d = await MypecarSync.empresas.obtenerDatos(MypecarSync.empresas.activaId()); if (d && d.ruc) ruc = d.ruc; } catch (e) { /* sin conexión */ }
+            }
+            const filas = trabajadoresDelPeriodo(periodo).filter(t => t.sistemaPension === 'AFP').map(t => {
+                const datos = planillaMes.find(p => p.trabajadorId === t.id) || {};
+                const c = calcularLineaPlanilla(t, datos, periodo);
+                return { nombres: t.nombres, apellidos: t.apellidos, apellidoPaterno: t.apellidoPaterno, apellidoMaterno: t.apellidoMaterno,
+                    tipoDoc: t.tipoDocumento || 'DNI', numDoc: t.dni, cuspp: t.cuspp, afp: t.afp,
+                    vigente: true, inicia: ingresoEnPeriodo(t, periodo), cesa: ceseEnPeriodo(t, periodo), remuneracion: c.baseAportes };
+            });
+            MypecarAfpnet.abrir({ ruc, periodo, trabajadores: filas }, formatPeriodoLabel(periodo));
         }
 
         function generarAsientoPlanilla(conArchivo) {
