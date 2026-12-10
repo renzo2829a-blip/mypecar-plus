@@ -24,7 +24,8 @@ const PRUEBAS = [
   ...require('./pruebas/14-afpnet'),
   ...require('./pruebas/15-precios-portada'),
   ...require('./pruebas/16-celular-menu-encabezado'),
-  ...require('./pruebas/17-inicio-celular')
+  ...require('./pruebas/17-inicio-celular'),
+  ...require('./pruebas/18-admin-correo-clave')
 ];
 
 (async () => {
