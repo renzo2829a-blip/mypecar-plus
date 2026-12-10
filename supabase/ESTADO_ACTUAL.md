@@ -158,3 +158,11 @@ Computadora sin cambios (comprobado en copia local). Pendiente: probar en teléf
 
 ## 2026-12-03 · Celular: encabezado que se recoge al bajar (todos los módulos)
 En `mypecar-mobile.js`: en pantallas ≤ 640 px el encabezado queda «pegado» arriba con su parte superior (logo, título, recuadros de sede/RUC/periodo/nube) hacia afuera; al bajar solo queda fija la franja de pestañas y al volver arriba reaparece completo. Sin saltos de contenido (se usa posición «sticky» con desplazamiento calculado). Para eso el `body` usa `overflow-x: clip`. Probado en los 9 módulos a 390 px (sin desbordes ni errores) y a 1280 px (computadora sin cambios).
+
+## 2026-12-10 · Encabezados iguales en los 10 módulos (escritorio)
+En `mypecar-login.js` (bloque «Encabezado uniforme») y `mypecar-mobile.js`:
+- Recuadros (Sede, RUC, Periodo, Nube) con el mismo fondo, borde y letras claras en todos los módulos; el selector de periodo ya no va en amarillo y su lista desplegable tiene fondo blanco y letra oscura (antes amarillo sobre blanco en 01–04 y gris en 05–06).
+- Personal y Activos Fijos: el selector de periodo va dentro de un recuadro con su etiqueta «Periodo activo» (como Ventas…). Producción: textos y orden iguales («Periodo activo», «Guardado en la nube»; antes «Periodo» y «Nube» y en otro orden). Producción también recibe el encabezado uniforme (antes la ruta `108 10` quedaba fuera).
+- Mismo ancho y márgenes del encabezado; subtítulos sueltos ocultos; pestañas de Personal, Activos, Reportes y Auditoría en la misma franja oscura y con la pestaña activa blanca, como en los demás.
+- Celular: letras del selector en blanco (antes amarillas).
+Probado en copia local (1366 px y 390 px) en los 10 módulos. Pendiente: verlo en pantalla real con el login activo.

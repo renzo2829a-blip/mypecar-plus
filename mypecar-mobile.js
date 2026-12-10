@@ -98,8 +98,8 @@
     '  header .mps-derecha > * { box-sizing: border-box !important; min-width: 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; min-height: 46px !important; padding: 5px 10px !important; border-radius: 10px !important; border: 1px solid rgba(255,255,255,.28) !important; background: rgba(0,0,0,.22) !important; display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: flex-start !important; text-align: left !important; overflow: hidden; }',
     '  header .mps-derecha > * small, header .mps-derecha > * > p:first-child { font-size: 9px !important; line-height: 1.1 !important; letter-spacing: .04em; text-transform: uppercase; opacity: .85; margin: 0 !important; }',
     '  header .mps-derecha > * b, header .mps-derecha > * > p + *, header .mps-derecha > * select { font-size: 13px !important; line-height: 1.25 !important; font-weight: 700 !important; }',
-    '  header .mps-derecha select { background: transparent !important; border: 0 !important; padding: 0 !important; min-height: 0 !important; width: 100% !important; color: #fde047; }',
-    '  header .mps-derecha > select { padding: 0 10px !important; min-height: 46px !important; color: #fde047 !important; background: rgba(0,0,0,.22) !important; border: 1px solid rgba(255,255,255,.28) !important; border-radius: 10px !important; }',
+    '  header .mps-derecha select { background: transparent !important; border: 0 !important; padding: 0 !important; min-height: 0 !important; width: 100% !important; color: #fff; }',
+    '  header .mps-derecha > select { padding: 0 10px !important; min-height: 46px !important; color: #fff !important; background: rgba(0,0,0,.22) !important; border: 1px solid rgba(255,255,255,.28) !important; border-radius: 10px !important; }',
     '  header .mps-derecha > [id^="badge-"] { display: none !important; }',
     /* 4c. Campos de filtro con ancho fijo: que usen todo el ancho disponible */
     '  .mpm-ancho, div:has(> .mpm-ancho) { width: 100% !important; max-width: 100% !important; }',
@@ -232,7 +232,6 @@
     '  table.mpm-cards td[data-r=dato] { order: 4; flex: 1 1 calc(50% - 10px); width: auto !important; min-width: 0; font-size: 13px; color: #0f172a; }',
     "  table.mpm-cards td[data-r=dato]::before { content: attr(data-l); display: block; font: 700 9.5px/1.2 system-ui, sans-serif; color: #64748b; text-transform: uppercase; margin-bottom: 1px; }",
     '  table.mpm-cards td[data-r=dato] input, table.mpm-cards td[data-r=dato] select { width: 100% !important; }',
-    '  header #periodo-selector { min-height: 46px !important; height: 46px !important; padding: 0 10px !important; font-size: 13px !important; font-weight: 700 !important; color: #fde047 !important; }',
     '  .mpm-aud #tab-rxh .flex.justify-between { flex-wrap: wrap; gap: 4px; }',
     '  .mpm-pers section .flex.gap-2, .mpm-pers section .flex.gap-3, .mpm-pers section .flex.items-center { flex-wrap: wrap; }',
     '  .mpm-pers select, .mpm-pers input[type=text] { max-width: 100%; }',
