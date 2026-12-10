@@ -172,3 +172,6 @@ En `mypecar-login.js`: con mouse y pantalla ancha, al tocar el selector de perio
 
 ## 2026-12-10 · Menú de periodo más liviano
 El menú propio del selector de periodo (`mypecar-login.js`) ahora va sin negrita ni mayúsculas («2026 - Diciembre»), con letra de 13 px, filas más bajas y menos ancho. Solo cambia el aspecto; el valor y el cambio de periodo siguen igual.
+
+## 2026-12-10 — Pestañas de los módulos en una sola línea (escritorio)
+- `mypecar-login.js`: en pantallas ≥641 px la barra de pestañas de los 10 módulos ya no se parte en 2 líneas. Si no caben, las últimas pasan al menú «Más ▾» (penúltima) y «← Módulos» queda siempre última. Son los mismos botones (mismos ids/acciones). Celular sin cambios. Probado en 1366 y 1100 px en los 10 módulos (pendiente: ver con login real).
