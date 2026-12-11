@@ -280,6 +280,21 @@
                             <label class="block font-semibold text-slate-600 mb-1">Sueldo Básico Mensual (S/.)</label>
                             <input type="number" step="0.01" id="trab-sueldo-basico" required class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-mono">
                         </div>
+                        <div class="rounded-lg border border-indigo-100 bg-indigo-50/60 p-3 space-y-2">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1"><i class="fa-solid fa-calendar-check text-indigo-500 mr-1"></i> Si cambias el sueldo: rige desde (mes)</label>
+                                <input type="month" id="trab-sueldo-desde" class="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-xs">
+                                <p class="text-[10px] text-slate-500 mt-1">Obligatorio solo cuando el sueldo es distinto al último del historial. Los meses anteriores conservan el sueldo que tenían: planilla, AFP, EsSalud, 5ta y asientos no se recalculan con el sueldo nuevo.</p>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-semibold text-slate-600">Historial de sueldo (por vigencia)</span>
+                                    <button type="button" onclick="agregarTramoSueldo()" class="text-[10px] font-bold text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-plus mr-1"></i>Agregar tramo</button>
+                                </div>
+                                <div id="trab-historial-sueldo" class="space-y-1 mt-1"></div>
+                                <p class="text-[10px] text-slate-400 mt-1">El último tramo es el sueldo actual. Cada mes de la planilla usa el tramo vigente en ese mes.</p>
+                            </div>
+                        </div>
                         <div class="flex items-center gap-2">
                             <input type="checkbox" id="trab-tiene-hijos" class="rounded">
                             <label for="trab-tiene-hijos" class="text-xs font-semibold text-slate-600">Tiene hijo(s) menor de edad o hasta 24 años estudiando (asignación familiar)</label>
@@ -1162,19 +1177,22 @@
                     </select>
                     <p class="text-[10px] text-slate-400 mt-1">Cambia esto si reutilizas este archivo para otra empresa con un régimen distinto. Se puede ajustar individualmente por trabajador en su Ficha.</p>
                 </div>
-                <div class="border-t pt-4 grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-semibold text-slate-600 mb-1 text-xs">RMV Vigente (S/.)</label>
-                        <input type="number" step="0.01" id="set-rmv" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-mono">
+                <div class="border-t pt-4">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block font-semibold text-slate-600 text-xs">RMV y Asignación Familiar — por fecha de vigencia</label>
+                        <button type="button" onclick="agregarTramoRmv()" class="text-[10px] font-bold text-indigo-600 hover:text-indigo-800"><i class="fa-solid fa-plus mr-1"></i>Agregar tramo</button>
                     </div>
-                    <div>
-                        <label class="block font-semibold text-slate-600 mb-1 text-xs">UIT Vigente <span class="text-slate-400 font-normal">(gestionar por año en "5ta. Categoría")</span></label>
-                        <input type="number" step="0.01" id="set-uit" disabled class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-xs font-mono text-slate-400">
+                    <p class="text-[10px] text-slate-500 mb-2">Cada mes usa la RMV vigente en ese mes (base mínima de EsSalud) y la asignación familiar (10% de la RMV, solo si el trabajador tiene hijos). Cuando la RMV cambie, agrega un tramo con su mes de inicio: los meses anteriores no se tocan.</p>
+                    <div class="grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 uppercase mb-1 px-1">
+                        <span class="col-span-4">Rige desde</span><span class="col-span-4">RMV (S/.)</span><span class="col-span-3">Asig. Fam.</span><span class="col-span-1"></span>
                     </div>
+                    <div id="rmv-historial-container" class="space-y-1"></div>
+                    <p id="rmv-vigente-activo" class="text-[10px] text-teal-700 mt-1"></p>
+                    <button type="button" onclick="recalcularRetencionesDelAnio()" class="mt-2 text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 rounded-lg px-3 py-1.5"><i class="fa-solid fa-rotate mr-1"></i>Recalcular 5ta de todos los meses del año (tras corregir sueldos o RMV)</button>
                 </div>
                 <div>
-                    <label class="block font-semibold text-slate-600 mb-1 text-xs">Asignación Familiar (S/. — 10% de la RMV, se aplica solo si el trabajador tiene hijos)</label>
-                    <input type="number" step="0.01" id="set-asig-familiar" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-mono">
+                    <label class="block font-semibold text-slate-600 mb-1 text-xs">UIT Vigente <span class="text-slate-400 font-normal">(gestionar por año en "5ta. Categoría")</span></label>
+                    <input type="number" step="0.01" id="set-uit" disabled class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-xs font-mono text-slate-400">
                 </div>
                 <div>
                     <label class="block font-semibold text-slate-600 mb-1 text-xs">Recargo Hora Extra — Primeras 2 horas (%)</label>
@@ -1713,6 +1731,13 @@
             uit: 5500,
             uitPorAnio: { '2026': 5500 },  // UIT 2026 oficial: S/ 5,500 (D.S. N.° 301-2025-EF, MEF) — la UIT cambia cada año en el Perú, agrégala/edítala en la pestaña "5ta. Categoría" cuando cambie
             asignacionFamiliar: 113,
+            // (2026-12-11) RMV y asignación familiar POR FECHA DE VIGENCIA. Cada mes de la planilla usa la
+            // RMV vigente en ese mes. 'rmv' y 'asignacionFamiliar' de arriba quedan solo como espejo del
+            // mes activo (compatibilidad); la fuente es este historial.
+            rmvHistorial: [
+                { desde: '1900-01', rmv: 1130, asigFam: 113 },
+                { desde: '2026-10', rmv: 1230, asigFam: 123 }  // D.S. N.° 015-2026-TR, primer tramo (el segundo, a S/ 1,300, aún sin decreto)
+            ],
             recargoHoraExtra25: 25, // % de recargo, primeras 2 horas extras (D.S. 007-2002-TR)
             recargoHoraExtra35: 35, // % de recargo, desde la 3ra hora extra en adelante
             afpAporte: 10,
@@ -1806,6 +1831,7 @@
         async function persistAll() {
             // OJO: periodsData YA NO se guarda aquí como bloque único — ver el
             // comentario "ARREGLO ESTRUCTURAL" junto a su declaración.
+            try { sincronizarConfigVigente(); } catch (e) { console.error('Error al sincronizar RMV vigente:', e); }
             localStorage.setItem('personal_config', JSON.stringify(config));
             localStorage.setItem('personal_trabajadores', JSON.stringify(trabajadores));
             localStorage.setItem('personal_contratos', JSON.stringify(contratos));
@@ -1848,6 +1874,27 @@
                 if (fechaCese && fechaIngreso && fechaCese < fechaIngreso) {
                     showToast('La fecha de cese no puede ser anterior a la fecha de ingreso.', 'error'); return;
                 }
+                // (2026-12-11) Historial de sueldo por vigencia. La tabla manda; el campo "Sueldo Básico" es
+                // el sueldo actual. Si se cambió ese campo sin tocar la tabla, se exige el mes desde el que rige.
+                const sueldoForm = parseFloat(document.getElementById('trab-sueldo-basico').value) || 0;
+                let historialSueldo = historialSueldoEdicion
+                    .filter(x => periodoValidoYM(x.desde) && (parseFloat(x.sueldo) || 0) > 0)
+                    .map(x => ({ desde: x.desde, sueldo: round2(parseFloat(x.sueldo)) }))
+                    .sort((a, b) => a.desde.localeCompare(b.desde));
+                if (historialSueldo.length === 0) {
+                    historialSueldo = [{ desde: (fechaIngreso || config.periodoActivo).slice(0, 7), sueldo: sueldoForm }];
+                } else {
+                    const ultimoTramo = historialSueldo[historialSueldo.length - 1];
+                    if (Math.abs(ultimoTramo.sueldo - sueldoForm) > 0.004) {
+                        const desdeNuevo = document.getElementById('trab-sueldo-desde').value;
+                        if (!desdeNuevo) {
+                            showToast('Cambiaste el sueldo: indica desde qué mes rige en "Si cambias el sueldo: rige desde (mes)". Los meses anteriores conservarán el sueldo anterior.', 'error'); return;
+                        }
+                        const ya = historialSueldo.findIndex(x => x.desde === desdeNuevo);
+                        if (ya >= 0) historialSueldo[ya].sueldo = sueldoForm; else historialSueldo.push({ desde: desdeNuevo, sueldo: sueldoForm });
+                        historialSueldo.sort((a, b) => a.desde.localeCompare(b.desde));
+                    }
+                }
                 const trabajador = {
                     id: id ? parseInt(id) : (trabajadores.length > 0 ? Math.max(...trabajadores.map(t => t.id)) + 1 : 1),
                     nombres: document.getElementById('trab-nombres').value.trim(),
@@ -1865,7 +1912,8 @@
                     fechaNacimiento: document.getElementById('trab-fecha-nacimiento').value,
                     cargo: document.getElementById('trab-cargo').value.trim(),
                     fechaIngreso: fechaIngreso,
-                    sueldoBasico: parseFloat(document.getElementById('trab-sueldo-basico').value) || 0,
+                    sueldoBasico: historialSueldo[historialSueldo.length - 1].sueldo,
+                    historialSueldo: historialSueldo,
                     tieneHijos: document.getElementById('trab-tiene-hijos').checked,
                     regimenLaboral: document.getElementById('trab-regimen').value,
                     seguroSis: document.getElementById('trab-regimen').value === 'micro' && document.getElementById('trab-sis').checked,
@@ -1993,6 +2041,11 @@
             document.getElementById('trab-fecha-ingreso').value = t.fechaIngreso;
             document.getElementById('trab-fecha-cese').value = t.fechaCese || '';
             document.getElementById('trab-sueldo-basico').value = t.sueldoBasico;
+            historialSueldoEdicion = (Array.isArray(t.historialSueldo) && t.historialSueldo.length > 0)
+                ? t.historialSueldo.map(x => ({ desde: x.desde, sueldo: x.sueldo }))
+                : [{ desde: (t.fechaIngreso || config.periodoActivo).slice(0, 7), sueldo: t.sueldoBasico }];
+            document.getElementById('trab-sueldo-desde').value = '';
+            renderHistorialSueldoEdicion();
             document.getElementById('trab-tiene-hijos').checked = t.tieneHijos;
             document.getElementById('trab-regimen').value = t.regimenLaboral;
             document.getElementById('trab-sis').checked = !!t.seguroSis && t.regimenLaboral === 'micro';
@@ -2012,7 +2065,49 @@
             document.getElementById('form-trabajador').scrollIntoView({ behavior: 'smooth' });
         }
 
+        // ---- Historial de sueldo en la Ficha (2026-12-11) ----
+        let historialSueldoEdicion = [];
+        function renderHistorialSueldoEdicion() {
+            const cont = document.getElementById('trab-historial-sueldo');
+            if (!cont) return;
+            if (historialSueldoEdicion.length === 0) { cont.innerHTML = `<p class="text-[10px] text-slate-400 italic">Se creará con el sueldo y la fecha de ingreso al guardar.</p>`; return; }
+            cont.innerHTML = historialSueldoEdicion.map((x, i) => `
+                <div class="flex items-center gap-2">
+                    <input type="month" value="${x.desde || ''}" onchange="editarTramoSueldo(${i}, 'desde', this.value)" class="bg-white border border-slate-200 rounded p-1.5 text-xs">
+                    <input type="number" step="0.01" value="${x.sueldo === '' || x.sueldo == null ? '' : x.sueldo}" onchange="editarTramoSueldo(${i}, 'sueldo', this.value)" class="w-28 bg-white border border-slate-200 rounded p-1.5 text-xs text-right font-mono">
+                    <button type="button" onclick="quitarTramoSueldo(${i})" title="Quitar tramo" class="text-rose-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+                </div>`).join('');
+        }
+        function ordenarHistorialSueldoEdicion() {
+            historialSueldoEdicion.sort((a, b) => String(a.desde || '').localeCompare(String(b.desde || '')));
+        }
+        function sincronizarSueldoActualDesdeTabla() {
+            const validos = historialSueldoEdicion.filter(x => periodoValidoYM(x.desde) && (parseFloat(x.sueldo) || 0) > 0);
+            if (validos.length > 0) document.getElementById('trab-sueldo-basico').value = validos[validos.length - 1].sueldo;
+        }
+        function editarTramoSueldo(i, campo, valor) {
+            if (!historialSueldoEdicion[i]) return;
+            historialSueldoEdicion[i][campo] = campo === 'sueldo' ? (parseFloat(valor) || '') : valor;
+            ordenarHistorialSueldoEdicion();
+            sincronizarSueldoActualDesdeTabla();
+            renderHistorialSueldoEdicion();
+        }
+        function agregarTramoSueldo() {
+            const actual = parseFloat(document.getElementById('trab-sueldo-basico').value) || '';
+            historialSueldoEdicion.push({ desde: '', sueldo: actual });
+            renderHistorialSueldoEdicion();
+            showToast('Elige el mes desde el que rige el tramo nuevo y su sueldo.');
+        }
+        function quitarTramoSueldo(i) {
+            if (historialSueldoEdicion.length <= 1) { showToast('Debe quedar al menos un tramo de sueldo.', 'error'); return; }
+            historialSueldoEdicion.splice(i, 1);
+            sincronizarSueldoActualDesdeTabla();
+            renderHistorialSueldoEdicion();
+        }
+
         function cancelarEdicionTrabajador() {
+            historialSueldoEdicion = [];
+            renderHistorialSueldoEdicion();
             document.getElementById('form-trabajador').reset(); onTipoDocTrabajadorChange(); ['trab-ap-paterno', 'trab-ap-materno'].forEach(id => { document.getElementById(id).placeholder = ''; });
             document.getElementById('trab-id').value = '';
             document.getElementById('trab-regimen').value = config.regimenLaboralDefault;
@@ -2269,6 +2364,50 @@
         // UTILIDADES COMPARTIDAS
         // ==================================================================
         function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+
+        // ==================================================================
+        // VIGENCIA POR FECHA (RMV, asignación familiar y sueldo) — 2026-12-11
+        // ------------------------------------------------------------------
+        // Antes la RMV, la asignación familiar y el sueldo de la Ficha eran UN solo valor para
+        // todo el año: al subir la RMV de 1,130 a 1,230 (1-oct-2026) se recalculaban también
+        // enero–setiembre (planilla, AFP, EsSalud, 5ta y asientos). Ahora cada mes usa el valor
+        // que regía en ese mes.
+        // ==================================================================
+        function rmvHistorialOficial() {
+            return [
+                { desde: '1900-01', rmv: 1130, asigFam: 113 },
+                { desde: '2026-10', rmv: 1230, asigFam: 123 }
+            ];
+        }
+        function periodoValidoYM(p) { return /^\d{4}-\d{2}$/.test(p || ''); }
+        // Último tramo cuyo 'desde' sea <= periodo (si el periodo es anterior al primer tramo, el primero).
+        function tramoVigente(lista, periodo) {
+            if (!Array.isArray(lista)) return null;
+            const orden = lista.filter(x => x && periodoValidoYM(x.desde)).slice().sort((a, b) => a.desde.localeCompare(b.desde));
+            if (orden.length === 0) return null;
+            let elegido = orden[0];
+            for (const x of orden) { if (x.desde <= periodo) elegido = x; else break; }
+            return elegido;
+        }
+        function rmvDelPeriodo(periodo) {
+            const t = tramoVigente(config.rmvHistorial, periodo || config.periodoActivo);
+            return t ? (parseFloat(t.rmv) || 0) : (config.rmv || 0);
+        }
+        function asigFamDelPeriodo(periodo) {
+            const t = tramoVigente(config.rmvHistorial, periodo || config.periodoActivo);
+            if (!t) return config.asignacionFamiliar || 0;
+            return (t.asigFam != null && t.asigFam !== '') ? (parseFloat(t.asigFam) || 0) : round2((parseFloat(t.rmv) || 0) * 0.10);
+        }
+        function sueldoDelPeriodo(trabajador, periodo) {
+            const t = tramoVigente(trabajador && trabajador.historialSueldo, periodo || config.periodoActivo);
+            return t ? (parseFloat(t.sueldo) || 0) : ((trabajador && trabajador.sueldoBasico) || 0);
+        }
+        function sincronizarConfigVigente() {
+            if (!Array.isArray(config.rmvHistorial) || config.rmvHistorial.length === 0) config.rmvHistorial = rmvHistorialOficial();
+            config.rmv = rmvDelPeriodo(config.periodoActivo);
+            config.asignacionFamiliar = asigFamDelPeriodo(config.periodoActivo);
+        }
+        function periodoDeFecha(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
         function ultimoDiaMes(periodo) {
             const [anio, mes] = periodo.split('-').map(Number);
             const ultimo = new Date(anio, mes, 0).getDate();
@@ -2457,11 +2596,11 @@
         function calcularIngresosMes(trabajador, datos, periodo) {
             datos = datos || {};
             const dias = diasLaboradosEnPeriodo(trabajador, periodo);
-            const sueldoMensual = trabajador.sueldoBasico || 0;
+            const sueldoMensual = sueldoDelPeriodo(trabajador, periodo);   // sueldo vigente EN ESE MES
             const sueldoBasico = dias > 0 ? round2(sueldoMensual * dias / 30) : 0;
             // Asignación familiar: se paga íntegra en el mes aunque no se labore el mes
             // completo (no se prorratea por días — Ley N.° 25129).
-            const asignacionFamiliar = (dias > 0 && trabajador.tieneHijos) ? (config.asignacionFamiliar || 0) : 0;
+            const asignacionFamiliar = (dias > 0 && trabajador.tieneHijos) ? asigFamDelPeriodo(periodo) : 0;
             // Valor hora ordinaria: sueldo MENSUAL ÷ 30 ÷ 8 (D.S. 007-2002-TR, art. 11).
             const valorHoraOrdinaria = sueldoMensual > 0 ? (sueldoMensual / 30) / 8 : 0;
             const horasExtra25 = datos.horasExtra25 || 0;
@@ -2515,10 +2654,21 @@
         // Nota (2026-09-22, se mantiene): las gratificaciones de julio/diciembre y su
         // Bonificación Extraordinaria del 9% SÍ están afectas al Impuesto a la Renta de 5ta
         // (Art. 34° LIR). La Ley N.° 29351/30334 solo las inafecta de EsSalud y ONP/AFP.
-        function ingresoAfecto5ta(trabajador, datosDelMes) {
-            const asigFam = trabajador.tieneHijos ? config.asignacionFamiliar : 0;
+        // (2026-12-11) Se proyecta con el sueldo y la asignación familiar vigentes en el mes que se
+        // está calculando (así lo pide el procedimiento: remuneración del mes × meses que faltan).
+        function ingresoAfecto5ta(trabajador, datosDelMes, periodo) {
+            const per = periodo || config.periodoActivo;
+            const asigFam = trabajador.tieneHijos ? asigFamDelPeriodo(per) : 0;
             const bonif = (datosDelMes && datosDelMes.bonificaciones) || 0;
-            return (trabajador.sueldoBasico || 0) + asigFam + bonif;
+            return sueldoDelPeriodo(trabajador, per) + asigFam + bonif;
+        }
+
+        // Ingresos afectos a 5ta de un mes ya trabajado. (2026-12-11) Se recalculan SIEMPRE con el
+        // sueldo y la asignación familiar vigentes en ese mes: ya no se usa la "foto" (snap5ta)
+        // porque una foto tomada con valores equivocados arrastraba el error a los meses siguientes.
+        function ingresos5taDeMes(trabajador, fila, key) {
+            const c = calcularIngresosMes(trabajador, fila || {}, key);
+            return { ordinaria: c.ordinaria5ta, extraordinaria: c.extraordinaria5ta };
         }
 
         // Gratificación (con su Bonificación Extraordinaria del 9%) que le corresponde al
@@ -2562,7 +2712,7 @@
                 if (!trabajaEnPeriodo(trabajador, key)) continue;
                 const fila = filaPlanillaDe(trabajador.id, key);
                 if (!fila) mesesSinPlanilla.push(key);
-                const ing = (fila && fila.snap5ta) ? fila.snap5ta : (() => { const c = calcularIngresosMes(trabajador, fila || {}, key); return { ordinaria: c.ordinaria5ta, extraordinaria: c.extraordinaria5ta }; })();
+                const ing = ingresos5taDeMes(trabajador, fila, key);
                 percibidoAcumulado += (ing.ordinaria || 0) + (ing.extraordinaria || 0);
                 retenidoPorMes[m] = fila ? (fila.rentaQuinta || 0) : 0;
             }
@@ -2592,7 +2742,7 @@
                 // Meses posteriores hasta diciembre (o hasta el mes de un cese ya programado)
                 const mesFin = (trabajador.fechaCese && trabajador.fechaCese.slice(0, 4) === String(anio)) ? parseInt(trabajador.fechaCese.slice(5, 7), 10) : 12;
                 const mesesPosteriores = Math.max(0, mesFin - mes);
-                proyeccionRestante += ingresoAfecto5ta(trabajador, datosMesActual) * mesesPosteriores;
+                proyeccionRestante += ingresoAfecto5ta(trabajador, datosMesActual, periodoActivo) * mesesPosteriores;
                 if (mes <= 7) proyeccionRestante += gratifJulio;   // aún no pagada o se paga este mes
                 proyeccionRestante += gratifDiciembre;             // 0 si no llegará a cobrarla
             }
@@ -2660,7 +2810,7 @@
                 montoHorasExtra25, montoHorasExtra35, horasExtras, bonificaciones, otrosIngresos, tardanzas, totalIngresos } = ing;
 
             // Remuneración computable (referencial para CTS/gratificaciones): conceptos regulares del mes completo
-            const remuneracionComputable = sueldoMensual + (trabajador.tieneHijos ? config.asignacionFamiliar : 0) + bonificaciones;
+            const remuneracionComputable = sueldoMensual + (trabajador.tieneHijos ? asigFamDelPeriodo(p) : 0) + bonificaciones;
 
             // Base de aportes (AFP/ONP/EsSalud): todo lo remunerativo del mes, menos tardanzas/faltas descontadas.
             const baseAportes = Math.max(0, totalIngresos - tardanzas);
@@ -2693,7 +2843,7 @@
             // = RMV (proporcional a los días si el trabajador no laboró el mes completo por
             // ingreso o cese). CORRECCIÓN (2026-09-24): antes la base excluía horas extras y
             // otros ingresos (que SÍ son remunerativos) y no respetaba la base mínima.
-            const baseMinimaEssalud = dias > 0 ? (config.rmv || 0) * dias / 30 : 0;
+            const baseMinimaEssalud = dias > 0 ? rmvDelPeriodo(p) * dias / 30 : 0;   // RMV vigente en ESE mes
             const baseEssalud = dias > 0 ? Math.max(baseAportes, baseMinimaEssalud) : 0;
             // (2026-11-24) Microempresa con el trabajador asegurado al SIS: el empleador no paga EsSalud 9%.
             const sinEssalud = trabajador.regimenLaboral === 'micro' && !!trabajador.seguroSis;
@@ -2745,7 +2895,7 @@
                 const c = calcularLineaPlanilla(t, datos, periodo);
                 // Se "fotografían" los montos del mes: sirven de historial exacto para la
                 // Renta de 5ta de los meses siguientes aunque luego cambie el sueldo en la Ficha.
-                const snap = { ordinaria: round2(c.ordinaria5ta), extraordinaria: round2(c.extraordinaria5ta), dias: c.dias, sueldoMensual: c.sueldoMensual };
+                const snap = { ordinaria: round2(c.ordinaria5ta), extraordinaria: round2(c.extraordinaria5ta), dias: c.dias, sueldoMensual: c.sueldoMensual, asigFam: c.asignacionFamiliar };
                 if (datos.rentaQuinta !== c.rentaQuinta || JSON.stringify(datos.snap5ta || null) !== JSON.stringify(snap)) {
                     datos.rentaQuinta = c.rentaQuinta; datos.snap5ta = snap; huboCambios = true;
                 }
@@ -3923,6 +4073,91 @@
             renderRenta5taTab();
         }
 
+        // ==================================================================
+        // RMV Y ASIGNACIÓN FAMILIAR POR VIGENCIA (Ajustes) — 2026-12-11
+        // ==================================================================
+        function renderRmvHistorial() {
+            const cont = document.getElementById('rmv-historial-container');
+            if (!cont) return;
+            if (!Array.isArray(config.rmvHistorial) || config.rmvHistorial.length === 0) config.rmvHistorial = rmvHistorialOficial();
+            config.rmvHistorial.sort((a, b) => String(a.desde || '').localeCompare(String(b.desde || '')));
+            cont.innerHTML = config.rmvHistorial.map((x, i) => `
+                <div class="grid grid-cols-12 gap-2 items-center">
+                    <input type="month" value="${x.desde === '1900-01' ? '' : (x.desde || '')}" ${x.desde === '1900-01' ? 'disabled placeholder="Desde siempre"' : ''} onchange="editarTramoRmv(${i}, 'desde', this.value)" class="col-span-4 bg-slate-50 border border-slate-200 rounded p-1.5 text-xs ${x.desde === '1900-01' ? 'text-slate-400' : ''}">
+                    <input type="number" step="0.01" value="${x.rmv}" onchange="editarTramoRmv(${i}, 'rmv', this.value)" class="col-span-4 bg-slate-50 border border-slate-200 rounded p-1.5 text-xs text-right font-mono">
+                    <input type="number" step="0.01" value="${x.asigFam != null ? x.asigFam : round2((x.rmv || 0) * 0.10)}" onchange="editarTramoRmv(${i}, 'asigFam', this.value)" class="col-span-3 bg-slate-50 border border-slate-200 rounded p-1.5 text-xs text-right font-mono">
+                    <button type="button" onclick="quitarTramoRmv(${i})" title="Quitar tramo" class="col-span-1 text-rose-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+                </div>`).join('');
+            const lbl = document.getElementById('rmv-vigente-activo');
+            if (lbl) lbl.innerText = `En ${formatPeriodoLabel(config.periodoActivo)} rige: RMV S/ ${rmvDelPeriodo(config.periodoActivo).toFixed(2)} · Asignación familiar S/ ${asigFamDelPeriodo(config.periodoActivo).toFixed(2)}`;
+        }
+        async function refrescarTrasCambioRmv() {
+            await persistAll();
+            renderRmvHistorial();
+            const tp = document.getElementById('tab-planilla');
+            if (tp && !tp.classList.contains('hidden')) renderPlanilla();
+            try { renderRenta5taTab(); } catch (e) { /* la pestaña puede no estar lista */ }
+        }
+        async function editarTramoRmv(i, campo, valor) {
+            const x = config.rmvHistorial[i]; if (!x) return;
+            if (campo === 'desde') {
+                if (!periodoValidoYM(valor)) { showToast('Elige un mes válido.', 'error'); renderRmvHistorial(); return; }
+                x.desde = valor;
+            } else if (campo === 'rmv') {
+                x.rmv = parseFloat(valor) || 0;
+                x.asigFam = round2(x.rmv * 0.10);   // 10% de la RMV; se puede ajustar a mano después
+            } else {
+                x.asigFam = parseFloat(valor) || 0;
+            }
+            await refrescarTrasCambioRmv();
+        }
+        async function agregarTramoRmv() {
+            const ultimo = config.rmvHistorial[config.rmvHistorial.length - 1] || { rmv: 0 };
+            let sig = config.periodoActivo;
+            while (config.rmvHistorial.some(x => x.desde === sig)) { const [a, m] = sig.split('-').map(Number); sig = m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, '0')}`; }
+            config.rmvHistorial.push({ desde: sig, rmv: ultimo.rmv, asigFam: round2(ultimo.rmv * 0.10) });
+            await refrescarTrasCambioRmv();
+            showToast('Tramo agregado: ajusta el mes de inicio y la RMV nueva.');
+        }
+        async function quitarTramoRmv(i) {
+            if (config.rmvHistorial.length <= 1) { showToast('Debe quedar al menos un tramo.', 'error'); return; }
+            if (!confirm('¿Quitar este tramo de RMV? Los meses que lo usaban pasarán al tramo anterior.')) return;
+            config.rmvHistorial.splice(i, 1);
+            await refrescarTrasCambioRmv();
+        }
+
+        // Recalcula la renta de 5ta (y la foto de ingresos) de cada mes del año con planilla, de
+        // enero a diciembre y EN ORDEN, usando el sueldo y la RMV vigentes en cada mes. No toca lo
+        // digitado (horas extras, bonos, adelantos, descuentos). Sirve para sanar meses que se
+        // calcularon con un sueldo o una RMV que no regían entonces.
+        async function recalcularRetencionesDelAnio() {
+            const anio = config.periodoActivo.split('-')[0];
+            if (!confirm(`Se recalculará la renta de 5ta de todos los meses de ${anio} que ya tienen planilla, de enero a diciembre, con el sueldo y la RMV vigentes en cada mes.\n\nNo cambia horas extras, bonificaciones, adelantos ni otros descuentos digitados.\n\n¿Continuar?`)) return;
+            let meses = 0, filas = 0;
+            for (let m = 1; m <= 12; m++) {
+                const key = `${anio}-${String(m).padStart(2, '0')}`;
+                const pd = (key === config.periodoActivo) ? { planilla: planillaMes } : periodsData[key];
+                if (!pd || !Array.isArray(pd.planilla) || pd.planilla.length === 0) continue;
+                let cambio = false;
+                pd.planilla.forEach(fila => {
+                    const t = trabajadores.find(x => x.id === fila.trabajadorId);
+                    if (!t || !trabajaEnPeriodo(t, key)) return;
+                    const c = calcularLineaPlanilla(t, fila, key);
+                    const snap = { ordinaria: round2(c.ordinaria5ta), extraordinaria: round2(c.extraordinaria5ta), dias: c.dias, sueldoMensual: c.sueldoMensual, asigFam: c.asignacionFamiliar };
+                    if (fila.rentaQuinta !== c.rentaQuinta || JSON.stringify(fila.snap5ta || null) !== JSON.stringify(snap)) {
+                        fila.rentaQuinta = c.rentaQuinta; fila.snap5ta = snap; cambio = true;
+                    }
+                    filas++;
+                });
+                if (cambio) { meses++; if (periodsData[key]) localStorage.setItem(claveDePeriodo(key), JSON.stringify(periodsData[key])); }
+            }
+            await persistActivePeriod();
+            const tp = document.getElementById('tab-planilla');
+            if (tp && !tp.classList.contains('hidden')) renderPlanilla();
+            try { renderRenta5taTab(); } catch (e) { /* ok */ }
+            showToast(meses > 0 ? `Listo: se corrigió la 5ta en ${meses} mes(es) de ${anio} (${filas} filas revisadas).` : `Revisado: ${filas} filas de ${anio}; no había nada que corregir.`);
+        }
+
         function renderRenta5taTab() {
             renderUitAnios();
             const lbl = document.getElementById('r5-periodo-label');
@@ -3969,7 +4204,7 @@
                 if (!trabajaEnPeriodo(trabajador, key)) continue;
                 const fila = filaPlanillaDe(trabajador.id, key);
                 if (!fila) continue;
-                const ing = fila.snap5ta || (() => { const c = calcularIngresosMes(trabajador, fila, key); return { ordinaria: c.ordinaria5ta, extraordinaria: c.extraordinaria5ta }; })();
+                const ing = ingresos5taDeMes(trabajador, fila, key);
                 totalIngreso += (ing.ordinaria || 0) + (ing.extraordinaria || 0);
                 totalRetenido += fila.rentaQuinta || 0;
             }
@@ -4365,7 +4600,9 @@
             if (desde > hasta) return vacio;
             const { meses, dias } = mesesYDiasEntre(desde, hasta);
             const promBonif = promedioBonificacionesSemestre(trabajador, semestre === 'mayo' ? mesesDelSemestre(anio - 1, 11) : mesesDelSemestre(anio, 5));
-            const rem = trabajador.sueldoBasico + (trabajador.tieneHijos ? config.asignacionFamiliar : 0) + promBonif;
+            // (2026-12-11) remuneración vigente al cierre del cómputo (mes de la fecha 'hasta'), no la de hoy
+            const perRemCts = periodoDeFecha(hasta);
+            const rem = sueldoDelPeriodo(trabajador, perRemCts) + (trabajador.tieneHijos ? asigFamDelPeriodo(perRemCts) : 0) + promBonif;
             const gratifSemestre = semestre === 'mayo' ? calcularGratificacionTrabajador(trabajador, 'diciembre', anio - 1).monto : calcularGratificacionTrabajador(trabajador, 'julio', anio).monto;
             const sextoGratif = gratifSemestre / 6;
             const remuneracionComputable = rem + sextoGratif;
@@ -4544,7 +4781,9 @@
             const meses = Math.min(6, mesesYDiasEntre(desde, finSemestre).meses);
             if (meses === 0) return vacio;
             const promBonif = promedioBonificacionesSemestre(trabajador, semestre === 'julio' ? mesesDelSemestre(anio, 1) : mesesDelSemestre(anio, 7));
-            const remuneracionComputable = trabajador.sueldoBasico + (trabajador.tieneHijos ? config.asignacionFamiliar : 0) + promBonif;
+            // (2026-12-11) remuneración vigente al 30 de junio (julio) o al 30 de noviembre (diciembre)
+            const perRemGratif = semestre === 'julio' ? `${anio}-06` : `${anio}-11`;
+            const remuneracionComputable = sueldoDelPeriodo(trabajador, perRemGratif) + (trabajador.tieneHijos ? asigFamDelPeriodo(perRemGratif) : 0) + promBonif;
             const monto = round2((remuneracionComputable * meses / 6) * factor.gratif); // (2026-11-24) a centavos
             const bonifExtraordinaria = round2(monto * 0.09);
             return { meses, monto, bonifExtraordinaria, total: round2(monto + bonifExtraordinaria), remuneracionComputable };
@@ -4670,7 +4909,8 @@
         function calcularLiquidacionDatos(t, fechaCese) {
             if (!t || !fechaCese) return null;
             const factor = TIENE_CTS_GRATIF[t.regimenLaboral] || { cts: 1, gratif: 1 };
-            const rem = t.sueldoBasico + (t.tieneHijos ? config.asignacionFamiliar : 0);
+            const perRemLiq = String(fechaCese).slice(0, 7);   // (2026-12-11) remuneración vigente en el mes de cese
+            const rem = sueldoDelPeriodo(t, perRemLiq) + (t.tieneHijos ? asigFamDelPeriodo(perRemLiq) : 0);
             const cese = fechaLocal(fechaCese);
             const anioC = cese.getFullYear(), mesC = cese.getMonth() + 1, diaC = cese.getDate();
             const ingreso = fechaLocal(t.fechaIngreso);
@@ -4820,9 +5060,8 @@
             document.getElementById('set-ruc').value = config.ruc;
             aplicarLogoCliente();
             document.getElementById('set-regimen-default').value = config.regimenLaboralDefault;
-            document.getElementById('set-rmv').value = config.rmv;
             document.getElementById('set-uit').value = getUitDelAnio(config.periodoActivo.split('-')[0]);
-            document.getElementById('set-asig-familiar').value = config.asignacionFamiliar;
+            renderRmvHistorial();
             document.getElementById('set-recargo-he-25').value = config.recargoHoraExtra25 ?? 25;
             document.getElementById('set-recargo-he-35').value = config.recargoHoraExtra35 ?? 35;
             document.getElementById('set-afp-aporte').value = config.afpAporte;
@@ -4891,9 +5130,8 @@
             config.nombreComercial = document.getElementById('set-nombre-comercial').value;
             config.ruc = rucInput;
             config.regimenLaboralDefault = document.getElementById('set-regimen-default').value;
-            config.rmv = parseFloat(document.getElementById('set-rmv').value) || 1130;
             config.uit = parseFloat(document.getElementById('set-uit').value) || 5500;
-            config.asignacionFamiliar = parseFloat(document.getElementById('set-asig-familiar').value) || 0;
+            sincronizarConfigVigente();
             config.recargoHoraExtra25 = parseFloat(document.getElementById('set-recargo-he-25').value) || 25;
             config.recargoHoraExtra35 = parseFloat(document.getElementById('set-recargo-he-35').value) || 35;
             config.afpAporte = parseFloat(document.getElementById('set-afp-aporte').value) || 10;
@@ -5568,6 +5806,9 @@
             try { aplicarMarcaDeAgua(); } catch (e) { console.error('Error al aplicar marca de agua:', e); }
             try { aplicarLogoCliente(); } catch (e) { console.error('Error al aplicar el logo del cliente:', e); }
             if (!config.uitPorAnio) config.uitPorAnio = {};
+            // (2026-12-11) migración: RMV y asignación familiar por vigencia
+            if (!Array.isArray(config.rmvHistorial) || config.rmvHistorial.length === 0) config.rmvHistorial = rmvHistorialOficial();
+            sincronizarConfigVigente();
             // CORRECCIÓN (2026-09-22): el valor por defecto de la UIT 2026 con el que se armó
             // el sistema (S/ 5,350) en realidad era el vigente en 2025 — el oficial 2026 es
             // S/ 5,500 (D.S. N.° 301-2025-EF, MEF). Se corrige aquí una sola vez si el archivo
