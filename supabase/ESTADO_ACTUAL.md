@@ -175,3 +175,9 @@ El menú propio del selector de periodo (`mypecar-login.js`) ahora va sin negrit
 
 ## 2026-12-10 — Pestañas de los módulos en una sola línea (escritorio)
 - `mypecar-login.js`: en pantallas ≥641 px la barra de pestañas de los 10 módulos ya no se parte en 2 líneas. Si no caben, las últimas pasan al menú «Más ▾» (penúltima) y «← Módulos» queda siempre última. Son los mismos botones (mismos ids/acciones). Celular sin cambios. Probado en 1366 y 1100 px en los 10 módulos (pendiente: ver con login real).
+
+## Correos de acceso (11-dic-2026)
+- SMTP propio en Supabase Auth: Resend (`smtp.resend.com`, puerto 465), remitente `no-reply@auth.mypecar.net.pe`, nombre "MYPECAR PLUS". Dominio `auth.mypecar.net.pe` verificado en Resend (región São Paulo) con DKIM, SPF y DMARC en Cloudflare.
+- Antes se usaba el servidor de pruebas de Supabase, que solo entrega a las direcciones del equipo del proyecto.
+- Plantillas en `supabase/email-templates/` (ver su `LEEME.md`). Se pegan a mano en Authentication, Email Templates; este repositorio es la copia de referencia.
+- Las funciones `avisar` y `recordatorios-prueba` también usan Resend (secretos `RESEND_API_KEY` y `RESEND_FROM`); sin `RESEND_FROM` salen desde `onboarding@resend.dev`.
